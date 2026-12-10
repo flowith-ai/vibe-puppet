@@ -165,7 +165,7 @@ const QUAD_VERT = `out vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posi
 // Each transition is one .glsl file whose parameters are uniforms with their defaults in a "// = value" comment.
 const GLSL = new Map();
 export async function loadTransitions(names) {
-  await Promise.all(names.map(async n => { if (!GLSL.has(n)) GLSL.set(n, await (await fetch(`/node_modules/gl-transitions/transitions/${n}.glsl`)).text()); }));
+  await Promise.all(names.map(async n => { if (!GLSL.has(n)) GLSL.set(n, await (await fetch(new URL(`../node_modules/gl-transitions/transitions/${n}.glsl`, import.meta.url))).text()); }));
 }
 function transitionMaterial(name, params = {}) {
   const src = GLSL.get(name);

@@ -9,6 +9,7 @@
 <p align="center"><a href="docs/media/showcase.mp4"><img src="docs/media/hook.gif" width="280" alt="图被扫描读出，在 3D 里拆成 13 层，再活过来"></a>
 <a href="docs/media/card.mp4"><img src="docs/media/card.gif" width="280" alt="镭射收藏卡，卡里的她是活的"></a></p>
 <p align="center"><b>▶ <a href="docs/media/showcase.mp4">看 47 秒预告片</a></b>《一张图，能变成什么？》—— 图被扫描读出、在 3D 里拆成 13 层、活过来，变成一整面墙的形态、一整个银河，每一刀都卡在 140 BPM 配乐的拍上。预告片本身也是代码：<a href="docs/TRAILER.md">showcase/</a>。</p>
+<p align="center"><b>◎ 在线示例 · 角色官网：<a href="https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/vela/site.json">Vela 星空偶像</a> · <a href="https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/shen/site.json">沈既白 深夜电台</a></b>（手机、电脑都能打开，往下滑）</p>
 <p align="center"><b>▶ <a href="docs/media/full.mp4">看完整版（3 分 34 秒）</a></b>：每个案例完整播放一遍，旁边写清楚它是什么、能做什么、用哪些工具、花多少积分。</p>
 
 | 虚拟主播 | 换一个角色 | 收藏闪卡 | 360° 世界 |
@@ -31,7 +32,7 @@
 | **360° 世界** | 一句话生成等距全景图，测量并修好左右接缝；小星球 → 走进去的镜头 | `world/pano.mjs`、`world/view.js` | ≈ 50–100 |
 | **动态漫画** | 一页漫画：自动找分格和对话框，台词随配音逐字打进气泡，镜头按格阅读，AI 视频镜头从漫画自己的那一帧接进来、再接回去 | `comic/detect.mjs`、`comic/wrap.js`、`stunt/stunt.mjs` | 漫画 50 · 视频 ≈ 86/秒 |
 | **小游戏** | 星光跑酷：她骑着彗星云飞过无缝循环的星空云海；精灵图也是 NB3 画的；确定性、可录制 | `play/assets.mjs`、`play/runner.html` | ≈ 100–150 |
-| **角色官网** | 2.5D 官网：NB3 深度图把场景变成真的立体浮雕，标题夹在穹顶和夜空之间，滚动时镜头推进；零件在 3D 里炸开、点云肖像、闪卡、360° 世界、纵深漫画、表情包墙，段落之间用 gl-transitions 切换（Three.js · GSAP · Lenis） | `site/scene25d.mjs`、`site/index.html`、`site/record.mjs` | 深度图 + 宽屏版 ≈ 150 |
+| **角色官网** | 2.5D 官网：NB3 深度图把场景变成真的立体浮雕，标题夹在穹顶和夜空之间，滚动时镜头推进；零件在 3D 里炸开、点云肖像、闪卡、360° 世界、纵深漫画、表情包墙，段落之间用 gl-transitions 切换（Three.js · GSAP · Lenis） | `site/scene25d.mjs`、`site/index.html`、`site/record.mjs`、`tools/build-pages.mjs`（在线示例） | 深度图 + 宽屏版 ≈ 150 |
 | **表情包** | 8 个 2 秒循环表情，带字，透明 GIF 和动态 WebP，外加一张总览图 | `stickers/make.mjs` | 免费 |
 | **预告片** | 47 秒的代码视频：图被青色抖动网点扫描读出 → 13 个部件在 3D 里炸开、带引线标注 → 穿进去、她在自己的世界里活过来 → 一整面所有形态的墙 → 168 张小片组成的银河绕着她的星球转，最后全部落回她身上。Three.js 场景、gl-transitions 转场、GSAP 卡点的字体和 HUD，音效按配乐的拍子用代码合成 | `showcase/` · `tools/music.mjs`、`tools/beats.mjs` | 配乐 ≈ 4/秒 |
 

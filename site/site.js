@@ -13,8 +13,9 @@ gsap.registerPlugin(SplitText);
 
 const qs = new URLSearchParams(location.search);
 const url = qs.get('site') || 'cases/vela/site.json';
-const base = '/' + url.slice(0, url.lastIndexOf('/'));
-const S = await (await fetch('/' + url)).json();
+const ROOT = new URL('../', import.meta.url).pathname; // the repo root: '/' locally, '/vibe-puppet/' on GitHub Pages
+const base = ROOT + url.slice(0, url.lastIndexOf('/'));
+const S = await (await fetch(ROOT + url)).json();
 const demo = qs.has('demo'), FPS = Number(qs.get('fps') || 30);
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

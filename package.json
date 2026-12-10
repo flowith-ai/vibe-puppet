@@ -38,7 +38,8 @@
     "showcase-v1": "node film/render.mjs cases/vela/showcase.json cases/vela/out/showcase-v1.mp4",
     "full-prep": "node showcase/render.mjs cases/vela cases/vela/trailer/out/hook-clean.mp4 --to 257 --no-audio --nohud && node film/render.mjs cases/vela/card-film-long.json cases/vela/out/card-long.mp4 && node showcase/full-prep.mjs cases/vela",
     "full": "node showcase/render.mjs cases/vela cases/vela/trailer/out/full.mp4 --page full && ffmpeg -v error -y -i cases/vela/trailer/out/full.mp4 -i cases/vela/trailer/out/full-mix.wav -map 0:v -map 1:a -c:v libx264 -preset slow -crf 25 -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 192k -shortest docs/media/full.mp4",
-    "poster": "node showcase/poster.mjs"
+    "poster": "node showcase/poster.mjs",
+    "pages": "node tools/build-pages.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
