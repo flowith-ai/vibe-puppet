@@ -16,5 +16,22 @@
    "src": "near.webp",
    "depth": 0.9
   }
- ]
+ ],
+ "depth": "2c3b787f",
+ "wide": "wide · shen.png",
+ "depthAlign": {
+  "scale": 1,
+  "dx": 0,
+  "dy": 0,
+  "score": 1.121,
+  "scoreAsIs": 1.121
+ },
+ "wideDepth": "ec2a6fa9",
+ "wideDepthAlign": {
+  "scale": 1.01,
+  "dx": 6,
+  "dy": 0,
+  "score": 1.225,
+  "scoreAsIs": 1.208
+ }
 }

@@ -1,0 +1,59 @@
+{
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 20.07,
+ "background": {
+  "color": "#20243a"
+ },
+ "head": [
+  {
+   "t": 0,
+   "life": 0
+  }
+ ],
+ "puppet": {
+  "src": "puppet",
+  "x": 540,
+  "y": 1200,
+  "scale": 0.72,
+  "seed": 4
+ },
+ "lines": [
+  {
+   "text": "晚上好，这里是凌晨一点的电台。",
+   "t": 1.18,
+   "dur": 3.63,
+   "visemes": "voice/01.json"
+  },
+  {
+   "text": "如果你还没睡……",
+   "t": 6.34,
+   "dur": 1.57,
+   "visemes": "voice/02.json"
+  },
+  {
+   "text": "那就先别急着睡了。",
+   "t": 8.94,
+   "dur": 1.02,
+   "visemes": "voice/03.json"
+  },
+  {
+   "text": "陪我听完这首歌，",
+   "t": 11.27,
+   "dur": 1.02,
+   "visemes": "voice/04.json"
+  },
+  {
+   "text": "再说晚安。",
+   "t": 13.46,
+   "dur": 1.612,
+   "visemes": "voice/05.json"
+  }
+ ],
+ "title": "lipsync track",
+ "voiceTrack": {
+  "src": "voice/script.wav",
+  "t": 1
+ }
+}

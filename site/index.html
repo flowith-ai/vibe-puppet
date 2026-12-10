@@ -2,59 +2,147 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>官网 · vibe-puppet</title>
 <link rel="icon" href="data:,">
-<style>
-  :root { --gold: #f2d08a; --accent: #9fdcff; --ink: #0a0c22; --text: #eef1ff; --muted: #a9b4e8; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--ink); color: var(--text); font-family: -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
-  body.demo { overflow: hidden; }
-  section { position: relative; min-height: 100vh; padding: 9vh 7vw; display: flex; flex-direction: column; justify-content: center; }
-  h2 { font: 900 clamp(34px, 6.4vw, 72px)/1.05 "Avenir Next", "PingFang SC", sans-serif; margin: 0 0 .35em; letter-spacing: -.01em; }
-  h2 small { display: block; font: 600 clamp(13px, 2.1vw, 22px)/1.4 "PingFang SC", sans-serif; color: var(--accent); letter-spacing: .32em; margin-bottom: .6em; }
-  .glass { background: linear-gradient(135deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(190,210,255,.22); border-radius: 26px; backdrop-filter: blur(14px); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
-  #hero { padding: 0; min-height: 100vh; overflow: hidden; }
-  #hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #hero .copy { position: absolute; left: 0; right: 0; top: 7vh; text-align: center; pointer-events: none; }
-  #hero .name { font: 900 clamp(64px, 17vw, 190px)/0.9 "Avenir Next", sans-serif; letter-spacing: .06em; background: linear-gradient(180deg, #fff 30%, #cfe3ff 70%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 8px 30px rgba(120,160,255,.45)); }
-  #hero .tag { margin-top: .6em; font: 700 clamp(16px, 3vw, 30px)/1.3 "PingFang SC", sans-serif; letter-spacing: .4em; color: var(--gold); text-shadow: 0 2px 16px rgba(0,0,0,.6); }
-  #hero .cta { position: absolute; left: 0; right: 0; bottom: 7vh; display: flex; gap: 16px; justify-content: center; }
-  .btn { font: 800 clamp(15px, 2.6vw, 24px)/1 "PingFang SC", sans-serif; padding: .9em 1.6em; border-radius: 999px; color: #160f2c; background: linear-gradient(90deg, var(--gold), #fff4d2); box-shadow: 0 0 30px rgba(242,208,138,.45); border: 0; }
-  .btn.ghost { color: var(--text); background: rgba(10,12,34,.55); border: 1px solid rgba(190,210,255,.4); box-shadow: none; }
-  .live { display: inline-flex; align-items: center; gap: .5em; }
-  .live i { width: .6em; height: .6em; border-radius: 50%; background: #ff3d6e; box-shadow: 0 0 12px #ff3d6e; display: inline-block; }
-  #about .grid { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 28px; }
-  #about .row { display: flex; gap: 18px; font-size: clamp(16px, 2.8vw, 26px); line-height: 1.5; }
-  #about .row b { flex: none; width: 5.5em; color: var(--accent); font-weight: 700; letter-spacing: .1em; }
-  #about .quote { margin-top: 24px; font: 800 clamp(22px, 4vw, 40px)/1.4 "PingFang SC", sans-serif; color: var(--gold); }
-  .stage { position: relative; width: 100%; height: 62vh; border-radius: 26px; overflow: hidden; }
-  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .hint { margin-top: 14px; color: var(--muted); font-size: clamp(13px, 2.2vw, 20px); letter-spacing: .1em; }
-  #comic img { width: 100%; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
-  #stickers .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 18px; }
-  #stickers img { width: 100%; aspect-ratio: 1; border-radius: 18px; background: rgba(255,255,255,.06); }
-  footer { padding: 8vh 7vw 10vh; text-align: center; color: var(--muted); font-size: clamp(13px, 2.2vw, 20px); letter-spacing: .12em; }
-  footer b { color: var(--text); }
-  .sky { position: fixed; inset: 0; z-index: -1; background: radial-gradient(120% 80% at 50% 0%, #1e2552 0%, #0a0c22 55%, #05060f 100%); }
-  #cursor { position: fixed; width: 34px; height: 34px; margin: -6px 0 0 -6px; z-index: 50; pointer-events: none; display: none; }
-  body.demo #cursor { display: block; }
-</style>
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/300.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/600.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jetbrains-mono/400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jetbrains-mono/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-serif-sc/600.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-serif-sc/900.css">
+<link rel="stylesheet" href="./site.css">
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "gsap": "/node_modules/gsap/index.js",
+  "gsap/": "/node_modules/gsap/",
+  "lenis": "/node_modules/lenis/dist/lenis.mjs"
+} }
+</script>
 </head>
 <body>
-<div class="sky"></div>
-<svg id="cursor" viewBox="0 0 24 24"><path d="M3 2l17 9-7 2-3 8z" fill="#fff" stroke="#0a0c22" stroke-width="1.6" stroke-linejoin="round"/></svg>
-<section id="hero">
-  <canvas id="heroCanvas"></canvas>
-  <div class="copy"><div class="name" id="name"></div><div class="tag" id="tag"></div></div>
-  <div class="cta"><span class="btn"><span class="live"><i></i>进入直播间</span></span><span class="btn ghost">收藏她的卡</span></div>
-</section>
-<section id="about"><h2><small>PROFILE</small>关于她</h2><div class="glass grid" id="profile"></div><div class="quote" id="quote"></div></section>
-<section id="card"><h2><small>COLLECTION</small>收藏卡</h2><div class="stage"><canvas id="cardCanvas"></canvas></div><div class="hint">移动鼠标 / 倾斜手机，看卡面闪光</div></section>
-<section id="world"><h2><small>HER WORLD</small>她的星空天文台</h2><div class="stage"><canvas id="worldCanvas"></canvas></div><div class="hint">拖动看四周 · 360°</div></section>
-<section id="comic"><h2><small>COMIC</small>第一话 · 流星</h2><img id="comicImg" alt=""></section>
-<section id="stickers"><h2><small>STICKERS</small>表情包</h2><div class="glass grid" id="stickerGrid"></div></section>
-<footer><b>这整个网站来自一张图。</b><br>角色、场景、卡牌、全景、漫画、表情包 —— Nano Banana 3 × vibe-puppet</footer>
+<canvas id="gl"></canvas>
+
+<!-- fixed HUD: brackets, section index, rails, readouts, marquee, crosshair, callouts -->
+<div id="hud" aria-hidden="true">
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  <header class="bar top">
+    <div class="brand"><b class="mark">VP</b><span class="brand-name" id="brandName"></span><span class="brand-sub">OFFICIAL&nbsp;SITE</span></div>
+    <div class="secidx"><span class="no" id="secNo">01</span><span class="of">/</span><span class="tot" id="secTot">08</span><span class="nm" id="secName">HERO</span></div>
+  </header>
+  <div class="rail" id="rail"><div class="ticks" id="ticks"></div><div class="mark" id="railMark"><span id="railPct">000</span></div></div>
+  <div class="readout" id="readout">
+    <div><span>CAM.X</span><b id="rX">+0.000</b></div>
+    <div><span>CAM.Y</span><b id="rY">+0.000</b></div>
+    <div><span>CAM.Z</span><b id="rZ">−0.000</b></div>
+    <div><span>DEPTH</span><b id="rD">2.5D</b></div>
+    <div><span>FRAME</span><b id="rF">000000</b></div>
+  </div>
+  <footer class="bar bottom">
+    <div class="marquee"><div class="track" id="marquee"></div></div>
+    <svg class="barcode" id="barcode" viewBox="0 0 120 18" preserveAspectRatio="none"></svg>
+  </footer>
+  <div id="cross"><i></i><span id="crossTxt"></span></div>
+  <svg id="leaders"></svg>
+  <div id="labels"></div>
+  <div id="compass"><div class="strip" id="compassStrip"></div><i class="needle"></i><span id="compassDeg">000°</span></div>
+</div>
+
+<main id="page">
+  <section class="sec" id="hero" data-h="230" data-name="HERO">
+    <div class="pin">
+      <div class="hero-kicker mono"><span id="heroNo">N°001</span><i></i><span id="heroRole">VIRTUAL IDOL</span></div>
+      <div class="hero-foot">
+        <div class="hero-tag" id="heroTag"></div>
+        <div class="hero-live mono"><i class="dot"></i><span>LIVE</span><span id="heroLive"></span></div>
+        <div class="cta-row"><a class="btn solid" id="ctaLive"><span>进入直播间</span><b>→</b></a><a class="btn line" id="ctaCard"><span>收藏她的卡</span><b>↓</b></a></div>
+      </div>
+      <div class="scrollcue mono"><span>SCROLL</span><i></i></div>
+    </div>
+  </section>
+
+  <section class="sec" id="making" data-h="320" data-name="HOW SHE'S MADE">
+    <div class="pin">
+      <div class="block left">
+        <div class="kicker mono"><span class="k-no"></span>HOW SHE'S MADE · 拆件 → 网格 → 物理</div>
+        <h2 class="split cjk">她是怎么<br>被拆开的</h2>
+        <p class="lede">一张图，被 Nano Banana 3 拆成 <b id="mkParts">13</b> 个透明零件，被挡住的地方也补画完整。代码把它们对回原位，铺上网格，接上头发的弹簧。</p>
+      </div>
+      <div class="stats mono" id="mkStats"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="profile" data-h="220" data-name="PROFILE">
+    <div class="pin">
+      <div class="block right">
+        <div class="kicker mono"><span class="k-no"></span>PROFILE · 档案</div>
+        <h2 class="split cjk" id="pfTitle">关于她</h2>
+        <div class="panel" id="pfRows"></div>
+        <blockquote class="quote" id="pfQuote"></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="card" data-h="220" data-name="COLLECTION">
+    <div class="pin">
+      <div class="block top">
+        <div class="kicker mono"><span class="k-no"></span>COLLECTION · 收藏卡</div>
+        <h2 class="split cjk">会动的<br>收藏卡</h2>
+      </div>
+      <div class="spec mono" id="cardSpec"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="world" data-h="260" data-name="HER WORLD 360°">
+    <div class="pin">
+      <div class="block top">
+        <div class="kicker mono"><span class="k-no"></span>HER WORLD · 360°</div>
+        <h2 class="split cjk" id="worldTitle">她的世界</h2>
+        <p class="lede small" id="worldHint">拖动，看四周 · DRAG TO LOOK AROUND</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="comic" data-h="320" data-name="EPISODE 01">
+    <div class="pin">
+      <div class="block top">
+        <div class="kicker mono"><span class="k-no"></span>MOTION COMIC · 动态漫画</div>
+        <h2 class="split cjk" id="comicTitle">第一话 · 流星</h2>
+      </div>
+      <div class="panelno mono"><span>PANEL</span><b id="panelNo">01</b><span>/</span><span id="panelTot">04</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="stickers" data-h="220" data-name="STICKERS">
+    <div class="pin">
+      <div class="block bottom">
+        <div class="kicker mono"><span class="k-no"></span>STICKERS · 表情包</div>
+        <h2 class="split cjk"><span id="stkCount">8</span> 个会动的<br>表情包</h2>
+        <div class="tags mono" id="stkNames"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="outro" data-h="170" data-name="ONE PICTURE">
+    <div class="pin">
+      <div class="outro">
+        <div class="kicker mono"><span class="k-no"></span>ONE PICTURE → ONE IP</div>
+        <h2 class="split cjk big">这整个网站，<br>来自一张图。</h2>
+        <p class="lede">角色 · 场景 · 深度 · 拆件 · 卡牌 · 全景 · 漫画 · 表情包<br><span class="mono">NANO BANANA 3 × VIBE-PUPPET</span></p>
+        <div class="cta-row"><a class="btn solid" id="ctaFlowith" target="_blank" rel="noopener"><span>在 Flowith 做同款</span><b>→</b></a><a class="btn line" id="ctaGit" target="_blank" rel="noopener"><span>★ GitHub · flowith-ai/vibe-puppet</span></a></div>
+        <div class="credits mono" id="credits"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<svg id="cursor" viewBox="0 0 24 24"><path d="M3 2l17 9-7 2-3 8z" fill="#f4f1ea" stroke="#05060d" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div id="loader" class="mono"><span>LOADING</span><b id="loadPct">000</b></div>
 <script type="module" src="./site.js"></script>
 </body>
 </html>

@@ -259,7 +259,7 @@
      "zh": "对齐、绑骨、检查"
     },
     "tool": "claude_code_action",
-    "does": "node cut/fit.mjs (align every part, recompose, diff with the master → qa.json), node cut/build-rig.mjs (picks the open mouth, restores the visible face from the picture), node tools/pose-sheet.mjs; redo a flagged part with cut.mjs --redo <part>.",
+    "does": "node cut/fit.mjs (align every part, recompose, diff with the master → qa.json), node cut/build-rig.mjs (picks the open mouth, restores the visible face from the picture), node tools/pose-sheet.mjs; redo a flagged part with cut.mjs --redo <part>. If the open mouth reads as a grin or a gape on the pose sheet (common on male or calm characters), node cut/lips.mjs switches to the lips rig: the closed mouth is split at its line, the upper lip stays, the lower lip drops and the inside (teeth, dark, tongue in the open mouth's colours) shows in the gap.",
     "cost": "metered",
     "gate": "Show qa.png and the pose sheet (mouth at 30/60/100 %, blink, wink, happy eyes, head turns) before any voice is made."
    },
@@ -365,7 +365,8 @@
   "protected": [
    "runtime/puppet.js and film/: the deterministic frame-by-frame rig, player and renderer (every frame a function of its number).",
    "voice/visemes.mjs: the continuous mouth track; voice/say.mjs: one take split per line.",
-   "The parts list and order in cut/prompts.mjs and cut/build-rig.mjs that the rig depends on."
+   "The parts list and order in cut/prompts.mjs and cut/build-rig.mjs that the rig depends on.",
+   "cut/lips.mjs and the lips rig in runtime/puppet.js (lipState, lipPoint): the upper lip stays, the lower lip drops, the inside fills the gap."
   ],
   "checks": [
    {
@@ -386,7 +387,7 @@
    {
     "id": "lipsync",
     "check": "The mouth follows the voice",
-    "how": "On a locked-off render (cases/vela/lipsync-test.json), node tools/lipsync-score.mjs: correlation above 0.8, the mouth never open in silence."
+    "how": "On a locked-off render (cases/vela/lipsync-test.json; cases/shen/lipsync-test.json for the lips rig), node tools/lipsync-score.mjs: correlation above 0.8, the mouth never open in silence."
    },
    {
     "id": "loudness",
@@ -396,7 +397,7 @@
    {
     "id": "selftest",
     "check": "The pipeline's own checks pass",
-    "how": "npm test: timing maths, alignment, mouth shapes and the continuous mouth, bubble wrapping, seam score, beat tracking, pixel-identical re-renders."
+    "how": "npm test (32 checks): timing maths, alignment, mouth shapes and the continuous mouth, the lips rig (line found, lossless split, lower lip drops, the inside fills the gap), bubble wrapping, seam score, beat tracking, pixel-identical re-renders."
    }
   ],
   "useWhen": [

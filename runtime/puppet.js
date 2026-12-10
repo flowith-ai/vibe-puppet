@@ -46,12 +46,14 @@ export class Puppet extends Container {
         this.addChild(s); this.items.push(it);
       } else {
         const isHair = p.role === 'hair';
-        const vx = isHair ? 12 : 8, vy = isHair ? 16 : 8;
+        const vx = isHair ? 12 : p.lip ? 16 : 8, vy = isHair ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
         const m = new MeshPlane({ texture: t, verticesX: vx, verticesY: vy });
         m.autoResize = false;
         const pos = m.geometry.positions;
         const rest = new Float32Array(pos.length);
-        for (let i = 0; i < pos.length; i += 2) { rest[i] = p.x + pos[i]; rest[i + 1] = p.y + pos[i + 1]; }
+        // a part's box may differ from its picture's size (the lips' inside is a small swatch stretched over the mouth)
+        const kx = p.w / t.width, ky = p.h / t.height;
+        for (let i = 0; i < pos.length; i += 2) { rest[i] = p.x + pos[i] * kx; rest[i + 1] = p.y + pos[i + 1] * ky; }
         const it = { p, m, rest, out: new Float32Array(pos.length), vx, vy };
         if (isHair) {
           const pinY = p.y + p.h * p.physics.pin;
@@ -81,7 +83,14 @@ export class Puppet extends Container {
     const byV = v => this.items.find(i => i.p.viseme === v);
     const pick = data.mouth?.open ? this.items.find(i => i.p.id === data.mouth.open) : ['E', 'A', 'O', 'I', 'U'].map(byV).find(Boolean);
     const closed = byV('X');
-    if (closed && pick) {
+    // lips rig (cut/lips.mjs): the closed mouth split at its line; the upper lip stays, the lower drops, the inside shows
+    const lipItems = Object.fromEntries(this.items.filter(i => i.p.lip).map(i => [i.p.lip, i]));
+    if (data.lips && lipItems.inner && lipItems.upper && lipItems.lower) {
+      const L = data.lips, xs = L.line.map(p => p[0]);
+      this.lips = { ...L, ...lipItems, x0: xs[0], x1: xs[xs.length - 1], cx: (xs[0] + xs[xs.length - 1]) / 2 };
+      this.mouth = { lips: true, line: L.line.reduce((s, p) => s + p[1], 0) / L.line.length };
+      for (const it of this.items) if (it.p.viseme !== undefined) it.m.visible = false;
+    } else if (closed && pick) {
       const c = closed.p, o = pick.p;
       this.mouth = { closed, open: pick, cx: c.x + c.w / 2, line: c.y + c.h * 0.5, wClosed: c.w, ow: o.w, oh: o.h, ocx: o.x + o.w / 2, otop: o.y };
       for (const it of this.items) if (it.p.viseme !== undefined && it !== closed && it !== pick) it.m.visible = false;
@@ -131,6 +140,38 @@ export class Puppet extends Container {
     }
   }
 
+  // ---------- lips rig ----------
+  // how open the mouth is this frame: the gap at the middle of the lips (px), the width scale, the teeth band
+  lipState(P) {
+    if (this._ls && this._ls.P === P) return this._ls;
+    const L = this.lips;
+    const [o, fm] = P.mouthOpen !== undefined ? [P.mouthOpen, P.mouthForm || 0] : (VISEME_SHAPE[P.viseme] || [0, 0]);
+    const op = clamp(o, 0, 1);
+    const gap = L.open * op * (1 - 0.2 * fm);                          // "oh" opens taller, "ee" flatter
+    const sx = 1 + (fm < 0 ? 0.16 * fm : 0.05 * fm) * Math.min(1, op * 1.6); // "oo" draws the corners in
+    const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    return (this._ls = { P, op, gap, sx, lift: 0.15, alpha: ss(0.02, 0.07, op) });
+  }
+  lipLine(x) {
+    const L = this.lips, n = L.line.length - 1, u = clamp((x - L.x0) / (L.x1 - L.x0), 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), f = u - i;
+    return L.line[i][1] * (1 - f) + L.line[i + 1][1] * f;
+  }
+  lipBell(x) { const L = this.lips, u = (x - L.x0) / (L.x1 - L.x0); return u <= 0 || u >= 1 ? 0 : Math.pow(Math.sin(Math.PI * u), 0.7); }
+  // one rest vertex of a lip part → where it is with the mouth open
+  lipPoint(S, lip, x, y, v, it) {
+    const L = this.lips, b = this.lipBell(x), ln = this.lipLine(x), half = L.thick / 2;
+    const up = S.lift * S.gap * b, down = (1 - S.lift) * S.gap * b;
+    if (lip === 'upper') y -= up * clamp(1 - (ln - y) / (L.thick * 6), 0, 1);  // only the lip near the line lifts
+    else if (lip === 'lower') y += down;
+    else {
+      // the inside: top under the line, bottom at the dropped lower lip; rows 0..2 of 7 are the upper teeth
+      const row = Math.floor(v / it.vx) / (it.vy - 1), top = ln - up, bot = ln + half + down + 2.5;
+      const tH = Math.min(L.teeth, (bot - top) * 0.4), k = 2 / 7;
+      y = row <= k ? top + (row / k) * tH : top + tH + ((row - k) / (1 - k)) * (bot - top - tH);
+    }
+    return [L.cx + (x - L.cx) * S.sx, y];
+  }
+
   resetPhysics() { this.time = 0; for (const s of this.sim.values()) Object.assign(s, { ox: 0, oy: 0, vx: 0, vy: 0, last: null }); }
   impulse(dx, dy) { for (const s of this.sim.values()) { s.vx += dx; s.vy += dy; } }
   setIrisMask(on) { for (const side in this.masks) { const iris = this.items.find(i => i.p.id === `iris_${side}`); if (iris) iris.s.mask = on ? this.masks[side].mk : null; this.masks[side].mk.visible = on; } this._maskOn = on; }
@@ -158,7 +199,10 @@ export class Puppet extends Container {
       }
       const M = this.mouth;
       let mo = null; // continuous mouth: [scaleX, scaleY, top] for the open shape
+      const LS = p.lip ? this.lipState(P) : null;
+      if (LS && p.lip === 'inner') { it.m.alpha = LS.alpha; it.m.visible = LS.alpha > 0.01; }
       if (p.viseme !== undefined) {
+        if (this.lips) continue; // the lips rig replaces the mouth pictures
         if (!M) it.m.visible = p.viseme === this.visemeOf(P.viseme);
         else {
           const [op, fm] = P.mouthOpen !== undefined ? [P.mouthOpen, P.mouthForm || 0] : (VISEME_SHAPE[P.viseme] || [0, 0]);
@@ -180,6 +224,7 @@ export class Puppet extends Container {
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy;
         if (mo) { x = M.ocx + (x - M.ocx) * mo[0]; y = mo[2] + (y - M.otop) * mo[1]; }
+        if (LS) [x, y] = this.lipPoint(LS, p.lip, x, y, v, it);
         if (jaw && y > M.line) y += jaw * clamp((y - M.line) / (this.data.pivots.faceRadius * 0.25), 0, 1);
         if (st) {
           const w = it.w[v];

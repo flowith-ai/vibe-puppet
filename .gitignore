@@ -22,3 +22,7 @@ cases/*/puppet/candidates/*.png
 cases/*/world/*.png
 cases/*/game/*.png
 cases/*/comic/page.png
+
+# trailer footage cut from the rendered formats (showcase/prep.mjs) and its renders
+cases/*/trailer/clips/
+cases/*/trailer/out/

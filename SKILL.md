@@ -13,8 +13,8 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
 
 - Paid steps run on the user's Flowith account through `@flowith/canvas-cowork` (sign-in kept in `.cw/`). Say the price first and wait for an ok:
   master candidates ≈ 50 each, parts ≈ 650, a redo ≈ 50, scene ≈ 200, voice ≈ 4/s, music ≈ 4/s, panorama 50 (+50 if the seam needs repair),
-  comic page 50, game art 100–150, HappyWan ≈ 86/s.
-- Free and local: fit, rig, pose sheet, every render, the holo card, the site, stickers, the sticker wall, `npm test`.
+  comic page 50, game art 100–150, site depth maps ≈ 150, HappyWan ≈ 86/s.
+- Free and local: fit, rig, pose sheet, every render, the holo card, the site (once its depth maps exist), stickers, the sticker wall, `npm test`.
 - Original characters only — no existing IP, no real people. No text painted by a model: all words are captions, overlays or typed bubbles.
 
 ## The character (everything depends on it)
@@ -27,6 +27,9 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
 3. `node cut/fit.mjs cases/<n>/puppet` → `qa.json` must say `pass` (mean error < 14); look at `qa.png`. Redo a flagged part: `--redo face_base`, then fit again.
 4. `node cut/build-rig.mjs cases/<n>/puppet` (it logs which open mouth it chose and how much of the face it took from the picture), then
    `node tools/pose-sheet.mjs cases/<n>` and **look at the sheet**: the mouth opens on the lips at 30/60/100 %, blink and wink close, happy eyes, head turns show no skin above the hair.
+   If the open mouth reads as a grin or a gape (common on calm, cool or low-voiced characters), rig the lips instead: `node cut/lips.mjs cases/<n>/puppet [--open 0.2]`
+   splits the closed mouth at its line (upper lip stays, lower lip drops, the inside shows; `--off` undoes it). Look at the sheet again, then score it with a
+   locked-off copy of the film (`cases/shen/lipsync-test.json`): correlation above 0.8, never open in silence.
 5. Scene: `node cut/scene.mjs cases/<n>/scene --prompt "<place>"` → far / room / near layers.
 
 ## Talking film (the VTuber template)
@@ -51,11 +54,15 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
   (mean |Δ| of `first.png` / `last.png` against the film's frame under 8) before adding it to `inserts`.
 - **Mini game**: `node play/assets.mjs cases/<n>` (sky that loops + sprites) → `play/runner.html?puppet=cases/<n>/puppet&game=cases/<n>/game`;
   record: `node play/record.mjs "play/runner.html?demo=1&puppet=…&game=…" out.mp4 --seconds 12 --w 1920 --h 1080`.
-- **Official site**: `cases/vela/site.json` → `site/index.html?site=cases/<n>/site.json`; `&demo=1` is a scripted visit for recording.
+- **Official site (2.5D)**: `node site/scene25d.mjs cases/<n>/scene` (NB3 depth map of the plate + a 16:9 wide plate and its depth, ≈ 150, aligned automatically) →
+  copy `cases/vela/site.json` (hero title, puppet placement and depth slices per `portrait` / `wide`; sections without data are dropped) →
+  `site/index.html?site=cases/<n>/site.json`. Record: `node site/record.mjs cases/<n>/site.json out.mp4 --w 540 --h 960 --dpr 2` (phone) or `--w 1600 --h 900 --dpr 1.2` (desktop);
+  a `.jpg` output with `--at 2.6,9` takes stills. Look at the stills: the title should read between the depth planes, nothing important under the copy.
 - **Stickers**: `node stickers/make.mjs cases/<n>` → 8 GIF + WebP + `sheet.png`.
-- **Showcase**: `cases/vela/showcase.json`. Cut segments with `film/frames.mjs` (and `film/device.mjs` for a site in a phone or a landscape game),
-  `stickers/wall.mjs` for the sticker wall, a score from `tools/music.mjs`, and `node tools/beats.mjs score.wav` to put every cut on a downbeat.
-  Voices from other films come in as `sfx` slices (`offset`, `len`, `outputTime`).
+- **Trailer** (`showcase/`, `docs/TRAILER.md`): render the formats first, then copy `cases/vela/trailer/trailer.json` (score + `bpm`/`firstBeat` from
+  `node tools/beats.mjs`, voice slices with their offsets in each format's own voice track, clips), `node showcase/prep.mjs cases/<n>`,
+  stills with `node showcase/render.mjs cases/<n> out.mp4 --still 2.4,12.5,36` (**look at them**), then the full render. The edit is `EDL` in
+  `showcase/main.js`, the type in `showcase/hud.js`. The older JSON showcase (`cases/vela/showcase.json`, `npm run showcase-v1`) still renders.
 
 ## Before you hand over
 

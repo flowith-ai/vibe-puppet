@@ -1,0 +1,382 @@
+{
+ "title": "vibe-puppet trailer",
+ "canvas": "5554454e-baed-410d-ae23-f0867cf06616",
+ "duration": 47.3,
+ "music": {
+  "src": "trailer/music/b.wav",
+  "bpm": 139.95,
+  "firstBeat": 0.325,
+  "start": 0.26,
+  "volume": 0.9
+ },
+ "source": {
+  "file": "VELA_MASTER.PNG",
+  "size": "1664 × 2496"
+ },
+ "rim": [
+  {
+   "from": [
+    0.9,
+    -0.5
+   ],
+   "color": "#8fe3ff",
+   "width": 9,
+   "strength": 0.75
+  },
+  {
+   "from": [
+    -0.8,
+    -0.7
+   ],
+   "color": "#ffd58a",
+   "width": 6,
+   "strength": 0.5
+  }
+ ],
+ "voice": [
+  {
+   "text": "我本来，只是一张图。",
+   "src": "trailer/voice/script.wav",
+   "at": 0.3,
+   "offset": 0,
+   "len": 2.25,
+   "dur": 2.15,
+   "caption": true,
+   "capBottom": 260
+  },
+  {
+   "text": "可现在，你看。",
+   "src": "trailer/voice/script.wav",
+   "at": 5.98,
+   "offset": 2.7,
+   "len": 0.95,
+   "dur": 0.85,
+   "caption": false
+  },
+  {
+   "text": "啊，你来啦。",
+   "src": "voice/script.wav",
+   "at": 12.3,
+   "offset": 0,
+   "len": 1.6
+  },
+  {
+   "text": "都想？好贪心哦。",
+   "src": "voice/script.wav",
+   "at": 13.89,
+   "offset": 15.05,
+   "len": 2.1
+  },
+  {
+   "text": "晚上好，这里是凌晨一点的电台。",
+   "src": "../shen/voice/script.wav",
+   "at": 15.93,
+   "offset": 0.18,
+   "len": 3.72
+  },
+  {
+   "text": "……流星？",
+   "src": "comic/voice/script.wav",
+   "at": 22.88,
+   "offset": 2.92,
+   "len": 0.75,
+   "volume": 2.6
+  },
+  {
+   "text": "晚安，下次见。",
+   "src": "showcase-voice/script.wav",
+   "at": 39.76,
+   "offset": 0,
+   "len": 1.8,
+   "dur": 1.46,
+   "mouth": "showcase-voice/01.json",
+   "caption": true,
+   "capBottom": 300
+  }
+ ],
+ "sfxClips": [
+  {
+   "src": "stunt/meteor/clip.wav",
+   "at": 23.96,
+   "offset": 0,
+   "len": 1.83,
+   "volume": 0.5
+  }
+ ],
+ "clips": {
+  "vtuberA": {
+   "src": "out/film.mp4",
+   "from": 0.67,
+   "len": 1.85,
+   "count": 57
+  },
+  "vtuberB": {
+   "src": "out/film.mp4",
+   "from": 15.85,
+   "len": 1.8,
+   "count": 55
+  },
+  "radio": {
+   "src": "../shen/out/film.mp4",
+   "from": 0.75,
+   "len": 3.5,
+   "count": 106
+  },
+  "card": {
+   "src": "out/card.mp4",
+   "from": 0.3,
+   "len": 2.7,
+   "speed": 1.5,
+   "count": 81
+  },
+  "world": {
+   "src": "out/world.mp4",
+   "from": 0.4,
+   "len": 3.5,
+   "speed": 2,
+   "count": 105
+  },
+  "comic": {
+   "src": "out/comic.mp4",
+   "from": 3.7,
+   "len": 3.5,
+   "count": 105
+  },
+  "game": {
+   "src": "out/game.mp4",
+   "from": 6.5,
+   "len": 1.85,
+   "count": 56
+  },
+  "site": {
+   "src": "../../docs/media/site.mp4",
+   "from": 0.9,
+   "len": 1.85,
+   "count": 56
+  },
+  "vtuber_t": {
+   "src": "out/film.mp4",
+   "from": 0,
+   "len": 8,
+   "tile": true,
+   "keep": 40,
+   "count": 240
+  },
+  "radio_t": {
+   "src": "../shen/out/film.mp4",
+   "from": 0.75,
+   "len": 7,
+   "tile": true,
+   "keep": 40,
+   "count": 211
+  },
+  "card_t": {
+   "src": "out/card.mp4",
+   "from": 0,
+   "len": 4.2,
+   "tile": true,
+   "keep": 40,
+   "count": 126
+  },
+  "world_t": {
+   "src": "out/world.mp4",
+   "from": 1.5,
+   "len": 7,
+   "tile": true,
+   "keep": 40,
+   "count": 210
+  },
+  "comic_t": {
+   "src": "out/comic.mp4",
+   "from": 4.4,
+   "len": 7,
+   "tile": true,
+   "keep": 40,
+   "count": 210
+  },
+  "game_t": {
+   "src": "out/game.mp4",
+   "from": 3,
+   "len": 7,
+   "tile": true,
+   "keep": 40,
+   "count": 210
+  },
+  "site_t": {
+   "src": "../../docs/media/site.mp4",
+   "from": 1,
+   "len": 7,
+   "tile": true,
+   "keep": 40,
+   "count": 210
+  },
+  "stickers_t": {
+   "src": "showcase/stickers/clip.mp4",
+   "from": 0,
+   "len": 7,
+   "tile": true,
+   "keep": 40,
+   "count": 66
+  },
+  "st_hi": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_yay": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_wink": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_huh": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_hmph": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_nod": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_no": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_night": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  }
+ },
+ "stickers": [
+  "hi",
+  "yay",
+  "wink",
+  "huh",
+  "hmph",
+  "nod",
+  "no",
+  "night"
+ ],
+ "mosaic": [
+  "vtuber",
+  "radio",
+  "card",
+  "world",
+  "comic",
+  "game",
+  "site",
+  "stickers"
+ ],
+ "ring": [
+  "vtuber",
+  "radio",
+  "card",
+  "world",
+  "comic",
+  "game",
+  "site",
+  "stickers"
+ ],
+ "labels": {
+  "vtuber": "VTUBER",
+  "radio": "RADIO HOST",
+  "card": "HOLO CARD",
+  "world": "360° WORLD",
+  "comic": "MOTION COMIC",
+  "game": "MINI GAME",
+  "site": "OFFICIAL SITE",
+  "stickers": "STICKERS"
+ },
+ "partNames": {
+  "back_hair": "后发",
+  "body": "身体",
+  "face_base": "脸",
+  "eye_white": "眼白",
+  "iris": "虹膜",
+  "lash": "睫毛",
+  "eyes_closed": "闭眼",
+  "eyes_happy": "笑眼",
+  "brow": "眉毛",
+  "mouth_A": "张嘴 · 啊",
+  "mouth_O": "张嘴 · 哦",
+  "mouth_X": "闭嘴",
+  "front_hair": "前发"
+ },
+ "sections": [
+  {
+   "bar": 7,
+   "bars": 2,
+   "zh": "虚拟主播",
+   "en": "VTUBER",
+   "sub": "REAL LIP-SYNC · 中 / 日 / EN"
+  },
+  {
+   "bar": 9,
+   "bars": 2,
+   "zh": "换个角色",
+   "en": "ANY CHARACTER",
+   "sub": "SAME PIPELINE · NEW FACE",
+   "fact": "LIPS RIG · 上唇不动，下唇张开"
+  },
+  {
+   "bar": 11,
+   "bars": 1,
+   "zh": "收藏闪卡",
+   "en": "HOLO CARD",
+   "sub": "FOIL FOLLOWS THE TILT",
+   "fact": "卡里的她是活的"
+  },
+  {
+   "bar": 12,
+   "bars": 1,
+   "zh": "她的世界",
+   "en": "360° WORLD",
+   "sub": "EQUIRECT · SEAM Δ 1.01",
+   "fact": "一句话生成全景"
+  },
+  {
+   "bar": 13,
+   "bars": 2,
+   "zh": "动态漫画",
+   "en": "MOTION COMIC",
+   "sub": "BUBBLES TYPED WITH HER VOICE",
+   "fact": "AI 视频镜头 · 首尾帧接回"
+  },
+  {
+   "bar": 15,
+   "bars": 1,
+   "zh": "小游戏",
+   "en": "MINI GAME",
+   "sub": "SPRITES BY NANO BANANA 3",
+   "fact": "她就是主角"
+  },
+  {
+   "bar": 16,
+   "bars": 1,
+   "zh": "角色官网",
+   "en": "OFFICIAL SITE",
+   "sub": "2.5D DEPTH PARALLAX",
+   "fact": "会看你的鼠标"
+  },
+  {
+   "bar": 17,
+   "bars": 1,
+   "zh": "表情包",
+   "en": "STICKERS",
+   "sub": "8 × GIF / WEBP · FREE"
+  }
+ ],
+ "scope": "scope.json"
+}

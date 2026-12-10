@@ -5,8 +5,8 @@
   "zh": "一张图，一个 IP：Nano Banana 3 角色全家桶"
  },
  "summary": {
-  "en": "One picture of an original character becomes a whole IP: a VTuber film with real lip-sync, a live holo card, a 360° world, a motion comic with a video-model shot, a mini game, an official site, animated stickers and a showcase cut on the beat.",
-  "zh": "一张原创角色图，变成一整个 IP：口型真跟着声音走的虚拟主播口播片、卡里的她是活的镭射闪卡、360° 的她的世界、AI 视频镜头无缝接进来的动态漫画、她当主角的小游戏、角色官网和动态表情包，再剪成一条卡点展示片。Nano Banana 3 画图、拆件，代码绑骨、逐帧渲染。"
+  "en": "One picture of an original character becomes a whole IP: a VTuber film with real lip-sync, a live holo card, a 360° world, a motion comic with a video-model shot, a mini game, a 2.5D parallax site, animated stickers, and a code-built trailer cut on the beat.",
+  "zh": "一张原创角色图，变成一整个 IP：口型真跟着声音走的虚拟主播口播片、卡里的她是活的镭射闪卡、360° 的她的世界、AI 视频镜头无缝接进来的动态漫画、她当主角的小游戏、2.5D 视差角色官网和动态表情包，再用代码剪成一条卡点预告片：13 层 3D 拆解、形态墙、168 张卡片绕成的银河。Nano Banana 3 画图、拆件，代码绑骨、逐帧渲染。"
  },
  "output": {
   "kind": "video",
@@ -47,7 +47,7 @@
   "assets": [
    {
     "kind": "image",
-    "name": "Two original characters (Vela, Shen): masters, candidates, 13 parts each, scenes — Nano Banana 3",
+    "name": "Two original characters (Vela, Shen): pictures, 13 parts each, scenes, site depth maps — Nano Banana 3",
     "path": "cases/vela/puppet/master.png",
     "license": "LicenseRef-flowith-generated"
    },
@@ -65,8 +65,8 @@
    },
    {
     "kind": "music",
-    "name": "Stream bed, radio song and the 120 BPM showcase score — Seed Audio",
-    "path": "cases/vela/music/showcase.wav",
+    "name": "Stream bed, radio song and the 140 BPM trailer score — Seed Audio",
+    "path": "cases/vela/trailer/music/b.wav",
     "license": "LicenseRef-flowith-generated"
    },
    {
@@ -229,7 +229,7 @@
      "en": "Which pieces",
      "zh": "做哪些"
     },
-    "hint": "Any of: film, card, world, comic, game, site, stickers, showcase. Default: all of them.",
+    "hint": "Any of: film, card, world, comic, game, site, stickers, trailer. Default: all of them.",
     "maxLength": 120,
     "default": "all"
    }
@@ -303,22 +303,22 @@
      "zh": "对齐、绑骨、检查"
     },
     "tool": "claude_code_action",
-    "does": "node cut/fit.mjs (align every part, recompose, diff with the master → qa.json), node cut/build-rig.mjs (picks the open mouth, restores the visible face from the picture), node tools/pose-sheet.mjs; redo a flagged part with cut.mjs --redo <part>.",
+    "does": "node cut/fit.mjs (align every part, recompose, diff with the master → qa.json), node cut/build-rig.mjs (picks the open mouth, restores the visible face from the picture), node tools/pose-sheet.mjs; redo a flagged part with cut.mjs --redo <part>. If the open mouth reads as a grin or a gape on the pose sheet (common on male or calm characters), node cut/lips.mjs switches to the lips rig: the closed mouth is split at its line, the upper lip stays, the lower lip drops and the inside (teeth, dark, tongue in the open mouth's colours) shows in the gap.",
     "cost": "metered",
     "gate": "Show qa.png and the pose sheet (mouth at 30/60/100 %, blink, wink, happy eyes, head turns) before any voice is made."
    },
    {
     "id": "scene",
     "title": {
-     "en": "The scene",
-     "zh": "场景"
+     "en": "The scene, and its depth for the site",
+     "zh": "场景和官网用的深度图"
     },
     "tool": "generate_image",
-    "does": "node cut/scene.mjs cases/<n>/scene --prompt {scene}: one 9:16 painting, then its far / room / near layers; gaps in the room layer are filled from the painting.",
+    "does": "node cut/scene.mjs cases/<n>/scene --prompt {scene}: one 9:16 painting, then its far / room / near layers; gaps in the room layer are filled from the painting. For the 2.5D site, node site/scene25d.mjs cases/<n>/scene: its depth map (white near, black far), a wide 16:9 version of the place and that one's depth map, each depth map aligned to its picture.",
     "cost": "plan",
     "plan": {
      "kind": "image",
-     "count": 4,
+     "count": 7,
      "aspectRatio": "9:16",
      "resolution": "2K"
     },
@@ -433,16 +433,16 @@
    {
     "id": "music",
     "title": {
-     "en": "Showcase score",
-     "zh": "展示片配乐"
+     "en": "Trailer score",
+     "zh": "预告片配乐"
     },
     "tool": "generate_audio",
-    "does": "node tools/music.mjs cases/<n>/showcase.json --seconds 50 --prompt \"<instrumental, 120 BPM, quiet intro, a drop, a breakdown at the end>\"; node tools/beats.mjs gives the bars to cut on.",
+    "does": "node tools/music.mjs cases/<n>/trailer/trailer.json --seconds 52 --out music/score.wav --prompt \"<instrumental, 140 BPM, a hit on the first frame, a drop by 2 s, a breakdown near 30 s, a bigger final drop near 34 s, a final hit near 46 s>\"; node tools/beats.mjs gives bpm and firstBeat for trailer.json, the grid every cut and sound-design hit sits on.",
     "cost": "plan",
     "plan": {
      "kind": "audio",
      "count": 1,
-     "durationSeconds": 50,
+     "durationSeconds": 52,
      "audioKind": "music"
     },
     "tiers": {
@@ -457,7 +457,7 @@
      "zh": "渲染每一件"
     },
     "tool": "render",
-    "does": "The talking film (node film/render.mjs cases/<n>/film.json: rim light, bloom, depth of field, chat overlays, a ducked music bed), the holo card (copy cases/vela/card.json, card-film.json; holo/index.html is interactive), the site (copy cases/vela/site.json → site/index.html?site=…), the stickers (node stickers/make.mjs), the game recording (play/record.mjs), and the showcase (copy cases/vela/showcase.json: one segment per piece on the bars of the score via film/frames.mjs, film/device.mjs, stickers/wall.mjs; voices as sfx slices; node film/render.mjs).",
+    "does": "The talking film (node film/render.mjs cases/<n>/film.json: rim light, bloom, depth of field, chat overlays, a ducked music bed), the holo card (copy cases/vela/card.json, card-film.json; holo/index.html is interactive), the site (copy cases/vela/site.json → site/index.html?site=…, recorded with site/record.mjs), the stickers (node stickers/make.mjs), the game recording (play/record.mjs), and the trailer (copy cases/vela/trailer/trailer.json: score, voice slices, clips, sections; node showcase/prep.mjs cuts the clips; node showcase/render.mjs renders the three.js shots, gl-transitions cuts, GSAP-timed type and HUD, and a sound-design track synthesised on the beat grid).",
     "cost": "free"
    },
    {
@@ -467,7 +467,7 @@
      "zh": "展示并交付"
     },
     "tool": "show_user",
-    "does": "Show the showcase and each piece (film, card, world, comic, game, site, stickers) with the checks that passed: recompose error, voice-check, lip-sync score, seam ratios, stunt lock, loudness.",
+    "does": "Show the trailer and each piece (film, card, world, comic, game, site, stickers) with the checks that passed: recompose error, voice-check, lip-sync score, seam ratios, stunt lock, loudness.",
     "cost": "free"
    }
   ],
@@ -489,7 +489,9 @@
    "runtime/puppet.js and film/: the deterministic frame-by-frame rig, player and renderer (every frame a function of its number).",
    "voice/visemes.mjs: the continuous mouth track; voice/say.mjs: one take split per line.",
    "Video-model shots as inserts that start and end on the film's own frame (stunt/stunt.mjs).",
-   "The parts list and order in cut/prompts.mjs and cut/build-rig.mjs that the rig depends on."
+   "The parts list and order in cut/prompts.mjs and cut/build-rig.mjs that the rig depends on.",
+   "cut/lips.mjs and the lips rig in runtime/puppet.js (lipState, lipPoint): the upper lip stays, the lower lip drops, the inside fills the gap.",
+   "showcase/: the trailer engine — one paused GSAP timeline seeked per frame, three.js shots into render targets, gl-transitions used as published, a finishing pass; every frame a function of its number."
   ],
   "checks": [
    {
@@ -505,7 +507,7 @@
    {
     "id": "lipsync",
     "check": "The mouth follows the voice",
-    "how": "On a locked-off render (cases/vela/lipsync-test.json), node tools/lipsync-score.mjs: correlation above 0.8, the mouth never open in silence."
+    "how": "On a locked-off render (cases/vela/lipsync-test.json; cases/shen/lipsync-test.json for the lips rig), node tools/lipsync-score.mjs: correlation above 0.8, the mouth never open in silence."
    },
    {
     "id": "seams",
@@ -515,18 +517,18 @@
    {
     "id": "finish",
     "check": "On the beat, at -14 LUFS, decodes cleanly",
-    "how": "Every showcase segment starts on a downbeat from tools/beats.mjs; ffmpeg -af ebur128=peak=true ≈ -14 LUFS, true peak ≤ -1 dBTP; ffmpeg -v error prints nothing."
+    "how": "Every trailer cut and sound-design hit on the beat grid from tools/beats.mjs; ffmpeg -af ebur128=peak=true ≈ -14 LUFS, true peak ≤ -1 dBTP; ffmpeg -v error prints nothing."
    },
    {
     "id": "selftest",
     "check": "The pipeline's own checks pass",
-    "how": "npm test: timing maths, alignment, mouth shapes and the continuous mouth, bubble wrapping, seam score, beat tracking, pixel-identical re-renders."
+    "how": "npm test (32 checks): timing maths, alignment, mouth shapes and the continuous mouth, the lips rig (line found, lossless split, lower lip drops, the inside fills the gap), bubble wrapping, seam score, beat tracking, pixel-identical re-renders."
    }
   ],
   "useWhen": [
    "Someone has (or wants) an original character and wants a whole set of content for it: a VTuber intro, a collectible card, a comic, a mini game, a homepage, stickers.",
    "A brand mascot or story character that needs to exist across formats from one consistent picture.",
-   "A short showcase of everything one picture can become."
+   "A short, high-energy trailer of everything one picture can become."
   ],
   "avoidWhen": [
    "The character is someone else's IP or a real person.",

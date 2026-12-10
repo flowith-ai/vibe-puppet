@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>vibe-puppet · trailer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jetbrains-mono/400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jetbrains-mono/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-serif-sc/900.css">
+<link rel="stylesheet" href="./hud.css">
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/",
+  "gsap": "/node_modules/gsap/index.js",
+  "gsap/": "/node_modules/gsap/"
+} }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div id="hud"></div>
+</div>
+<div id="preload" aria-hidden="true"></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

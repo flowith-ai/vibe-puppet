@@ -5,6 +5,7 @@
 //   4. determinism: the same frame rendered twice is pixel-identical, and frames differ when they should
 //   5. continuous mouth: jaw opening follows the vowel (A wide open, I/U less), lip form follows F2 (I wide, U round)
 //   6. tools: comic bubble wrapping keeps phrases whole, the loop-seam score, the beat tracker on a click track
+//   7. lips rig: the lip line is found on a drawn mouth, the split is lossless, the lower lip drops and the inside fills the gap
 // Usage: npm test   (needs Chrome and ffmpeg)
 import fs from 'fs';
 import path from 'path';
@@ -130,6 +131,46 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   const bt = JSON.parse(fs.readFileSync('.work/selftest/beats.json', 'utf8'));
   ok(Math.abs(bt.bpm - 120) <= 1.5, 'the beat tracker finds the tempo', `${bt.bpm} BPM`);
   ok(bt.downbeats.length >= 4 && bt.downbeats.every(t => Math.abs(((t - 0.3) % 2 + 2) % 2) < 0.06 || Math.abs(((t - 0.3) % 2 + 2) % 2 - 2) < 0.06), 'downbeats land on the accented clicks', bt.downbeats.slice(0, 5).join(' '));
+}
+
+// 7. lips rig -------------------------------------------------------------------------------------
+{
+  // a closed mouth with a known smile line: lips colour inside an ellipse, a 3 px dark line y = 38 + 10·((x−100)/60)²
+  const dir = '.work/selftest/lips', W = 200, H = 80, X0 = 500, Y0 = 600;
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(path.join(dir, 'rig'), { recursive: true });
+  const curve = x => 38 + 10 * ((x - 100) / 60) ** 2;
+  const mouth = Buffer.alloc(W * H * 4), open = Buffer.alloc(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, inE = ((x - 100) / 78) ** 2 + ((y - 42) / 30) ** 2 < 1;
+    const onLine = x >= 40 && x <= 160 && Math.abs(y - curve(x)) <= 1;
+    mouth.set(onLine ? [90, 40, 44, 255] : inE ? [232, 168, 160, 255] : [0, 0, 0, 0], i);
+    open.set(!inE ? [0, 0, 0, 0] : y < 30 ? [246, 242, 236, 255] : y < 52 ? [70, 24, 30, 255] : [196, 92, 96, 255], i);
+  }
+  const png = (b, f) => sharp(b, { raw: { width: W, height: H, channels: 4 } }).png().toFile(path.join(dir, 'rig', f));
+  await png(mouth, 'mouth_X.png'); await png(open, 'mouth_A.png');
+  const part = (id, viseme) => ({ id, viseme, x: X0, y: Y0, w: W, h: H, z: 10, depth: 0.5, role: 'mouth', group: 'head', src: `rig/${id}.png` });
+  fs.writeFileSync(path.join(dir, 'puppet.json'), JSON.stringify({ parts: [part('mouth_X', 'X'), part('mouth_A', 'A')] }));
+  execFileSync('node', ['cut/lips.mjs', dir], { stdio: 'ignore' });
+  const data = JSON.parse(fs.readFileSync(path.join(dir, 'puppet.json'), 'utf8')), L = data.lips;
+  const xs = L.line.map(p => p[0]), err = Math.max(...L.line.map(([x, y]) => Math.abs(y - (Y0 + curve(x - X0)))));
+  ok(Math.abs(xs[0] - (X0 + 40)) <= 2 && Math.abs(xs.at(-1) - (X0 + 160)) <= 2 && err <= 1.01, 'the lip line is found on a drawn mouth', `corners ${xs[0] - X0}…${xs.at(-1) - X0}, max error ${err.toFixed(2)} px`);
+  const [up, lo] = await Promise.all(['mouth_upper.png', 'mouth_lower.png'].map(f => sharp(path.join(dir, 'rig', f)).raw().toBuffer()));
+  let lost = 0; for (let i = 3; i < mouth.length; i += 4) lost = Math.max(lost, Math.abs(up[i] + lo[i] - mouth[i]));
+  ok(lost <= 1, 'split at the line, the two lips add up to the closed mouth', `max alpha error ${lost}`);
+  ok(data.parts.filter(p => p.lip).map(p => p.lip).join() === 'inner,lower,upper', 'the inside is drawn under the lips');
+  // geometry: the rig's own maths, on that line
+  const { Puppet } = await import('../runtime/puppet.js');
+  const pz = Object.create(Puppet.prototype); pz.lips = { ...L, x0: xs[0], x1: xs.at(-1), cx: (xs[0] + xs.at(-1)) / 2 };
+  const cx = pz.lips.cx, ln = pz.lipLine(cx), inner = { vx: 16, vy: 8 };
+  const shut = pz.lipState({ mouthOpen: 0 }), ah = pz.lipState({ mouthOpen: 0.85, mouthForm: 0.1 });
+  const at = (S, lip, x, y, v = 0) => pz.lipPoint(S, lip, x, y, v, inner);
+  ok([['upper', ln - 1], ['lower', ln + 3]].every(([lip, y]) => at(shut, lip, cx, y)[1] === y) && shut.alpha === 0, 'silent, the lips stay shut and the inside is hidden');
+  const dropMid = at(ah, 'lower', cx, ln + 3)[1] - (ln + 3), dropCorner = at(ah, 'lower', xs[0] + 1, ln + 3)[1] - (ln + 3), lift = (ln - 1) - at(ah, 'upper', cx, ln - 1)[1];
+  ok(dropMid > 0.6 * ah.gap && dropCorner < 0.15 * dropMid && lift < dropMid / 3, 'on A the lower lip drops, most in the middle; the upper lip barely moves', `drop ${dropMid.toFixed(1)} px (corner ${dropCorner.toFixed(1)}), lift ${lift.toFixed(1)} px`);
+  const top = at(ah, 'inner', cx, 0, 0)[1], bot = at(ah, 'inner', cx, 0, 16 * 7)[1];
+  ok(top <= ln - lift + 0.01 && bot >= ln + L.thick / 2 + dropMid, 'the inside fills the gap between the lips', `${top.toFixed(1)} → ${bot.toFixed(1)}`);
+  const width = S => at(S, 'lower', xs.at(-1), ln)[0] - at(S, 'lower', xs[0], ln)[0];
+  ok(width(pz.lipState({ mouthOpen: 0.6, mouthForm: -1 })) < width(pz.lipState({ mouthOpen: 0.6, mouthForm: 1 })), 'oo draws the corners in, ee spreads them');
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');

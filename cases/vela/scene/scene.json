@@ -16,5 +16,22 @@
    "src": "near.webp",
    "depth": 0.9
   }
- ]
+ ],
+ "wide": "wide · vela.png",
+ "depth": "depth · vela.png",
+ "depthAlign": {
+  "scale": 1,
+  "dx": 0,
+  "dy": 6,
+  "score": 1.417,
+  "scoreAsIs": 1.408
+ },
+ "wideDepth": "56256be3",
+ "wideDepthAlign": {
+  "scale": 1.01,
+  "dx": 6,
+  "dy": 12,
+  "score": 1.354,
+  "scoreAsIs": 1.334
+ }
 }
