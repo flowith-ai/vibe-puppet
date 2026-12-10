@@ -457,6 +457,7 @@ fromTo(S.fin, { fade: 0 }, { fade: 1, duration: END - B(4 * 27) - 0.25, ease: 'p
 
 // ---------- type and HUD ----------
 const hud = new Hud(document.getElementById('hud'), { tl, B, BAR, BEAT, END, S, hero, mosaic, TR, FPS });
+if (qs.has('nohud')) document.getElementById('hud').style.display = 'none'; // the picture alone (the long video's chapter 00)
 await hud.build();
 
 // ======================================================================================

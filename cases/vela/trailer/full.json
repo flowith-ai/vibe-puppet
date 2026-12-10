@@ -1,0 +1,392 @@
+{
+ "title": "vibe-puppet · 一张图，一个 IP — 全部案例（完整版）",
+ "fps": 30,
+ "hold": 1.0,
+ "chapters": [
+  {
+   "id": "title",
+   "kind": "title",
+   "len": 6,
+   "bed": {
+    "src": "music/bed.wav",
+    "offset": 0
+   },
+   "zh": "一张图，一个 IP",
+   "desc": "一张原创角色图，经 Nano Banana 3 定稿、拆件，再用代码绑成会说话的角色，做成 9 种内容。下面逐个看。"
+  },
+  {
+   "id": "how",
+   "no": "00",
+   "zh": "原理",
+   "en": "HOW IT WORKS · ONE PICTURE → A RIG",
+   "desc": "所有内容都来自同一张图：先定稿，再拆成零件，\n最后用代码绑成能动、能说话的角色。",
+   "bed": {
+    "src": "music/bed.wav",
+    "offset": 6
+   },
+   "bullets": [
+    {
+     "at": 0.2,
+     "text": "Nano Banana 3 画 4 张候选定稿，挑一张"
+    },
+    {
+     "at": 3.2,
+     "text": "拆成 13 个零件，被挡住的地方补画"
+    },
+    {
+     "at": 5.0,
+     "text": "对齐验收：零件拼回去要和原图一致"
+    },
+    {
+     "at": 9.2,
+     "text": "代码绑骨：转头、眨眼、头发物理、口型"
+    }
+   ],
+   "tool": "cut/master.mjs · cut/cut.mjs · cut/fit.mjs · cut/build-rig.mjs",
+   "cost": "≈ 900 积分",
+   "items": [
+    {
+     "kind": "image",
+     "src": "puppet/candidates.jpg",
+     "len": 3,
+     "label": "4 张候选 · 挑一张"
+    },
+    {
+     "kind": "parts",
+     "len": 4.5,
+     "label": "13 个零件"
+    },
+    {
+     "kind": "clip",
+     "id": "how",
+     "src": "trailer/out/hook-clean.mp4",
+     "len": 8.6,
+     "audio": {
+      "src": "trailer/out/mix.wav",
+      "offset": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "vtuber",
+   "no": "01",
+   "zh": "虚拟主播",
+   "en": "VTUBER · LIVE STREAM",
+   "desc": "竖屏直播间口播片：写好台词，\n配音、口型、字幕和弹幕都自动生成。",
+   "bullets": [
+    {
+     "at": 0.6,
+     "text": "Seed Audio 一次配完整段，按停顿切成句"
+    },
+    {
+     "at": 4.5,
+     "text": "口型跟着声音连续变化：\n张口看响度，嘴形看共振峰"
+    },
+    {
+     "at": 9.5,
+     "text": "头发弹簧物理、眨眼、wink、轮廓光、柔光"
+    },
+    {
+     "at": 14.5,
+     "text": "每句台词都用语音识别核对，字幕一字不差"
+    }
+   ],
+   "tool": "voice/say.mjs · film/render.mjs",
+   "cost": "配音 ≈ 4 积分/秒",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "vtuber",
+     "src": "out/film.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "radio",
+   "no": "02",
+   "zh": "深夜电台",
+   "en": "ANOTHER CHARACTER · LIPS RIG",
+   "desc": "换一张图就是另一个角色：沈既白的凌晨一点电台。\n同一套代码，只换图和台词。",
+   "bullets": [
+    {
+     "at": 0.6,
+     "text": "嘴唇绑定：上唇不动，下唇张开，露出牙和口腔"
+    },
+    {
+     "at": 5.5,
+     "text": "安静、低音的角色不会张成大笑的嘴"
+    },
+    {
+     "at": 10.0,
+     "text": "口型吻合度 0.83，没声音时嘴是闭着的"
+    },
+    {
+     "at": 15.0,
+     "text": "ON AIR 界面，最后一句之后歌接进来"
+    }
+   ],
+   "tool": "cut/lips.mjs · cases/shen/film.json",
+   "cost": "嘴唇绑定免费",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "radio",
+     "src": "../shen/out/film.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "no": "03",
+   "zh": "收藏闪卡",
+   "en": "HOLO CARD",
+   "desc": "一张会动的收藏卡：卡里的她是活的。",
+   "bed": {
+    "src": "music/bed.wav",
+    "offset": 14.5
+   },
+   "bullets": [
+    {
+     "at": 0.5,
+     "text": "镭射、闪粉、高光跟着倾斜流动"
+    },
+    {
+     "at": 3.0,
+     "text": "卡里的角色会笑、会 wink"
+    },
+    {
+     "at": 6.0,
+     "text": "网页里可交互：鼠标或陀螺仪控制倾斜"
+    }
+   ],
+   "tool": "holo/card.js · holo/index.html",
+   "cost": "免费",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "card",
+     "src": "out/card-long.mp4"
+    }
+   ]
+  },
+  {
+   "id": "world",
+   "no": "04",
+   "zh": "360° 世界",
+   "en": "HER WORLD · 360° PANORAMA",
+   "desc": "她所在的地方，360° 全画出来。",
+   "bed": {
+    "src": "../shen/music/song.wav",
+    "offset": 0
+   },
+   "bullets": [
+    {
+     "at": 0.5,
+     "text": "一句话生成等距全景图"
+    },
+    {
+     "at": 2.5,
+     "text": "自动测量左右接缝，看得出来就修好"
+    },
+    {
+     "at": 5.0,
+     "text": "镜头：小星球 → 走进去 → 她出现"
+    }
+   ],
+   "tool": "world/pano.mjs · world/view.js",
+   "cost": "≈ 50–100 积分",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "world",
+     "src": "out/world.mp4"
+    }
+   ]
+  },
+  {
+   "id": "comic",
+   "no": "05",
+   "zh": "动态漫画",
+   "en": "MOTION COMIC · AI VIDEO SHOT",
+   "desc": "一页四格漫画：镜头按格读，台词随配音打进气泡，\n中间接一段 AI 视频。",
+   "bullets": [
+    {
+     "at": 0.6,
+     "text": "NB3 画整页，代码自动找分格和对话框"
+    },
+    {
+     "at": 3.5,
+     "text": "台词随配音逐字打进气泡，镜头按格走"
+    },
+    {
+     "at": 6.5,
+     "text": "流星镜头：AI 视频从漫画自己的那一帧\n接进来，再接回去"
+    }
+   ],
+   "tool": "comic/page.mjs · comic/detect.mjs · stunt/stunt.mjs",
+   "cost": "漫画 50 · 视频 ≈ 86 积分/秒",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "comic",
+     "src": "out/comic.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "game",
+   "no": "06",
+   "zh": "小游戏",
+   "en": "MINI GAME · STAR RUNNER",
+   "desc": "星光跑酷：她骑着彗星云飞过云海，\n在浏览器里直接玩。",
+   "bed": {
+    "src": "music/showcase.wav",
+    "offset": 0
+   },
+   "bullets": [
+    {
+     "at": 0.5,
+     "text": "星空云海无缝循环，接缝自动检查"
+    },
+    {
+     "at": 3.5,
+     "text": "游戏美术和精灵图也是 NB3 画的"
+    },
+    {
+     "at": 7.0,
+     "text": "确定性运行，可以逐帧录成视频"
+    }
+   ],
+   "tool": "play/assets.mjs · play/runner.html",
+   "cost": "≈ 100–150 积分",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "game",
+     "src": "out/game.mp4"
+    }
+   ]
+  },
+  {
+   "id": "site",
+   "no": "07",
+   "zh": "角色官网",
+   "en": "OFFICIAL SITE · 2.5D PARALLAX",
+   "desc": "角色官网：场景变成立体浮雕，往下滑镜头往里推。",
+   "bed": {
+    "src": "music/showcase.wav",
+    "offset": 13
+   },
+   "bullets": [
+    {
+     "at": 0.6,
+     "text": "NB3 画场景深度图，场景变成立体浮雕"
+    },
+    {
+     "at": 4.0,
+     "text": "标题夹在前景和远景之间，滚动推镜"
+    },
+    {
+     "at": 9.0,
+     "text": "页面里还有：零件 3D 拆解、点云肖像、\n闪卡、360° 世界、漫画、表情包墙"
+    },
+    {
+     "at": 15.0,
+     "text": "宽屏另画一版，手机和桌面都适配"
+    }
+   ],
+   "tool": "site/scene25d.mjs · site/index.html · site/record.mjs",
+   "cost": "深度图 + 宽屏版 ≈ 150 积分",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "site",
+     "src": "../../docs/media/site-desktop.mp4"
+    }
+   ]
+  },
+  {
+   "id": "stickers",
+   "no": "08",
+   "zh": "表情包",
+   "en": "ANIMATED STICKERS",
+   "desc": "8 个 2 秒循环的动态表情，直接能发。",
+   "bed": {
+    "src": "music/showcase.wav",
+    "offset": 39.8
+   },
+   "bullets": [
+    {
+     "at": 0.4,
+     "text": "同一个绑好的角色直接渲染，表情一致"
+    },
+    {
+     "at": 2.6,
+     "text": "透明 GIF 和动态 WebP，外加一张总览图"
+    },
+    {
+     "at": 4.8,
+     "text": "表情上的字由代码写"
+    }
+   ],
+   "tool": "stickers/make.mjs",
+   "cost": "免费",
+   "items": [
+    {
+     "kind": "stickers",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "id": "trailer",
+   "no": "09",
+   "zh": "预告片",
+   "en": "TRAILER · BUILT IN CODE",
+   "desc": "47 秒卡点预告片，本身也是代码：\n网页逐帧渲染成视频。",
+   "bullets": [
+    {
+     "at": 0.8,
+     "text": "Three.js 场景：13 层在 3D 里拆开，再活过来"
+    },
+    {
+     "at": 8.0,
+     "text": "gl-transitions 转场，GSAP 卡点的字和界面"
+    },
+    {
+     "at": 20.0,
+     "text": "音效按配乐的拍子用代码合成"
+    },
+    {
+     "at": 34.5,
+     "text": "168 张作品卡片绕成银河，最后落回她身上"
+    }
+   ],
+   "tool": "showcase/ · tools/music.mjs · tools/beats.mjs",
+   "cost": "配乐 ≈ 4 积分/秒",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "trailer",
+     "src": "../../docs/media/showcase.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "kind": "end",
+   "len": 8,
+   "bed": {
+    "src": "../shen/music/song.wav",
+    "offset": 6
+   },
+   "zh": "一张图，一个 IP。",
+   "desc": "Vela 这一整套约 2,300 Flowith 积分。代码开源，MIT。"
+  }
+ ]
+}

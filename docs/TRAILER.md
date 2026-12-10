@@ -49,3 +49,30 @@ npm run serve               # then http://127.0.0.1:5177/showcase/index.html?cas
 Copy `cases/vela/trailer/trailer.json`: point `music` at a score (`node tools/music.mjs cases/<n>/trailer/trailer.json --seconds 52 --out music/score.wav --prompt "…"`, then `node tools/beats.mjs` on it for `bpm` and `firstBeat`),
 `voice` at your lines (`node voice/say.mjs` on a small film JSON like `cases/vela/trailer/voice.json`), and `clips` at your rendered formats.
 The edit itself (which shot on which bar) is in `showcase/main.js` (`EDL`) and the type in `showcase/hud.js`.
+
+## The long version
+
+`docs/media/full.mp4` — 《一张图，一个 IP · 全部案例（完整版）》, 3:34, 1920 × 1080 — plays every case whole, one chapter each, on one grid:
+the screen on the left (each case at its own aspect, over a blurred copy of itself), a panel on the right with the chapter number and name,
+what the case is, three or four bullets that come in as the case shows them, the tools and the credits it takes, and a progress bar of all ten chapters.
+Chapters change with one wipe; each case keeps its own sound (voices, music), and a music bed plays under the ones that have none.
+
+```
+cases/vela/trailer/full.json      the chapters: title, text, bullets (seconds into the case), tools, cost, footage, sound
+showcase/full-plan.js             the clock shared by the picture and the sound: a 1 s hold on each chapter's first frame, then its items back to back
+showcase/full.html / full.js / full.css   the page (DOM only), stepped by window.seek(frame)
+showcase/full-prep.mjs            the footage as JPEG sequences, the 13 parts trimmed for the parts grid → trailer/full/gen.json
+showcase/full-mix.mjs             the sound, −14 LUFS
+```
+
+```sh
+npm run full-prep      # the trailer's opening without type (chapter 00), a 10 s holo card, the footage
+npm run full           # → cases/vela/trailer/out/full.mp4, and docs/media/full.mp4 for sharing
+node showcase/render.mjs cases/vela x.mp4 --page full --still 30,135   # stills
+```
+
+## The intro poster
+
+`docs/media/intro.png` (2160 × 3840) is `showcase/poster.html` shot at 2×: the picture and its 13 layers as an exploded view with a leader to each,
+the rig's expressions, the pipeline with tools and credits, the nine formats, the numbers, and a QR code to the repository.
+`npm run poster` (it makes the layers, the faces from the pose sheet and the master JPEG it needs first).

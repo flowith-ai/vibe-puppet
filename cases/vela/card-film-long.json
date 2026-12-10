@@ -1,0 +1,232 @@
+{
+ "title": "VELA · holo card (long)",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 10,
+ "background": {
+  "color": "#090b1e",
+  "layers": [
+   {
+    "src": "scene/far.webp",
+    "depth": 0.05,
+    "blur": 16,
+    "scale": 1.3
+   }
+  ]
+ },
+ "fx": {
+  "grade": {
+   "contrast": 1.04,
+   "saturation": 1.08,
+   "gamma": 1
+  },
+  "vignette": 0.45,
+  "grain": 0.03,
+  "particles": [
+   {
+    "kind": "bokeh",
+    "count": 18,
+    "colors": [
+     "#ffd58a",
+     "#9fd8ff",
+     "#c9a2ff"
+    ],
+    "size": [
+     30,
+     90
+    ],
+    "speed": [
+     2,
+     -10
+    ],
+    "alpha": [
+     0.12,
+     0.3
+    ],
+    "layer": "back",
+    "seed": 6
+   },
+   {
+    "kind": "sparkle",
+    "count": 22,
+    "colors": [
+     "#ffffff",
+     "#ffe6a8",
+     "#bfe6ff"
+    ],
+    "size": [
+     10,
+     30
+    ],
+    "speed": [
+     0,
+     -14
+    ],
+    "alpha": [
+     0.4,
+     1
+    ],
+    "twinkle": 0.8,
+    "layer": "front",
+    "seed": 4
+   }
+  ]
+ },
+ "cards": [
+  {
+   "puppet": "puppet",
+   "art": [
+    {
+     "src": "scene/far.webp",
+     "depth": 0.25,
+     "scale": 1.2
+    }
+   ],
+   "name": "VELA",
+   "title": "星海偶像 · 夜空之声",
+   "no": "No.001",
+   "rarity": 5,
+   "badge": "SSR",
+   "theme": {
+    "gold": "#f2d08a",
+    "accent": "#9fdcff",
+    "plate": "#0a0e26"
+   },
+   "place": {
+    "x": 0.5,
+    "y": 1.06,
+    "scale": 1.15
+   },
+   "w": 750,
+   "h": 1050,
+   "foil": 1,
+   "glitter": 1,
+   "glare": 1,
+   "pattern": 0.6,
+   "t0": 0,
+   "t1": 10.5,
+   "id": "card",
+   "keys": [
+    {
+     "t": 0,
+     "tx": -0.9,
+     "ty": 0.3,
+     "s": 0.78,
+     "rot": -0.16,
+     "a": 0,
+     "smile": 0,
+     "wink": 0,
+     "y": 1040
+    },
+    {
+     "t": 0.5,
+     "s": 1.04,
+     "rot": 0,
+     "a": 1,
+     "ease": "out"
+    },
+    {
+     "t": 0.95,
+     "smile": 0
+    },
+    {
+     "t": 1.15,
+     "smile": 1
+    },
+    {
+     "t": 1.85,
+     "smile": 1
+    },
+    {
+     "t": 2.05,
+     "smile": 0
+    },
+    {
+     "t": 2.3,
+     "tx": 0.85,
+     "ty": -0.35,
+     "wink": 0
+    },
+    {
+     "t": 2.6,
+     "wink": 0
+    },
+    {
+     "t": 2.7,
+     "wink": 1,
+     "ease": "linear"
+    },
+    {
+     "t": 3.05,
+     "wink": 1
+    },
+    {
+     "t": 3.2,
+     "wink": 0
+    },
+    {
+     "t": 4.4,
+     "tx": -0.25,
+     "ty": 0.15,
+     "s": 1.08
+    },
+    {
+     "t": 5.6,
+     "tx": 0.95,
+     "ty": 0.45
+    },
+    {
+     "t": 6.2,
+     "smile": 0
+    },
+    {
+     "t": 6.4,
+     "smile": 1
+    },
+    {
+     "t": 7.0,
+     "tx": -0.95,
+     "ty": -0.4
+    },
+    {
+     "t": 7.3,
+     "smile": 1
+    },
+    {
+     "t": 7.5,
+     "smile": 0
+    },
+    {
+     "t": 8.3,
+     "tx": 0.6,
+     "ty": -0.5
+    },
+    {
+     "t": 8.5,
+     "wink": 0
+    },
+    {
+     "t": 8.6,
+     "wink": 1,
+     "ease": "linear"
+    },
+    {
+     "t": 8.95,
+     "wink": 1
+    },
+    {
+     "t": 9.1,
+     "wink": 0
+    },
+    {
+     "t": 10,
+     "tx": 0,
+     "ty": 0,
+     "s": 1.06
+    }
+   ]
+  }
+ ],
+ "lines": []
+}

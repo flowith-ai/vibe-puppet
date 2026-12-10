@@ -2,13 +2,14 @@
 
 **一张角色图进去，一整个角色出来。** Nano Banana 3 画角色、拆零件，代码来牵线。
 同一张图，变成：口型真跟着声音走的虚拟主播、会随倾斜闪光的收藏卡、360° 的她的世界、带 AI 视频特效的动态漫画、
-她自己当主角的小游戏、会看你会眨眼的角色官网、8 个动态表情包 —— 都是同一个角色，每一帧都由代码精确渲染。
+她自己当主角的小游戏、2.5D 视差角色官网、8 个动态表情包，再加一条本身就是代码的预告片 —— 都是同一个角色，每一帧都由代码精确渲染。
 
-[English →](README.md) · [影片格式](docs/FILM.md) · [预告片引擎](docs/TRAILER.md) · [Agent 技能](SKILL.md) · 在 [Flowith](https://flowith.io) 上做同款
+[English →](README.md) · [影片格式](docs/FILM.md) · [预告片引擎](docs/TRAILER.md) · [Agent 技能](SKILL.md) · 在 Flowith 社区做同款：[一张图，一个 IP](https://flowith.io/community/one-picture-one-ip-the-nano-banana-3-character-s) · [一张图，虚拟主播](https://flowith.io/community/one-picture-vtuber-a-talking-character-film)
 
 <p align="center"><a href="docs/media/showcase.mp4"><img src="docs/media/hook.gif" width="280" alt="图被扫描读出，在 3D 里拆成 13 层，再活过来"></a>
 <a href="docs/media/card.mp4"><img src="docs/media/card.gif" width="280" alt="镭射收藏卡，卡里的她是活的"></a></p>
 <p align="center"><b>▶ <a href="docs/media/showcase.mp4">看 47 秒预告片</a></b>《一张图，能变成什么？》—— 图被扫描读出、在 3D 里拆成 13 层、活过来，变成一整面墙的形态、一整个银河，每一刀都卡在 140 BPM 配乐的拍上。预告片本身也是代码：<a href="docs/TRAILER.md">showcase/</a>。</p>
+<p align="center"><b>▶ <a href="docs/media/full.mp4">看完整版（3 分 34 秒）</a></b>：每个案例完整播放一遍，旁边写清楚它是什么、能做什么、用哪些工具、花多少积分。</p>
 
 | 虚拟主播 | 换一个角色 | 收藏闪卡 | 360° 世界 |
 |:-:|:-:|:-:|:-:|

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>vibe-puppet · 一张图，一个 IP</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/unbounded/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jetbrains-mono/400.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/jetbrains-mono/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/500.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/700.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-sans-sc/900.css">
+<link rel="stylesheet" href="/node_modules/@fontsource/noto-serif-sc/900.css">
+<style>
+:root { --ink: #05060d; --paper: #f4f1ea; --gold: #f2d08a; --cyan: #9fdcff; --line: rgba(244, 241, 234, .16); --line2: rgba(244, 241, 234, .3);
+  --mono: 'JetBrains Mono', ui-monospace, monospace; --disp: 'Unbounded', sans-serif; --zh: 'Noto Sans SC', sans-serif; --serif: 'Noto Serif SC', serif; }
+html, body { margin: 0; background: #000; }
+#p { position: relative; width: 1080px; height: 1920px; overflow: hidden; color: var(--paper); font-family: var(--zh); -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(ellipse 620px 520px at 640px 640px, rgba(120, 90, 220, .16), transparent 70%),
+    radial-gradient(ellipse 520px 420px at 300px 600px, rgba(80, 170, 255, .10), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgba(244, 241, 234, .07) 1px, transparent 1.4px) 0 0 / 20px 20px,
+    linear-gradient(180deg, #080a16, #05060d 45%, #070813); }
+#p > * { position: absolute; }
+.mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: .14em; }
+.sec { left: 56px; right: 56px; height: 18px; display: flex; align-items: center; gap: 14px; font: 700 12px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+.sec b { color: var(--gold); }
+.sec i { flex: 1; height: 1px; background: var(--line2); }
+.sec span.zh { font: 700 14px/1 var(--zh); letter-spacing: .08em; text-transform: none; }
+.tick { width: 16px; height: 16px; border: 0 solid var(--line2); }
+
+/* header */
+.top { left: 56px; right: 56px; top: 40px; display: flex; justify-content: space-between; font: 500 12px/1 var(--mono); letter-spacing: .16em; opacity: .62; text-transform: uppercase; }
+.lock { left: 52px; top: 70px; font: 900 106px/1 var(--disp); letter-spacing: -.045em; white-space: nowrap; }
+.lock em { font-style: normal; color: var(--gold); }
+.tz { left: 56px; top: 196px; font: 900 56px/1.1 var(--serif); color: var(--gold); letter-spacing: .03em; white-space: nowrap; }
+.pitch { left: 520px; right: 56px; top: 196px; font: 500 16.5px/1.7 var(--zh); opacity: .88; }
+.pitch b { color: #fff; font-weight: 700; }
+
+/* hero */
+.master { left: 56px; top: 330px; width: 340px; height: 510px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line2), 0 30px 80px rgba(0, 0, 0, .6); }
+.master img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mcap { left: 56px; top: 852px; width: 340px; font: 500 11px/1.6 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.mcap b { color: var(--gold); }
+.arrow { left: 410px; top: 570px; font: 700 28px/1 var(--mono); color: var(--gold); }
+.stage { left: 400px; top: 346px; width: 480px; height: 560px; perspective: 1900px; }
+.stack { position: absolute; left: 130px; top: 60px; width: 240px; height: 360px; transform-style: preserve-3d; transform: rotateX(14deg) rotateY(-46deg) rotateZ(2deg); }
+.lay { position: absolute; inset: 0; transform-style: preserve-3d; border: 1px solid rgba(159, 220, 255, .28); background: rgba(159, 220, 255, .025); }
+.lay img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lay .pin { position: absolute; right: -3px; top: -3px; width: 5px; height: 5px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+svg.leads { left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; }
+.legend { left: 880px; top: 330px; width: 150px; margin: 0; padding: 0; list-style: none; }
+.legend li { position: absolute; left: 0; white-space: nowrap; font: 700 11px/1 var(--mono); letter-spacing: .06em; }
+.legend li b { color: var(--gold); margin-right: 6px; }
+.legend li span { font: 700 12.5px/1 var(--zh); letter-spacing: .04em; }
+.legend li em { display: block; font: 500 9px/1 var(--mono); font-style: normal; opacity: .5; margin: 4px 0 0 21px; letter-spacing: .1em; text-transform: uppercase; }
+.faces { left: 420px; right: 56px; top: 892px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.faces div { position: relative; }
+.faces img { width: 100%; aspect-ratio: 21 / 25; object-fit: cover; display: block; border-radius: 5px; box-shadow: 0 0 0 1px var(--line); }
+.faces span { display: block; margin-top: 6px; font: 700 11.5px/1 var(--zh); text-align: center; letter-spacing: .04em; }
+.faces span i { font: 500 8.5px/1 var(--mono); font-style: normal; display: block; margin-top: 3px; opacity: .5; letter-spacing: .1em; }
+.rigtxt { left: 56px; top: 896px; width: 340px; font: 500 13px/1.65 var(--zh); opacity: .85; }
+.rigtxt b { color: var(--gold); font-weight: 700; }
+
+/* pipeline */
+.pipe { left: 56px; right: 56px; top: 1062px; height: 112px; display: grid; grid-template-columns: repeat(6, 1fr); }
+.pipe::before { content: ''; position: absolute; left: 14px; right: 60px; top: 14px; height: 1px; background: linear-gradient(90deg, var(--gold), rgba(242, 208, 138, .25)); }
+.step { position: relative; padding-right: 10px; }
+.step .n { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold); background: var(--ink); display: grid; place-items: center; font: 700 12px/1 var(--mono); color: var(--gold); }
+.step .t { margin-top: 12px; font: 900 19px/1 var(--zh); }
+.step .d { margin-top: 7px; font: 500 11.5px/1.45 var(--zh); opacity: .78; }
+.step .k { margin-top: 6px; font: 500 9.5px/1.3 var(--mono); opacity: .55; letter-spacing: .02em; }
+.step .c { margin-top: 7px; font: 700 12px/1 var(--zh); color: var(--gold); }
+
+/* formats */
+.grid { left: 56px; right: 56px; top: 1234px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.card { position: relative; height: 156px; border-radius: 10px; background: rgba(12, 16, 34, .72); box-shadow: 0 0 0 1px var(--line); overflow: hidden; display: grid; grid-template-columns: 104px 1fr; }
+.card img { width: 104px; height: 156px; object-fit: cover; display: block; }
+.card .tx { padding: 11px 12px 10px 13px; display: flex; flex-direction: column; min-width: 0; }
+.card .h { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.card .h b { font: 700 11px/1 var(--mono); color: var(--gold); }
+.card .h span { font: 900 18px/1 var(--zh); }
+.card .en { margin-top: 5px; font: 700 8.5px/1 var(--mono); letter-spacing: .14em; color: var(--cyan); white-space: nowrap; }
+.card .ds { margin-top: 7px; font: 500 11.5px/1.5 var(--zh); opacity: .86; flex: 1; }
+.card .ft { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+.card .ft .k { font: 500 8.5px/1 var(--mono); opacity: .55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .ft .c { font: 700 10.5px/1 var(--zh); color: var(--gold); white-space: nowrap; }
+
+/* numbers */
+.nums { left: 56px; right: 56px; top: 1748px; display: grid; grid-template-columns: repeat(6, 1fr); border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); }
+.nums div { padding: 12px 0 11px 12px; border-left: 1px solid var(--line); }
+.nums div:first-child { border-left: 0; padding-left: 0; }
+.nums b { display: block; font: 900 30px/1 var(--disp); letter-spacing: -.04em; white-space: nowrap; }
+.nums b small { font: 700 13px/1 var(--disp); color: var(--gold); margin-left: 3px; letter-spacing: 0; }
+.nums span { display: block; margin-top: 7px; font: 700 11px/1.2 var(--zh); opacity: .66; letter-spacing: .04em; white-space: nowrap; }
+
+/* footer */
+.foot { left: 56px; right: 160px; top: 1836px; }
+.foot .gh { font: 700 17px/1 var(--mono); letter-spacing: .02em; }
+.foot .gh em { font-style: normal; color: var(--gold); font-size: 12px; letter-spacing: .14em; margin-left: 10px; }
+.foot .fl { margin-top: 9px; font: 700 13px/1 var(--zh); letter-spacing: .04em; }
+.foot .fl i { font-style: normal; opacity: .55; font-weight: 500; }
+.foot .cr { margin-top: 9px; font: 500 9.5px/1.5 var(--mono); letter-spacing: .1em; opacity: .5; text-transform: uppercase; }
+.qr { right: 56px; top: 1828px; width: 74px; height: 74px; }
+.qr img { width: 74px; height: 74px; display: block; }
+.qrcap { right: 140px; top: 1890px; font: 500 8.5px/1 var(--mono); letter-spacing: .14em; opacity: .5; }
+</style>
+</head>
+<body>
+<div id="p">
+  <div class="top"><span>VIBE—PUPPET · v3 · 2026.12</span><span>开源 · MIT · Nano Banana 3 × CODE</span><span>GITHUB.COM/FLOWITH-AI/VIBE-PUPPET</span></div>
+  <div class="lock">VIBE<em>—</em>PUPPET</div>
+  <div class="tz">一张图，一个 IP</div>
+  <div class="pitch"><b>一张原创角色图进去，一整个角色出来。</b>Nano Banana 3 画角色、拆零件，代码绑骨、逐帧渲染，做成虚拟主播、闪卡、360° 世界、漫画、游戏、2.5D 官网、表情包和预告片。</div>
+
+  <div class="sec" style="top:298px"><b>§01</b><span>ONE PICTURE → 13 PARTS → A RIG</span><span class="zh">一张图 → 13 个零件 → 会动的角色</span><i></i></div>
+  <div class="master"><img src="/cases/vela/trailer/full/master.jpg"></div>
+  <div class="mcap"><b>SOURCE</b> · master.png · 1664 × 2496<br>Nano Banana 3 · 4 张候选里挑一张</div>
+  <div class="stage"><div class="stack" id="stack"></div></div>
+  <svg class="leads" id="leads"></svg>
+  <ul class="legend" id="legend"></ul>
+  <div class="rigtxt"><b>绑骨</b>：每个零件是一张网格，每帧在 CPU 上变形 —— 2.5D 转头、歪头、呼吸、头发弹簧物理、眨眼、wink、笑眼、眼神、眉毛。<b>口型</b>按声音连续变化：响度和第一共振峰定张口，第二共振峰定扁圆；安静的角色用<b>嘴唇绑定</b>。</div>
+  <div class="faces">
+    <div><img src="/cases/vela/trailer/full/faces/rest.jpg"><span>静止<i>REST</i></span></div>
+    <div><img src="/cases/vela/trailer/full/faces/open60.jpg"><span>张口<i>OPEN</i></span></div>
+    <div><img src="/cases/vela/trailer/full/faces/oh.jpg"><span>圆唇<i>"OH"</i></span></div>
+    <div><img src="/cases/vela/trailer/full/faces/ee.jpg"><span>扁唇<i>"EE"</i></span></div>
+    <div><img src="/cases/vela/trailer/full/faces/blink.jpg"><span>眨眼<i>BLINK</i></span></div>
+    <div><img src="/cases/vela/trailer/full/faces/smile.jpg"><span>笑眼<i>SMILE</i></span></div>
+    <div><img src="/cases/vela/trailer/full/faces/wink.jpg"><span>眨单眼<i>WINK</i></span></div>
+    <div><img src="/cases/vela/trailer/full/faces/yaw.jpg"><span>转头<i>YAW</i></span></div>
+  </div>
+
+  <div class="sec" style="top:1030px"><b>§02</b><span>PIPELINE</span><span class="zh">流程 · 每一步先报价</span><i></i></div>
+  <div class="pipe">
+    <div class="step"><div class="n">1</div><div class="t">定稿</div><div class="d">4 张候选，挑一张</div><div class="k">cut/master.mjs</div><div class="c">≈ 200 积分</div></div>
+    <div class="step"><div class="n">2</div><div class="t">拆件</div><div class="d">13 个零件，补画被挡处</div><div class="k">cut/cut.mjs</div><div class="c">≈ 650 积分</div></div>
+    <div class="step"><div class="n">3</div><div class="t">对齐验收</div><div class="d">拼回去和原图比对</div><div class="k">cut/fit.mjs</div><div class="c">免费</div></div>
+    <div class="step"><div class="n">4</div><div class="t">绑骨</div><div class="d">网格、物理、口型</div><div class="k">build-rig · lips</div><div class="c">免费</div></div>
+    <div class="step"><div class="n">5</div><div class="t">配音</div><div class="d">一次配完，逐句核对</div><div class="k">voice/say.mjs</div><div class="c">≈ 4 积分/秒</div></div>
+    <div class="step"><div class="n">6</div><div class="t">逐帧渲染</div><div class="d">无头 Chrome → MP4</div><div class="k">film/render.mjs</div><div class="c">免费</div></div>
+  </div>
+
+  <div class="sec" style="top:1204px"><b>§03</b><span>ONE CHARACTER, NINE FORMATS</span><span class="zh">同一个角色，9 种内容</span><i></i></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="nums">
+    <div><b>13</b><span>个零件</span></div>
+    <div><b>9</b><span>种内容</span></div>
+    <div><b>0.92</b><span>口型吻合度</span></div>
+    <div><b>32</b><span>项离线自测</span></div>
+    <div><b>−14<small>LUFS</small></b><span>统一响度</span></div>
+    <div><b>2,300</b><span>积分 · 做完一整套</span></div>
+  </div>
+
+  <div class="foot">
+    <div class="gh">github.com/flowith-ai/vibe-puppet<em>MIT</em></div>
+    <div class="fl">在 Flowith 社区一键做同款 <i>· 「一张图，一个 IP」 · 「一张图，虚拟主播」</i></div>
+    <div class="cr">Nano Banana 3 · Seed Audio · HappyWan · PixiJS · three.js · GSAP · gl-transitions · Lenis · FFmpeg · 示例角色均为原创</div>
+  </div>
+  <div class="qr"><img src="/showcase/poster-qr-github.svg"></div>
+</div>
+<script type="module">
+const C = '/cases/vela';
+// the 13 layers, back to front, as the rig draws them
+const L = [['back_hair', '后发'], ['body', '身体'], ['face_base', '脸'], ['eye_whites', '眼白'], ['irises', '虹膜'], ['lashes', '睫毛'], ['eyes_closed', '闭眼'], ['eyes_happy', '笑眼'], ['brows', '眉毛'], ['mouth_X', '闭嘴'], ['mouth_A', '张嘴 · 啊'], ['mouth_O', '张嘴 · 哦'], ['front_hair', '前发']];
+const stack = document.getElementById('stack');
+stack.innerHTML = L.map(([id], i) => `<div class="lay" style="transform:translateZ(${(i - 6) * 34}px)"><img src="${C}/trailer/full/layers/${id}.png"><i class="pin"></i></div>`).join('');
+const F = [
+  ['01', '虚拟主播', 'VTUBER · LIVE', 'vtuber.jpg', '竖屏直播间口播片：连续口型、头发物理、轮廓光、字幕和弹幕；每句台词语音核对。', 'say.mjs · render.mjs', '配音 ≈4/秒'],
+  ['02', '深夜电台', 'ANOTHER CHARACTER', 'radio.jpg', '换一张图就是另一个角色。嘴唇绑定：上唇不动、下唇张开，露出牙和口腔。', 'cut/lips.mjs', '免费'],
+  ['03', '收藏闪卡', 'HOLO CARD', 'card.jpg', '镭射、闪粉、高光跟着倾斜流动，卡里的她是活的；网页可交互。', 'holo/card.js', '免费'],
+  ['04', '360° 世界', 'HER WORLD', 'world.jpg', '一句话生成全景图，接缝自动测量、修好；小星球 → 走进去 → 她出现。', 'world/pano.mjs', '≈50–100'],
+  ['05', '动态漫画', 'MOTION COMIC', 'comic.jpg', '自动找分格和气泡，台词随配音打字；AI 视频镜头首尾都锁在漫画那一帧。', 'comic/ · stunt/', '50 + ≈86/秒'],
+  ['06', '小游戏', 'MINI GAME', 'game.jpg', '骑彗星云跑酷：无缝循环的云海，NB3 画精灵图，可逐帧录成视频。', 'play/runner.html', '≈100–150'],
+  ['07', '2.5D 官网', 'OFFICIAL SITE', 'site.jpg', 'NB3 深度图把场景变成立体浮雕，滚动推镜；手机、桌面都适配。', 'site/scene25d.mjs', '≈150'],
+  ['08', '表情包', 'STICKERS', 'stickers.jpg', '8 个 2 秒循环表情：透明 GIF、动态 WebP，外加一张总览图。', 'stickers/make.mjs', '免费'],
+  ['09', '预告片', 'TRAILER · CODE', 'poster.jpg', '整条由代码生成：three.js 场景、gl-transitions 转场、GSAP 卡点排版，音效按拍子合成。', 'showcase/', '配乐 ≈4/秒'],
+];
+document.getElementById('grid').innerHTML = F.map(([n, zh, en, img, ds, k, c]) => `<div class="card"><img src="/docs/media/${img}"><div class="tx"><div class="h"><b>${n}</b><span>${zh}</span></div><div class="en">${en}</div><div class="ds">${ds}</div><div class="ft"><span class="k">${k}</span><span class="c">${c}</span></div></div></div>`).join('');
+
+await Promise.all([...document.images].map(im => im.decode().catch(() => { })));
+await document.fonts.ready;
+// legend: one row per layer, evenly down the right; a leader from each layer's corner pin to its row
+const pins = [...stack.querySelectorAll('.pin')].map(p => p.getBoundingClientRect());
+const leg = document.getElementById('legend'), top0 = 330, gap = 41.5;
+const order = L.map((_, i) => i).reverse(); // front layer first, at the top
+leg.innerHTML = order.map((i, r) => `<li style="top:${r * gap}px"><b>${String(i + 1).padStart(2, '0')}</b><span>${L[i][1]}</span><em>${L[i][0].replace('_', ' ')}</em></li>`).join('');
+const lx = 872;
+document.getElementById('leads').innerHTML = order.map((i, r) => {
+  const p = pins[i], x0 = p.left + p.width / 2, y0 = p.top + p.height / 2, y1 = top0 + r * gap + 6, xm = lx - 26;
+  return `<polyline points="${x0},${y0} ${xm},${y1} ${lx - 4},${y1}" fill="none" stroke="rgba(159,220,255,.55)" stroke-width="1"/><circle cx="${lx - 4}" cy="${y1}" r="2" fill="#9fdcff"/>`;
+}).join('');
+window.__ready = true;
+</script>
+</body>
+</html>

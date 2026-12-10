@@ -4,11 +4,12 @@
 From that one picture: a VTuber with real lip-sync, a holo card, a 360° world, a motion comic with a video-model stunt,
 a mini game, a 2.5D official site, an animated sticker pack — and a trailer that is itself code. All the same character, all rendered frame-exact.
 
-[中文说明 →](README.zh-CN.md) · [Film format](docs/FILM.md) · [Trailer engine](docs/TRAILER.md) · [Agent skill](SKILL.md) · Make your own on [Flowith](https://flowith.io)
+[中文说明 →](README.zh-CN.md) · [Film format](docs/FILM.md) · [Trailer engine](docs/TRAILER.md) · [Agent skill](SKILL.md) · Make your own on Flowith: [One Picture, One IP](https://flowith.io/community/one-picture-one-ip-the-nano-banana-3-character-s) · [One Picture, VTuber](https://flowith.io/community/one-picture-vtuber-a-talking-character-film)
 
 <p align="center"><a href="docs/media/showcase.mp4"><img src="docs/media/hook.gif" width="280" alt="The picture is read out, splits into its 13 layers in 3D and comes alive"></a>
 <a href="docs/media/card.mp4"><img src="docs/media/card.gif" width="280" alt="A holo card whose foil follows the tilt, with the live character inside"></a></p>
 <p align="center"><b>▶ <a href="docs/media/showcase.mp4">Watch the 47-second trailer</a></b> — 一张图，能变成什么？ The picture splits into its 13 layers, comes alive, becomes a wall of everything she is, a galaxy of it — every cut on the beat of a 140 BPM score. The trailer is code too: <a href="docs/TRAILER.md">showcase/</a>.</p>
+<p align="center"><b>▶ <a href="docs/media/full.mp4">Watch the full version (3:34)</a></b> — every case played whole, with what it is, what it does, the tools and the credits it takes beside it.</p>
 
 | VTuber | Another character | Holo card | 360° world |
 |:-:|:-:|:-:|:-:|
