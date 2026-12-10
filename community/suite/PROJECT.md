@@ -1,5 +1,7 @@
 # 一张图，一个 IP · 模板工程（vibe-puppet）
 
+> 在线示例：https://flowith-ai.github.io/vibe-puppet/ · 代码：https://github.com/flowith-ai/vibe-puppet（MIT）
+
 一张原创角色图 → Nano Banana 3 出定稿、拆成 13 个零件 → 代码绑成会说话、会眨眼、会转头的角色 → 同一个角色做成：
 口播片（虚拟主播）、镭射闪卡、360° 世界、动态漫画（中间一段 AI 视频镜头从漫画自己的那一帧接进来）、小游戏、2.5D 视差角色官网、表情包，
 最后用代码剪成一条卡点预告片。
