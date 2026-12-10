@@ -1,0 +1,20 @@
+{
+ "plate": "7e48f681",
+ "near": "ed8c74be",
+ "mid": "1f7316fe",
+ "far": "3d08159d",
+ "layers": [
+  {
+   "src": "far.png",
+   "depth": 0.05
+  },
+  {
+   "src": "room.png",
+   "depth": 0.35
+  },
+  {
+   "src": "near.png",
+   "depth": 0.9
+  }
+ ]
+}

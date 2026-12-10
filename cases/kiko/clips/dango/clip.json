@@ -1,0 +1,13 @@
+{
+ "frames": "frames",
+ "count": 88,
+ "fps": 30,
+ "len": 2.933,
+ "audio": "audio.wav",
+ "size": [
+  1080,
+  1920
+ ],
+ "source": "dango.mp4",
+ "from": 0.35
+}

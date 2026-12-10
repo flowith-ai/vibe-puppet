@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>vibe-puppet player</title>
+<style>
+  html,body{margin:0;background:#000;overflow:hidden}
+  #stage{position:relative;transform-origin:0 0}
+  #stage canvas{display:block}
+  #overlay{position:absolute;inset:0;pointer-events:none}
+  .cap{position:absolute;left:6%;right:6%;text-align:center;font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",system-ui,sans-serif;font-weight:800;color:#fff;
+       text-shadow:0 0 2px #000,0 3px 0 rgba(0,0,0,.55),0 0 18px rgba(0,0,0,.45);letter-spacing:.02em;line-height:1.25;white-space:pre-line}
+</style></head>
+<body><div id="stage"><div id="overlay"></div></div>
+<script type="module" src="./player.js"></script>
+</body></html>

@@ -1,0 +1,71 @@
+{
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 6,
+ "background": {
+  "color": "#1b2033"
+ },
+ "puppet": {
+  "src": "puppet",
+  "x": 540,
+  "y": 1150,
+  "scale": 1.15
+ },
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1
+  },
+  {
+   "t": 6,
+   "zoom": 1.08,
+   "y": -60
+  }
+ ],
+ "head": [
+  {
+   "t": 0,
+   "yaw": 0
+  },
+  {
+   "t": 1.5,
+   "yaw": 0.6,
+   "roll": 0.08,
+   "ease": "inOut"
+  },
+  {
+   "t": 3,
+   "yaw": -0.6,
+   "roll": -0.1
+  },
+  {
+   "t": 4.2,
+   "yaw": 0,
+   "pitch": 0.3,
+   "roll": 0
+  },
+  {
+   "t": 5,
+   "pitch": -0.2,
+   "body": 0.05
+  },
+  {
+   "t": 6,
+   "pitch": 0,
+   "body": 0
+  }
+ ],
+ "lines": [
+  {
+   "t": 0.5,
+   "text": "测试：五分钟前我还只是一张图。",
+   "visemes": "voice/l1.json"
+  },
+  {
+   "t": 3.4,
+   "text": "现在我会眨眼、转头、说话了。",
+   "visemes": "voice/l1.json"
+  }
+ ]
+}

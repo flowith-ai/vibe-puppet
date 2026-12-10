@@ -1,0 +1,17 @@
+{
+ "name": "sparkle",
+ "card": "33a6b887",
+ "credits": 429,
+ "at": 16.7,
+ "count": 121,
+ "fps": 24,
+ "seconds": 5.04,
+ "first": "first.png",
+ "last": "last.png",
+ "prompt": "2D anime animation, same character and art style throughout. The silver-haired girl in the cream hoodie grins, winks at the camera and snaps her fingers: a burst of glowing banana-yellow sparkles and tiny stars swirls around her, the neon banana sign flares brighter, the city lights outside the window twinkle, a magical breeze lifts her hair and hood strings, the camera gently pushes in and drifts back. Then the sparkles fade and she settles back into exactly the same calm smiling pose as the first frame. No text, no subtitles.",
+ "model": "happywan",
+ "size": [
+  1080,
+  1920
+ ]
+}

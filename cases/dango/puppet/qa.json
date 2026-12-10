@@ -1,0 +1,119 @@
+{
+ "canvas": [
+  1664,
+  2496
+ ],
+ "meanAbsError": 3.44,
+ "badPixelRatio": 0.0149,
+ "parts": {
+  "back_hair": {
+   "alpha": "alpha",
+   "edgeDist": 1.54,
+   "coverage": 0.2202
+  },
+  "body": {
+   "alpha": "alpha",
+   "specks": 1,
+   "edgeDist": 0.03,
+   "coverage": 0.2001
+  },
+  "brows": {
+   "alpha": "alpha",
+   "edgeDist": 0.38,
+   "coverage": 0.0014
+  },
+  "eye_whites": {
+   "alpha": "alpha",
+   "edgeDist": 0.76,
+   "coverage": 0.0104
+  },
+  "eyes_closed": {
+   "alpha": "alpha",
+   "placedOn": "lashes",
+   "shift": [
+    0,
+    -8
+   ],
+   "sizeVsRef": 0.96,
+   "coverage": 0.0028
+  },
+  "face_base": {
+   "alpha": "alpha",
+   "specks": 2,
+   "edgeDist": 1.89,
+   "coverage": 0.1617
+  },
+  "front_hair": {
+   "alpha": "alpha",
+   "edgeDist": 0.31,
+   "coverage": 0.1419
+  },
+  "irises": {
+   "alpha": "alpha",
+   "edgeDist": 0.04,
+   "coverage": 0.0073
+  },
+  "lashes": {
+   "alpha": "alpha",
+   "edgeDist": 0.06,
+   "coverage": 0.0037
+  },
+  "mouth_A": {
+   "alpha": "alpha",
+   "placedOn": "mouth_X",
+   "shift": [
+    0,
+    -5
+   ],
+   "sizeVsRef": 1.18,
+   "coverage": 0.0045
+  },
+  "mouth_E": {
+   "alpha": "alpha",
+   "placedOn": "mouth_X",
+   "shift": [
+    0,
+    -7
+   ],
+   "sizeVsRef": 1.02,
+   "coverage": 0.0028
+  },
+  "mouth_I": {
+   "alpha": "alpha",
+   "specks": 9,
+   "placedOn": "mouth_X",
+   "shift": [
+    -7,
+    -5
+   ],
+   "sizeVsRef": 1.63,
+   "coverage": 0.0036
+  },
+  "mouth_O": {
+   "alpha": "alpha",
+   "placedOn": "mouth_X",
+   "shift": [
+    0,
+    -8
+   ],
+   "sizeVsRef": 0.76,
+   "coverage": 0.0029
+  },
+  "mouth_U": {
+   "alpha": "alpha",
+   "placedOn": "mouth_X",
+   "shift": [
+    0,
+    -7
+   ],
+   "sizeVsRef": 0.51,
+   "coverage": 0.0013
+  },
+  "mouth_X": {
+   "alpha": "alpha",
+   "edgeDist": 0,
+   "coverage": 0.0002
+  }
+ },
+ "pass": true
+}

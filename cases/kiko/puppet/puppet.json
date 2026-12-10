@@ -1,0 +1,289 @@
+{
+ "version": 1,
+ "canvas": {
+  "w": 1664,
+  "h": 2496
+ },
+ "pivots": {
+  "head": [
+   831,
+   801
+  ],
+  "neck": [
+   831,
+   1233.6
+  ],
+  "waist": [
+   832,
+   2428.95
+  ],
+  "faceRadius": 349
+ },
+ "eyes": {
+  "l": [
+   673.5,
+   872
+  ],
+  "r": [
+   988.5,
+   872
+  ],
+  "size": 145
+ },
+ "parts": [
+  {
+   "id": "back_hair",
+   "x": 345,
+   "y": 283,
+   "w": 973,
+   "h": 994,
+   "role": "hair",
+   "z": 0,
+   "src": "rig/back_hair.png",
+   "group": "head",
+   "depth": -0.1,
+   "physics": {
+    "pin": 0.3,
+    "stiffness": 7,
+    "damping": 0.86,
+    "wind": 5
+   }
+  },
+  {
+   "id": "body",
+   "x": 45,
+   "y": 1155,
+   "w": 1574,
+   "h": 1341,
+   "role": "body",
+   "z": 1,
+   "src": "rig/body.png",
+   "group": "body",
+   "depth": 0
+  },
+  {
+   "id": "face_base",
+   "x": 480,
+   "y": 561,
+   "w": 702,
+   "h": 757,
+   "role": "face",
+   "z": 2,
+   "src": "rig/face_base.png",
+   "group": "head",
+   "depth": 0
+  },
+  {
+   "id": "eye_white_l",
+   "x": 601,
+   "y": 803,
+   "w": 145,
+   "h": 138,
+   "role": "eyeWhite",
+   "z": 3,
+   "src": "rig/eye_white_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.3
+  },
+  {
+   "id": "eye_white_r",
+   "x": 915,
+   "y": 803,
+   "w": 147,
+   "h": 138,
+   "role": "eyeWhite",
+   "z": 3,
+   "src": "rig/eye_white_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.3
+  },
+  {
+   "id": "iris_l",
+   "x": 636,
+   "y": 832,
+   "w": 98,
+   "h": 109,
+   "role": "iris",
+   "z": 4,
+   "src": "rig/iris_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.34
+  },
+  {
+   "id": "iris_r",
+   "x": 930,
+   "y": 833,
+   "w": 98,
+   "h": 108,
+   "role": "iris",
+   "z": 4,
+   "src": "rig/iris_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.34
+  },
+  {
+   "id": "lash_l",
+   "x": 558,
+   "y": 805,
+   "w": 200,
+   "h": 141,
+   "role": "lash",
+   "z": 5,
+   "src": "rig/lash_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.32
+  },
+  {
+   "id": "lash_r",
+   "x": 904,
+   "y": 806,
+   "w": 201,
+   "h": 140,
+   "role": "lash",
+   "z": 5,
+   "src": "rig/lash_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.32
+  },
+  {
+   "id": "eyes_closed",
+   "x": 570,
+   "y": 840,
+   "w": 524,
+   "h": 73,
+   "role": "eyesClosed",
+   "z": 6,
+   "src": "rig/eyes_closed.png",
+   "group": "head",
+   "depth": 0.32
+  },
+  {
+   "id": "brow_l",
+   "x": 575,
+   "y": 735,
+   "w": 184,
+   "h": 39,
+   "role": "brow",
+   "z": 7,
+   "src": "rig/brow_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.36
+  },
+  {
+   "id": "brow_r",
+   "x": 901,
+   "y": 734,
+   "w": 185,
+   "h": 40,
+   "role": "brow",
+   "z": 7,
+   "src": "rig/brow_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.36
+  },
+  {
+   "id": "mouth_A",
+   "x": 697,
+   "y": 984,
+   "w": 271,
+   "h": 259,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_A.png",
+   "group": "head",
+   "viseme": "A",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_E",
+   "x": 761,
+   "y": 1049,
+   "w": 143,
+   "h": 94,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_E.png",
+   "group": "head",
+   "viseme": "E",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_I",
+   "x": 737,
+   "y": 1057,
+   "w": 190,
+   "h": 77,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_I.png",
+   "group": "head",
+   "viseme": "I",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_O",
+   "x": 792,
+   "y": 1049,
+   "w": 81,
+   "h": 96,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_O.png",
+   "group": "head",
+   "viseme": "O",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_U",
+   "x": 803,
+   "y": 1058,
+   "w": 58,
+   "h": 75,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_U.png",
+   "group": "head",
+   "viseme": "U",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_X",
+   "x": 770,
+   "y": 1073,
+   "w": 125,
+   "h": 35,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_X.png",
+   "group": "head",
+   "viseme": "X",
+   "depth": 0.28
+  },
+  {
+   "id": "front_hair",
+   "x": 345,
+   "y": 283,
+   "w": 973,
+   "h": 1415,
+   "role": "hair",
+   "z": 9,
+   "src": "rig/front_hair.png",
+   "group": "head",
+   "depth": 0.3,
+   "physics": {
+    "pin": 0.22,
+    "stiffness": 10,
+    "damping": 0.86,
+    "wind": 3.5
+   }
+  }
+ ]
+}

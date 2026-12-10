@@ -1,0 +1,276 @@
+{
+ "version": 1,
+ "canvas": {
+  "w": 1664,
+  "h": 2496
+ },
+ "pivots": {
+  "head": [
+   830.5,
+   955
+  ],
+  "neck": [
+   830.5,
+   1238.92
+  ],
+  "waist": [
+   833,
+   2431.6
+  ],
+  "faceRadius": 271.5
+ },
+ "eyes": {
+  "l": [
+   712.5,
+   989.5
+  ],
+  "r": [
+   946.5,
+   989
+  ],
+  "size": 109
+ },
+ "parts": [
+  {
+   "id": "back_hair",
+   "x": 0,
+   "y": 360,
+   "w": 1664,
+   "h": 2136,
+   "role": "hair",
+   "z": 0,
+   "src": "rig/back_hair.png",
+   "group": "head",
+   "depth": -0.1,
+   "physics": {
+    "pin": 0.3,
+    "stiffness": 7,
+    "damping": 0.86,
+    "wind": 5
+   }
+  },
+  {
+   "id": "body",
+   "x": 28,
+   "y": 1208,
+   "w": 1610,
+   "h": 1288,
+   "role": "body",
+   "z": 1,
+   "src": "rig/body.png",
+   "group": "body",
+   "depth": 0
+  },
+  {
+   "id": "face_base",
+   "x": 557,
+   "y": 776,
+   "w": 547,
+   "h": 519,
+   "role": "face",
+   "z": 2,
+   "src": "rig/face_base.png",
+   "group": "head",
+   "depth": 0
+  },
+  {
+   "id": "eye_white_l",
+   "x": 658,
+   "y": 964,
+   "w": 109,
+   "h": 51,
+   "role": "eyeWhite",
+   "z": 3,
+   "src": "rig/eye_white_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.3
+  },
+  {
+   "id": "eye_white_r",
+   "x": 892,
+   "y": 964,
+   "w": 109,
+   "h": 50,
+   "role": "eyeWhite",
+   "z": 3,
+   "src": "rig/eye_white_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.3
+  },
+  {
+   "id": "iris_l",
+   "x": 684,
+   "y": 964,
+   "w": 63,
+   "h": 49,
+   "role": "iris",
+   "z": 4,
+   "src": "rig/iris_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.34
+  },
+  {
+   "id": "iris_r",
+   "x": 914,
+   "y": 964,
+   "w": 62,
+   "h": 48,
+   "role": "iris",
+   "z": 4,
+   "src": "rig/iris_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.34
+  },
+  {
+   "id": "lash_l",
+   "x": 614,
+   "y": 912,
+   "w": 174,
+   "h": 112,
+   "role": "lash",
+   "z": 5,
+   "src": "rig/lash_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.32
+  },
+  {
+   "id": "lash_r",
+   "x": 869,
+   "y": 910,
+   "w": 171,
+   "h": 112,
+   "role": "lash",
+   "z": 5,
+   "src": "rig/lash_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.32
+  },
+  {
+   "id": "eyes_closed",
+   "x": 629,
+   "y": 945,
+   "w": 393,
+   "h": 44,
+   "role": "eyesClosed",
+   "z": 6,
+   "src": "rig/eyes_closed.png",
+   "group": "head",
+   "depth": 0.32
+  },
+  {
+   "id": "brow_l",
+   "x": 617,
+   "y": 912,
+   "w": 171,
+   "h": 39,
+   "role": "brow",
+   "z": 7,
+   "src": "rig/brow_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.36
+  },
+  {
+   "id": "brow_r",
+   "x": 869,
+   "y": 910,
+   "w": 168,
+   "h": 40,
+   "role": "brow",
+   "z": 7,
+   "src": "rig/brow_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.36
+  },
+  {
+   "id": "mouth_A",
+   "x": 760,
+   "y": 1119,
+   "w": 144,
+   "h": 164,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_A.png",
+   "group": "head",
+   "viseme": "A",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_I",
+   "x": 749,
+   "y": 1146,
+   "w": 165,
+   "h": 96,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_I.png",
+   "group": "head",
+   "viseme": "I",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_O",
+   "x": 782,
+   "y": 1141,
+   "w": 99,
+   "h": 108,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_O.png",
+   "group": "head",
+   "viseme": "O",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_U",
+   "x": 792,
+   "y": 1150,
+   "w": 80,
+   "h": 87,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_U.png",
+   "group": "head",
+   "viseme": "U",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_X",
+   "x": 770,
+   "y": 1163,
+   "w": 122,
+   "h": 54,
+   "role": "mouth",
+   "z": 8,
+   "src": "rig/mouth_X.png",
+   "group": "head",
+   "viseme": "X",
+   "depth": 0.28
+  },
+  {
+   "id": "front_hair",
+   "x": 176,
+   "y": 452,
+   "w": 1347,
+   "h": 1921,
+   "role": "hair",
+   "z": 9,
+   "src": "rig/front_hair.png",
+   "group": "head",
+   "depth": 0.3,
+   "physics": {
+    "pin": 0.22,
+    "stiffness": 10,
+    "damping": 0.86,
+    "wind": 3.5
+   }
+  }
+ ]
+}

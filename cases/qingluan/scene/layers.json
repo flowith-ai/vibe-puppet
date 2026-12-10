@@ -1,0 +1,14 @@
+[
+ {
+  "src": "far.webp",
+  "depth": 0.05
+ },
+ {
+  "src": "room.webp",
+  "depth": 0.35
+ },
+ {
+  "src": "near.webp",
+  "depth": 0.9
+ }
+]

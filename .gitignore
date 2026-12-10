@@ -1,0 +1,20 @@
+# sign-ins, local tools, scratch
+.cw/
+.tools/
+node_modules/
+.work/
+*.log
+.DS_Store
+
+# big or re-makeable case files: model downloads, full-canvas parts, PNG scene layers, unpacked frames, renders
+cases/*/.dl/
+**/.dl/
+cases/*/puppet/raw/
+cases/*/puppet/parts/
+cases/*/scene/*.png
+**/frames/
+cases/*/out/
+cases/*/stunt/*/k.mp4
+cases/*/.pose-sheet*
+*.ln.mp4
+cases/kiko/music/*.wav

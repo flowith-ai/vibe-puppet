@@ -1,0 +1,425 @@
+{
+ "title": "Kiko · 一张图出道",
+ "canvas": "7aa1c949-ffc5-4dda-a2c9-1ec553562840",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "autoDuration": true,
+ "tail": 2.2,
+ "duration": 24.17,
+ "voice": {
+  "style": "年轻女声，虚拟主播开播打招呼的语气：明亮、甜、元气、带一点俏皮，语速稍快，咬字清楚",
+  "start": 0.7,
+  "gap": 0.45,
+  "_sig": "[\"seed\",\"年轻女声，虚拟主播开播打招呼的语气：明亮、甜、元气、带一点俏皮，语速稍快，咬字清楚\",[\"嗨～我是 Kiko！\",\"五分钟前，我还只是一张图。\",\"Nano Banana 3 把我拆成了十九个图层，连被头发挡住的地方都补好了。\",\"代码给我装上骨骼、头发物理和口型，\",\"现在我会眨眼、会转头，还能跟你聊天～\",\"想要一个你自己的？\",\"在 Flowith 一键做同款，代码全部开源！\"]]",
+  "card": "7a4b18a4"
+ },
+ "background": {
+  "color": "#2a2440",
+  "layers": [
+   {
+    "src": "scene/far.webp",
+    "depth": 0.05
+   },
+   {
+    "src": "scene/room.webp",
+    "depth": 0.35
+   }
+  ]
+ },
+ "foreground": {
+  "layers": [
+   {
+    "src": "scene/desk.webp",
+    "depth": 0.9
+   }
+  ]
+ },
+ "puppet": {
+  "src": "puppet",
+  "x": 600,
+  "y": 1130,
+  "scale": 0.74,
+  "seed": 3,
+  "xray": [
+   {
+    "t": 0,
+    "explode": 0,
+    "wire": 0
+   },
+   {
+    "cue": 3,
+    "dt": 0.15,
+    "explode": 0
+   },
+   {
+    "cue": 3,
+    "dt": 1.25,
+    "explode": 1
+   },
+   {
+    "cue": 4,
+    "dt": 0,
+    "wire": 0
+   },
+   {
+    "cue": 4,
+    "dt": 0.05,
+    "wire": 1
+   },
+   {
+    "cue": 4,
+    "dt": 0.9,
+    "explode": 1
+   },
+   {
+    "cue": 4,
+    "dt": 2.1,
+    "explode": 0
+   },
+   {
+    "cueEnd": 4,
+    "dt": 0.1,
+    "wire": 1
+   },
+   {
+    "cueEnd": 4,
+    "dt": 0.15,
+    "wire": 0
+   }
+  ],
+  "xrayStyle": {
+   "fontSize": 46,
+   "names": {
+    "back_hair": "后发",
+    "body": "身体",
+    "face_base": "脸",
+    "eye_white": "眼白",
+    "iris": "虹膜",
+    "lash": "睫毛",
+    "eyes_closed": "闭眼",
+    "brow": "眉毛",
+    "mouth": "口型 ×6",
+    "front_hair": "前发"
+   },
+   "spread": 0.55
+  }
+ },
+ "lines": [
+  {
+   "text": "嗨～我是 Kiko！",
+   "t": 0.7,
+   "dur": 1.188,
+   "visemes": "voice/01.json"
+  },
+  {
+   "text": "五分钟前，我还只是一张图。",
+   "t": 3.104,
+   "dur": 1.757,
+   "visemes": "voice/02.json"
+  },
+  {
+   "text": "Nano Banana 3 把我拆成了十九个图层，连被头发挡住的地方都补好了。",
+   "t": 5.627,
+   "dur": 4.161,
+   "visemes": "voice/03.json"
+  },
+  {
+   "text": "代码给我装上骨骼、头发物理和口型，",
+   "t": 10.542,
+   "dur": 2.537,
+   "visemes": "voice/04.json"
+  },
+  {
+   "text": "现在我会眨眼、会转头，还能跟你聊天～",
+   "t": 13.526,
+   "dur": 2.879,
+   "visemes": "voice/05.json"
+  },
+  {
+   "text": "想要一个你自己的？",
+   "t": 17.381,
+   "dur": 1.067,
+   "visemes": "voice/06.json"
+  },
+  {
+   "text": "在 Flowith 一键做同款，代码全部开源！",
+   "t": 19.098,
+   "dur": 2.869,
+   "visemes": "voice/07.json"
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1.32,
+   "x": 0,
+   "y": -150
+  },
+  {
+   "cue": 1,
+   "dt": 0.2,
+   "zoom": 1.3,
+   "y": -150
+  },
+  {
+   "cueEnd": 2,
+   "dt": 0.2,
+   "zoom": 1,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "cue": 3,
+   "dt": 0.1,
+   "zoom": 1,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "cue": 3,
+   "dt": 1.3,
+   "zoom": 0.74,
+   "x": 20,
+   "y": 110
+  },
+  {
+   "cue": 4,
+   "dt": 2.2,
+   "zoom": 0.74,
+   "x": 20,
+   "y": 110
+  },
+  {
+   "cueEnd": 4,
+   "dt": 0.3,
+   "zoom": 1.05,
+   "x": 0,
+   "y": -40
+  },
+  {
+   "cue": 6,
+   "dt": 0,
+   "zoom": 1.05,
+   "y": -40
+  },
+  {
+   "cue": 6,
+   "dt": 0.6,
+   "zoom": 1.22,
+   "x": 0,
+   "y": -130,
+   "ease": "back"
+  },
+  {
+   "cue": 7,
+   "dt": 0.4,
+   "zoom": 1.22,
+   "y": -130
+  },
+  {
+   "cue": 7,
+   "dt": 1.4,
+   "zoom": 0.94,
+   "x": 0,
+   "y": 40
+  }
+ ],
+ "head": [
+  {
+   "t": 0,
+   "yaw": 0,
+   "roll": 0,
+   "bounce": 0,
+   "brow": 0
+  },
+  {
+   "cue": 1,
+   "dt": 0.05,
+   "roll": 0,
+   "bounce": 0,
+   "brow": 0
+  },
+  {
+   "cue": 1,
+   "dt": 0.3,
+   "roll": 0.12,
+   "bounce": 26,
+   "brow": 0.6,
+   "ease": "back"
+  },
+  {
+   "cue": 1,
+   "dt": 0.6,
+   "bounce": 0
+  },
+  {
+   "cueEnd": 1,
+   "dt": 0.1,
+   "roll": 0,
+   "brow": 0.2
+  },
+  {
+   "cue": 2,
+   "dt": 0.6,
+   "yaw": -0.25,
+   "gx": -0.6,
+   "gy": -0.4,
+   "brow": 0.1
+  },
+  {
+   "cueEnd": 2,
+   "yaw": 0,
+   "gx": 0,
+   "gy": 0
+  },
+  {
+   "cue": 3,
+   "dt": 0.2,
+   "yaw": 0.15,
+   "brow": 0.4
+  },
+  {
+   "cue": 5,
+   "dt": 0,
+   "yaw": 0,
+   "roll": 0
+  },
+  {
+   "cue": 5,
+   "dt": 0.9,
+   "yaw": -0.7,
+   "roll": -0.05,
+   "gx": -0.5
+  },
+  {
+   "cue": 5,
+   "dt": 1.6,
+   "yaw": 0.7,
+   "roll": 0.06,
+   "gx": 0.5
+  },
+  {
+   "cue": 5,
+   "dt": 2.3,
+   "yaw": 0,
+   "roll": 0,
+   "gx": 0,
+   "brow": 0.5
+  },
+  {
+   "cue": 6,
+   "dt": 0,
+   "pitch": 0,
+   "brow": 0.2
+  },
+  {
+   "cue": 6,
+   "dt": 0.5,
+   "pitch": 0.25,
+   "roll": 0.1,
+   "brow": 0.7
+  },
+  {
+   "cue": 7,
+   "dt": 0.3,
+   "pitch": 0,
+   "roll": 0,
+   "brow": 0.3
+  },
+  {
+   "cueEnd": 7,
+   "dt": 0.2,
+   "roll": 0.08,
+   "bounce": 18,
+   "ease": "back"
+  },
+  {
+   "cueEnd": 7,
+   "dt": 0.6,
+   "roll": 0,
+   "bounce": 0
+  }
+ ],
+ "captions": {
+  "bottom": 0.07,
+  "size": 0.034
+ },
+ "overlays": [
+  {
+   "cue": 2,
+   "dt": 0.3,
+   "until": 2,
+   "dt1": 0.25,
+   "slide": 60,
+   "css": "display:flex;align-items:flex-start;justify-content:flex-start;padding:200px 0 0 70px",
+   "html": "<div style='transform:rotate(-6deg);background:#fff;padding:16px 16px 54px;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);position:relative'><img src='/cases/kiko/puppet/master.png' style='width:300px;display:block'><div style='position:absolute;left:0;right:0;bottom:12px;text-align:center;font:800 26px PingFang SC,sans-serif;color:#333'>原图 · 1 张</div></div>"
+  },
+  {
+   "cue": 3,
+   "dt": 0.5,
+   "until": 3,
+   "dt1": 0.2,
+   "slide": -40,
+   "css": "display:flex;justify-content:center;align-items:flex-start;padding-top:150px",
+   "html": "<div style='font:800 40px PingFang SC,sans-serif;color:#fff;background:rgba(18,14,40,.72);border:2px solid #ffe14d;border-radius:999px;padding:14px 34px;box-shadow:0 0 40px rgba(255,225,77,.35)'>🍌 Nano Banana 3 · 19 个图层</div>"
+  },
+  {
+   "cue": 4,
+   "dt": 0.2,
+   "until": 4,
+   "dt1": 0.1,
+   "slide": -40,
+   "css": "display:flex;justify-content:center;align-items:flex-start;padding-top:150px",
+   "html": "<div style='font:800 38px PingFang SC,sans-serif;color:#7cf7ff;background:rgba(10,20,36,.78);border:2px solid #7cf7ff;border-radius:999px;padding:14px 34px'>PixiJS 网格 · 弹簧物理 · 口型</div>"
+  },
+  {
+   "cue": 7,
+   "dt": 0.9,
+   "len": 30,
+   "css": "display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:250px;gap:18px",
+   "html": "<div style='font:900 96px Avenir Next,PingFang SC,sans-serif;color:#fff;letter-spacing:-.02em;text-shadow:0 6px 30px rgba(0,0,0,.5)'>vibe-puppet</div><div style='font:800 46px PingFang SC,sans-serif;color:#ffe14d;text-shadow:0 3px 18px rgba(0,0,0,.6)'>一张图，出道。</div><div style='font:600 30px PingFang SC,sans-serif;color:#fff;background:rgba(0,0,0,.45);padding:10px 26px;border-radius:999px'>Flowith 社区模板 · GitHub 开源</div>"
+  }
+ ],
+ "voiceTrack": {
+  "src": "voice/script.wav",
+  "t": 0.7
+ },
+ "dim": [
+  {
+   "t": 0,
+   "a": 0
+  },
+  {
+   "cue": 3,
+   "dt": 0.1,
+   "a": 0
+  },
+  {
+   "cue": 3,
+   "dt": 1,
+   "a": 0.78
+  },
+  {
+   "cue": 4,
+   "dt": 2,
+   "a": 0.78
+  },
+  {
+   "cueEnd": 4,
+   "dt": 0.3,
+   "a": 0
+  }
+ ],
+ "inserts": [
+  {
+   "t0": 16.7,
+   "frames": "stunt/sparkle/frames",
+   "count": 121,
+   "fps": 24,
+   "len": 5.04,
+   "audio": "stunt/sparkle/clip.wav",
+   "volume": 0.6
+  }
+ ]
+}

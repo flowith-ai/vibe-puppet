@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vibe-puppet · VTuber</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0d0f16;font-family:"PingFang SC",system-ui,sans-serif}
+  body.transparent{background:transparent}
+  #app canvas{display:block}
+  #panel{position:fixed;top:14px;right:14px;background:rgba(14,18,28,.82);color:#e8eefc;border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.9;backdrop-filter:blur(8px);min-width:170px;user-select:none}
+  #panel b{display:block;font-size:12px;letter-spacing:.08em;color:#9fb3d9;margin-bottom:2px}
+  #panel label{display:flex;gap:8px;align-items:center;cursor:pointer}
+  #status{font-size:11px;color:#8d9bb8;line-height:1.4;margin-top:6px;max-width:190px}
+  body.transparent #panel,body.clean #panel{display:none}
+  #cam{position:fixed;left:14px;bottom:14px;width:160px;border-radius:10px;transform:scaleX(-1);opacity:.85;display:none}
+</style></head>
+<body>
+<div id="app"></div>
+<video id="cam" playsinline muted></video>
+<div id="panel">
+  <b>VIBE PUPPET</b>
+  <label><input type="checkbox" id="face"> 面捕（摄像头）</label>
+  <label><input type="checkbox" id="wire"> 网格线框</label>
+  <label><input type="checkbox" id="explode"> 部件拆解</label>
+  <div id="status">自动演中</div>
+</div>
+<script type="module" src="./vtuber.js"></script>
+</body></html>

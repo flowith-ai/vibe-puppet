@@ -1,0 +1,42 @@
+{
+  "name": "vibe-puppet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "One image in. A character that talks, acts, streams and plays. Nano Banana 3 cuts the parts, code pulls the strings, video models do the stunts.",
+  "license": "MIT",
+  "scripts": {
+    "serve": "node film/serve.mjs",
+    "cut": "node cut/cut.mjs",
+    "fit": "node cut/fit.mjs",
+    "rig": "node cut/build-rig.mjs",
+    "scene": "node cut/scene.mjs",
+    "voice": "node voice/say.mjs",
+    "stunt": "node stunt/stunt.mjs",
+    "render": "node film/render.mjs",
+    "sheet": "node tools/pose-sheet.mjs",
+    "showcase": "node film/render.mjs cases/kiko/showcase.json cases/kiko/out/showcase.mp4",
+    "test": "node tools/selftest.mjs"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.3.0",
+    "pixi.js": "8",
+    "puppeteer-core": "^26.1.0",
+    "sharp": "^0.35.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flowith-ai/vibe-puppet"
+  },
+  "keywords": [
+    "nano-banana",
+    "live2d",
+    "vtuber",
+    "pixijs",
+    "puppet",
+    "lip-sync",
+    "ai-video",
+    "flowith",
+    "coding-video"
+  ]
+}

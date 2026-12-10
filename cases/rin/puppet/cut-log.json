@@ -1,0 +1,72 @@
+{
+ "model": "gemini-nano-banana-3",
+ "size": "2K",
+ "cards": {
+  "master": {
+   "card": "95568f6a",
+   "credits": 50
+  },
+  "eye_whites": {
+   "card": "28e76b85",
+   "credits": 50
+  },
+  "face_base": {
+   "card": "951f7ca0",
+   "credits": 50
+  },
+  "body": {
+   "card": "295515bc",
+   "credits": 50
+  },
+  "back_hair": {
+   "card": "ee0b506b",
+   "credits": 50
+  },
+  "irises": {
+   "card": "e49f8251",
+   "credits": 50
+  },
+  "lashes": {
+   "card": "3c76ff1e",
+   "credits": 50
+  },
+  "brows": {
+   "card": "82fa9144",
+   "credits": 50
+  },
+  "mouth_X": {
+   "card": "25336088",
+   "credits": 50
+  },
+  "eyes_closed": {
+   "card": "e0f1bee8",
+   "credits": 50
+  },
+  "mouth_A": {
+   "card": "41776291",
+   "credits": 50
+  },
+  "mouth_U": {
+   "card": "5c632be8",
+   "credits": 50
+  },
+  "mouth_E": {
+   "card": "827e8362",
+   "credits": 50
+  },
+  "mouth_O": {
+   "card": "f830a91a",
+   "credits": 50
+  },
+  "mouth_I": {
+   "card": "204a153a",
+   "credits": 50
+  },
+  "front_hair": {
+   "card": "1f12265d",
+   "credits": 50
+  }
+ },
+ "canvas": "b7a9d884-a8a5-4b9c-a568-2626a45a1a6d",
+ "creditsTotal": 800
+}

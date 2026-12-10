@@ -1,0 +1,233 @@
+{
+ "schema": 1,
+ "title": {
+  "en": "One Picture, Debut: a Talking Puppet",
+  "zh": "一张图，出道：会说话的角色"
+ },
+ "summary": {
+  "en": "One picture becomes a puppet that blinks, talks and turns its head: Nano Banana 3 cuts it into 16 layers, code rigs it with hair physics and lip-sync from the voice, and a HappyWan stunt starts and ends on the puppet's own frame. Vertical film with captions.",
+  "zh": "一张图变成会眨眼、会说话、会转头的角色：Nano Banana 3 拆成 16 层，代码绑骨，头发有物理、口型跟着声音走；HappyWan 特技从角色自己的那一帧开始、回到那一帧结束。竖屏成片带字幕。"
+ },
+ "output": {
+  "kind": "video",
+  "aspectRatios": ["9:16"],
+  "defaultAspectRatio": "9:16",
+  "seconds": { "min": 10, "max": 60 }
+ },
+ "tools": [
+  { "name": "node", "version": "18" },
+  { "name": "chrome" },
+  { "name": "puppeteer" },
+  { "name": "webgl" },
+  { "name": "javascript" },
+  { "name": "ffmpeg" }
+ ],
+ "license": "remix-with-credit",
+ "provenance": {
+  "kind": "original",
+  "sources": [],
+  "assets": [
+   { "kind": "image", "name": "Four original characters (Kiko, Dango, Qingluan, Rin), their 16 parts each and their scenes: Nano Banana 3 via Flowith", "path": "cases/kiko/puppet/master.png", "license": "LicenseRef-flowith-generated" },
+   { "kind": "voice", "name": "Character voices, Mandarin and Japanese: Seed Audio 1.5 via Flowith", "path": "cases/kiko/voice/script.wav", "license": "LicenseRef-flowith-generated" },
+   { "kind": "music", "name": "Showcase score, future funk / city pop instrumental: Seed Audio 1.5 via Flowith", "path": "cases/kiko/music/score.m4a", "license": "LicenseRef-flowith-generated" },
+   { "kind": "video", "name": "Two stunt shots (sparkle, idol transformation) locked to the puppet's frames: HappyWan via Flowith", "path": "cases/kiko/stunt/idol/clip.mp4", "license": "LicenseRef-flowith-generated" },
+   { "kind": "data", "name": "PixiJS 8 (vendored renderer)", "path": "vendor/pixi.min.mjs", "license": "MIT" },
+   { "kind": "data", "name": "MediaPipe Face Landmarker model", "path": "play/models/face_landmarker.task", "license": "Apache-2.0" }
+  ],
+  "changes": []
+ },
+ "preview": { "film": "film.mp4", "poster": "poster.jpg" },
+ "make": {
+  "category": "social-effects",
+  "inputs": [
+   {
+    "id": "character",
+    "type": "text",
+    "required": true,
+    "ask": "if_missing",
+    "role": "content",
+    "portrays": ["notes"],
+    "label": { "en": "Your character", "zh": "你的角色" },
+    "hint": "Who they are and how they look, in a few lines: hair, eyes, one accessory, clothes, style. Original characters only. Sample: an original anime streamer named Kiko, chin-length silver-lavender bob, banana hair clip, amber eyes, cream hoodie with a banana patch.",
+    "maxLength": 800
+   },
+   {
+    "id": "picture",
+    "type": "image",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "content",
+    "portrays": ["look"],
+    "label": { "en": "Their picture (optional)", "zh": "角色图（可选）" },
+    "hint": "A front-facing upper-body picture of an original character on a plain background, 2:3. Without one, the picture stage paints it from the description. Not a real person's photo.",
+    "max": 1
+   },
+   {
+    "id": "lines",
+    "type": "text",
+    "required": true,
+    "ask": "if_missing",
+    "role": "content",
+    "portrays": ["body_copy"],
+    "label": { "en": "What they say", "zh": "台词" },
+    "hint": "3 to 8 short lines, one per line, in any language; the captions use them word for word. Sample: 嗨～我是 Kiko！ / 五分钟前，我还只是一张图。",
+    "maxLength": 600
+   },
+   {
+    "id": "voice",
+    "type": "text",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "style",
+    "portrays": ["notes"],
+    "label": { "en": "Voice", "zh": "声线" },
+    "hint": "How they sound. Sample: young woman, bright and warm, a little fast.",
+    "maxLength": 120,
+    "default": "natural and warm, matching the character"
+   },
+   {
+    "id": "scene",
+    "type": "text",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "content",
+    "portrays": ["scene"],
+    "label": { "en": "Where they are", "zh": "场景" },
+    "hint": "The place behind them, painted and cut into far / middle / near layers for parallax. Sample: a cosy streamer bedroom at night with a neon city behind the window.",
+    "maxLength": 300
+   },
+   {
+    "id": "stunt",
+    "type": "text",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "content",
+    "portrays": ["notes"],
+    "label": { "en": "The stunt", "zh": "特技" },
+    "hint": "One moment the code can't do, made by a video model between two identical frames of the film. Sample: ribbons of light turn her hoodie into an idol stage outfit, she winks, then it turns back.",
+    "maxLength": 300,
+    "default": "a burst of sparkles swirls around them, they wink, then settle back into the same pose"
+   }
+  ],
+  "stages": [
+   {
+    "id": "plan",
+    "title": { "en": "Check the plan", "zh": "确认方案" },
+    "tool": "show_user",
+    "does": "Read back the character, the lines one by one, the voice, the scene and the stunt, the film's length (about 1 s per 5 characters of script plus the stunt), and the price; wait for the user's ok.",
+    "gate": "Nothing is generated before the user agrees.",
+    "cost": "free"
+   },
+   {
+    "id": "picture",
+    "title": { "en": "The picture", "zh": "定稿图" },
+    "tool": "generate_image",
+    "does": "Only when {picture} is missing: node cut/cut.mjs cases/<n>/puppet --size 2K --prompt {character} paints the front-facing master (2:3, plain light background) and stops there with --only none; show it before cutting.",
+    "gate": "The user likes the picture: every part is cut from it.",
+    "cost": "plan",
+    "plan": { "kind": "image", "count": 1, "aspectRatio": "2:3", "resolution": "2K" },
+    "tiers": { "standard": { "model": "gemini-nano-banana-3" }, "premium": { "model": "gemini-nano-banana-3" } }
+   },
+   {
+    "id": "parts",
+    "title": { "en": "Cut into 16 parts", "zh": "拆成 16 个零件" },
+    "tool": "generate_image",
+    "does": "node cut/cut.mjs cases/<n>/puppet --size 2K: 15 transparent full-canvas edits of the master (hair back and front, body, bare face, eye whites, irises, lashes, closed eyes, brows, mouths X A I U E O) with hidden areas painted in. Prompts in cut/prompts.mjs.",
+    "cost": "plan",
+    "plan": { "kind": "image", "count": 15, "aspectRatio": "2:3", "resolution": "2K", "references": 1 },
+    "tiers": { "standard": { "model": "gemini-nano-banana-3" }, "premium": { "model": "gemini-nano-banana-3" } }
+   },
+   {
+    "id": "scene",
+    "title": { "en": "The scene", "zh": "场景" },
+    "tool": "generate_image",
+    "does": "node cut/scene.mjs cases/<n>/scene --prompt {scene}: one 9:16 painting, then its far / middle / near layers; gaps in the middle layer are filled from the painting.",
+    "cost": "plan",
+    "plan": { "kind": "image", "count": 4, "aspectRatio": "9:16", "resolution": "2K" },
+    "tiers": { "standard": { "model": "gemini-nano-banana-3" }, "premium": { "model": "gemini-nano-banana-3" } }
+   },
+   {
+    "id": "rig",
+    "title": { "en": "Fit, rig and check", "zh": "对齐、绑骨、检查" },
+    "tool": "claude_code_action",
+    "does": "node cut/fit.mjs (align every part, trim, recompose and diff with the master → qa.json), node cut/build-rig.mjs, node tools/pose-sheet.mjs; redo a flagged part with cut.mjs --redo <part>.",
+    "gate": "Show qa.png and the pose sheet before any voice is made.",
+    "cost": "metered"
+   },
+   {
+    "id": "voice",
+    "title": { "en": "Voice and lip-sync", "zh": "配音和口型" },
+    "tool": "generate_audio",
+    "does": "Write the film (copy cases/rin/film.json; lines from {lines}, voice.style from {voice}), then node voice/say.mjs: one Seed Audio take of the whole script, split at the pauses into lines, mouth shapes from the audio's formants.",
+    "cost": "plan",
+    "plan": { "kind": "audio", "count": 1, "durationSeconds": 20, "audioKind": "voiceover" },
+    "tiers": { "standard": {}, "premium": {} }
+   },
+   {
+    "id": "stunt",
+    "title": { "en": "The stunt", "zh": "特技镜头" },
+    "tool": "generate_video",
+    "does": "Pick a still moment between two lines; node stunt/stunt.mjs --at T --end T --prompt {stunt} renders that frame and gives it to the video model as first and last frame; splice it in as an insert at T.",
+    "gate": "Show the first frame and say the price before making the shot.",
+    "cost": "plan",
+    "plan": { "kind": "video", "count": 1, "durationSeconds": 5, "aspectRatio": "9:16", "resolution": "720p", "startFrame": true, "endFrame": true },
+    "tiers": { "standard": { "model": "happywan" }, "premium": { "model": "happywan-prime" } }
+   },
+   {
+    "id": "render",
+    "title": { "en": "Render", "zh": "出片" },
+    "tool": "render",
+    "does": "node film/render.mjs cases/<n>/film.json: headless Chrome frame by frame, ffmpeg H.264, two-pass loudness to -14 LUFS; grab a poster frame.",
+    "cost": "free"
+   },
+   {
+    "id": "present",
+    "title": { "en": "Show and hand over", "zh": "展示并交付" },
+    "tool": "show_user",
+    "does": "Show the film and the poster; list the checks that passed (recompose error, segments = lines, stunt first/last frame difference, loudness); point to play/vtuber.html and play/runner.html for the same puppet live.",
+    "cost": "free"
+   }
+  ],
+  "rules": {
+   "must": [
+    "Captions are the script word for word, and the voice is split into exactly as many segments as there are lines.",
+    "A stunt's first and last frame are the film's own frame at the insert; check the difference is at codec level (mean |Δ| under 8) before splicing.",
+    "Parts recompose into the master (qa.json pass) before rigging; flagged parts are redone or left out.",
+    "Original characters only; a generated character is never presented as a real person."
+   ],
+   "avoid": [
+    "Existing characters, celebrities, real people's faces, other brands' logos.",
+    "Moving the puppet or camera in the half second before an insert (the shot would start from a blur).",
+    "Text painted by the image or video model; all words on screen are captions or overlays in code."
+   ]
+  },
+  "protected": [
+   "runtime/puppet.js and film/: the deterministic frame-by-frame player and renderer (every frame a function of its number).",
+   "Stunts as inserts that start and end on the film's own frame (stunt/stunt.mjs, inserts in the film).",
+   "The parts list and order in cut/prompts.mjs and cut/build-rig.mjs that the rig depends on."
+  ],
+  "checks": [
+   { "id": "recompose", "check": "The parts put back together match the picture", "how": "cases/<n>/puppet/qa.json: pass true, meanAbsError under 6; look at qa.png." },
+   { "id": "pose-sheet", "check": "Every mouth, the blink and head turns look right", "how": "node tools/pose-sheet.mjs cases/<n>: mouths sit on the lips, eyes close, no skin shows above the hair when the head turns." },
+   { "id": "lines", "check": "One voice segment per line", "how": "voice/say.mjs prints segments equal to lines." },
+   { "id": "stunt-lock", "check": "The stunt cuts in and out invisibly", "how": "Mean |Δ| of first.png vs frames/00001.jpg and last.png vs the last frame under 8; frame differences across the seams within ordinary motion." },
+   { "id": "loudness", "check": "About -14 LUFS, true peak at or below -1 dBTP, decodes cleanly", "how": "ffmpeg -i out.mp4 -af ebur128=peak=true -f null - ; ffmpeg -v error -i out.mp4 -f null - prints nothing." },
+   { "id": "selftest", "check": "The pipeline's own checks pass", "how": "npm test: timing maths, alignment, lip-sync on synthetic vowels, pixel-identical re-renders." }
+  ],
+  "useWhen": [
+   "Someone has (or wants) an original character and wants it to talk on camera: a VTuber intro, a brand mascot, a story character.",
+   "A short vertical film where a character introduces something, with one eye-catching AI-video moment.",
+   "A creator wants the same character live on a webcam (VTuber) or in a small game."
+  ],
+  "avoidWhen": [
+   "The character is someone else's IP or a real person.",
+   "Full-body action, walking or fighting: the rig is an upper-body puppet; use a video model for the whole shot instead.",
+   "Photorealistic people: the cut-out rig suits illustrated styles."
+  ]
+ },
+ "models": [
+  { "name": "gemini-nano-banana-3", "source": "https://flowith.io" },
+  { "name": "seed-audio-1.5", "source": "https://seed.bytedance.com/" },
+  { "name": "happywan", "source": "https://flowith.io" }
+ ]
+}
