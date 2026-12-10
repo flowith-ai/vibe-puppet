@@ -10,7 +10,7 @@ import { execFileSync } from 'child_process';
 
 const NAME = process.argv[2] || 'suite';
 const CFG = {
-  suite: { film: 'docs/media/showcase.mp4', poster: 'docs/media/poster.jpg', samples: ['vtuber', 'radio', 'card', 'world', 'comic', 'game', 'site'], leaveOut: [] },
+  suite: { film: 'docs/media/showcase.mp4', poster: 'docs/media/poster.jpg', samples: ['vtuber', 'radio', 'card', 'world', 'comic', 'game', 'site', 'full'], leaveOut: [] },
   vtuber: { film: 'docs/media/vtuber.mp4', poster: 'docs/media/vtuber-poster.jpg', samples: ['radio'],
     leaveOut: ['cases/vela/showcase', 'cases/vela/world', 'cases/vela/comic', 'cases/vela/game', 'cases/vela/stunt', 'cases/vela/stickers', 'cases/vela/showcase-voice', 'cases/vela/music/showcase', 'cases/vela/trailer', 'showcase/', 'docs/TRAILER.md'] },
 }[NAME];

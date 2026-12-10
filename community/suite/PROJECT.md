@@ -4,7 +4,8 @@
 口播片（虚拟主播）、镭射闪卡、360° 世界、动态漫画（中间一段 AI 视频镜头从漫画自己的那一帧接进来）、小游戏、2.5D 视差角色官网、表情包，
 最后用代码剪成一条卡点预告片。
 
-示例：`film.mp4` 是 47 秒预告片《一张图，能变成什么？》，`samples/` 里是每个模块各自的成片。两个角色（Vela 星空偶像、沈既白 深夜电台主播）都是原创的，在 Flowith 上生成。
+示例：`film.mp4` 是 47 秒预告片《一张图，能变成什么？》，`samples/full.mp4` 是 3 分 34 秒完整版（每个案例完整播放并讲解），`samples/` 里还有每个模块各自的成片。
+在线示例（角色官网）：[Vela](https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/vela/site.json) · [沈既白](https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/shen/site.json)；代码：[GitHub](https://github.com/flowith-ai/vibe-puppet)（MIT）。两个角色（Vela 星空偶像、沈既白 深夜电台主播）都是原创的，在 Flowith 上生成。
 
 | 时间（预告片） | 画面 |
 |---|---|
