@@ -1,7 +1,11 @@
 // Film player: one puppet (or several), a parallax scene, captions, overlays and pre-rendered clips,
 // all evaluated as a pure function of the frame number so headless rendering is deterministic.
 // window.seek(frame) renders a frame; window.__film holds the loaded film.
-import { Application, Container, Sprite, Assets, Texture, Graphics } from '../vendor/pixi.min.mjs';
+import { Application, Container, Sprite, Assets, Texture, Graphics, Rectangle, Text } from '../vendor/pixi.min.mjs';
+import { rimFilter, blurFilter, finishFilters, Particles } from './fx.js';
+import { HoloCard } from '../holo/card.js';
+import { World360 } from '../world/view.js';
+import { fit as fitBubble } from '../comic/wrap.js';
 import { loadPuppet, DEFAULT_PARAMS, lifeTrack, lifeAt } from '../runtime/puppet.js';
 import { XRay } from '../play/lib.js';
 import { resolveCues, timeMap } from './cues.js';
@@ -16,7 +20,8 @@ const stageEl = document.getElementById('stage');
 const overlay = document.getElementById('overlay');
 stageEl.style.width = W + 'px'; stageEl.style.height = H + 'px';
 const app = new Application();
-await app.init({ width: W, height: H, background: film.background?.color || '#0d0f16', antialias: true, preserveDrawingBuffer: true, autoStart: false, resolution: 1 });
+await app.init({ width: W, height: H, background: film.background?.color || '#0d0f16', backgroundAlpha: film.transparent ? 0 : 1, antialias: true, preserveDrawingBuffer: true, autoStart: false, resolution: 1 });
+if (film.transparent) { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; }
 stageEl.prepend(app.canvas);
 if (!qs.has('render')) { const s = Math.min(innerWidth / W, innerHeight / H); stageEl.style.transform = `scale(${s})`; }
 
@@ -37,25 +42,58 @@ function track(keys, t, field, dflt = 0) {
 }
 
 // ---------- world ----------
+// a 360° panorama behind everything (screen space): film.world = { src, t0, t1, keys: [{ t, yaw, pitch, fov, d, roll }] }
+let pano = null;
+if (film.world) { pano = new World360(await Assets.load(`/${base}/${film.world.src}`), W, H, { pole: film.world.pole }); app.stage.addChild(pano); }
 const world = new Container(); app.stage.addChild(world);
 const bgLayers = [];
 for (const L of film.background?.layers || []) {
   const s = new Sprite(await Assets.load(`/${base}/${L.src}`));
   const sc = Math.max(W / s.texture.width, H / s.texture.height) * (L.scale || 1.12);
   s.anchor.set(0.5); s.scale.set(sc); s.position.set(W / 2, H / 2);
+  if (L.blur) s.filters = [blurFilter(L.blur)]; // depth of field
   world.addChild(s); bgLayers.push({ s, L });
 }
+// ---------- comic page: film.comic = { src, data (comic.json), scale, bubbles: [{ panel, text, cue | t, cps, size }] } ----------
+let comic = null;
+if (film.comic) {
+  const Cm = film.comic, geo = await (await fetch(`/${base}/${Cm.data}`)).json(), [PW, PH] = geo.size;
+  const page = new Container(), sp = new Sprite(await Assets.load(`/${base}/${Cm.src}`)); sp.width = PW; sp.height = PH; page.addChild(sp);
+  const sc = Cm.scale ?? W / PW; page.scale.set(sc); page.pivot.set(PW / 2, PH / 2); page.position.set(W / 2, H / 2);
+  world.addChild(page);
+  const texts = (Cm.bubbles || []).map(B => {
+    const bb = geo.panels[B.panel - 1]?.bubbles[B.bubble ?? 0]; if (!bb) return null;
+    const r = bb.text, F = fitBubble(B.text, r.w, r.h, B.size || 72);
+    const tx = new Text({ text: '', style: { fontFamily: 'PingFang SC, Noto Sans SC, sans-serif', fontWeight: '800', fontSize: F.size, fill: B.color || '#16162a', align: 'center', lineHeight: F.size * 1.25 } });
+    B._rows = F.rows;
+    tx.anchor.set(0.5); tx.position.set(r.x + r.w / 2, r.y + r.h / 2); page.addChild(tx);
+    const L = B.cue ? film.lines[B.cue - 1] : null;
+    return { B, tx, t0: B.t ?? (L ? L.t : 0), dur: L?.dur };
+  }).filter(Boolean);
+  // camera keys that name a panel are turned into x / y / zoom here
+  for (const k of film.camera || []) if (k.panel) {
+    const P = geo.panels[k.panel - 1], cx = (P.x + P.w / 2 - PW / 2) * sc, cy = (P.y + P.h / 2 - PH / 2) * sc;
+    const fit = k.fit ?? 0.92, zx = W / (P.w * sc), zy = H / (P.h * sc);
+    k.x = cx + (k.dx || 0); k.y = cy + (k.dy || 0); k.zoom = (k.cover ? Math.max(zx, zy) : Math.min(zx, zy)) * fit;
+  }
+  comic = { page, texts };
+}
+const particles = [];
+const addParticles = where => { for (const P of film.fx?.particles || []) if ((P.layer || 'back') === where) { const c = new Particles(P, W, H); world.addChild(c); particles.push(c); } };
+addParticles('back');
 // dim: a screen-wide veil over the background (film.dim keys {t, a, color}) to make the puppet pop
 const dimG = new Graphics(); dimG.rect(-W * 2, -H * 2, W * 5, H * 5).fill({ color: film.dimColor || 0x07060f }); dimG.alpha = 0; world.addChild(dimG);
 const actors = [];
-for (const A of film.actors || [{ ...film.puppet, id: 'main' }]) {
+for (const A of film.actors || (film.puppet ? [{ ...film.puppet, id: 'main' }] : [])) {
   const pup = await loadPuppet(`/${base}/${A.src}`);
   const c = pup.data.canvas;
   let holder = pup, xr = null;
   if (A.xray) { const w = XRay.wrap(pup); holder = w.outer; xr = { x: new XRay(pup, A.xrayStyle || {}), ...w }; pup.pivot.set(c.w / 2, c.h / 2); }
   else pup.pivot.set(c.w / 2, c.h / 2);
   world.addChild(holder);
+  if (A.rim) holder.filters = [rimFilter(A.rim)]; // the scene's lights on the puppet's edges
   if (A.wind !== undefined) pup.wind = A.wind;
+  if (A.mouth === 'shapes') { pup.mouth = null; pup.shapesOnly = true; } // the old six-shape switching, for comparison
   // fade: [from, to] as fractions of the puppet's height — its lower body fades out (for back rows, insets)
   if (A.fade) {
     const cv = document.createElement('canvas'); cv.width = 4; cv.height = 256;
@@ -70,7 +108,20 @@ const fgLayers = [];
 for (const L of film.foreground?.layers || []) {
   const s = new Sprite(await Assets.load(`/${base}/${L.src}`));
   const sc = Math.max(W / s.texture.width, H / s.texture.height) * (L.scale || 1.12);
-  s.anchor.set(0.5); s.scale.set(sc); s.position.set(W / 2, H / 2); world.addChild(s); fgLayers.push({ s, L });
+  s.anchor.set(0.5); s.scale.set(sc); s.position.set(W / 2, H / 2); if (L.blur) s.filters = [blurFilter(L.blur)]; world.addChild(s); fgLayers.push({ s, L });
+}
+addParticles('front');
+// finishing on the film world only (inserted video-model shots were made from finished frames already)
+const FIN = finishFilters(film.fx || {});
+if (FIN.filters.length) { world.filterArea = new Rectangle(0, 0, W, H); world.filters = FIN.filters; }
+// holo cards: a live puppet in a foil card, tilted / moved by keys { t, tx, ty, x, y, s, rot, a }
+const cardLayer = new Container(); app.stage.addChild(cardLayer);
+const cards = [];
+for (const C of film.cards || []) {
+  const pup = await loadPuppet(`/${base}/${C.puppet}`);
+  const art = await Promise.all((C.art || []).map(async L => ({ texture: await Assets.load(`/${base}/${L.src}`), depth: L.depth, scale: L.scale })));
+  const card = new HoloCard(app.renderer, { ...C, art, puppet: pup });
+  cardLayer.addChild(card); cards.push({ C, card });
 }
 // full-screen clips (video-model shots pre-extracted to frames)
 const clipSprite = new Sprite(Texture.EMPTY); clipSprite.anchor.set(0.5); clipSprite.position.set(W / 2, H / 2); app.stage.addChild(clipSprite);
@@ -84,7 +135,9 @@ async function clipTexture(clip, t) {
 
 // ---------- lines: visemes + captions ----------
 for (const L of film.lines || []) {
-  L.vis = L.visemes ? await (await fetch(`/${base}/${L.visemes}`)).json() : [];
+  const v = L.visemes ? await (await fetch(`/${base}/${L.visemes}`)).json() : [];
+  // new voice files: { keys, rate, open, form } (continuous mouth); old ones: a list of viseme keys
+  L.vis = Array.isArray(v) ? v : v.keys || []; L.mouth = Array.isArray(v) ? null : v;
   L.dur = L.dur || (L.vis.length ? L.vis[L.vis.length - 1].t + 0.2 : 2);
 }
 function visemeAt(t, actorId) {
@@ -94,7 +147,10 @@ function visemeAt(t, actorId) {
     if (lt < 0 || lt > L.dur) continue;
     let v = 'X';
     for (const k of L.vis) { if (k.t <= lt) v = k.v; else break; }
-    return { v, line: L, lt };
+    let open, form;
+    if (L.mouth) { const q = lt * L.mouth.rate, i = Math.floor(q), f = q - i, at = (a, j) => a[Math.min(a.length - 1, Math.max(0, j))] ?? 0;
+      open = at(L.mouth.open, i) * (1 - f) + at(L.mouth.open, i + 1) * f; form = at(L.mouth.form, i) * (1 - f) + at(L.mouth.form, i + 1) * f; }
+    return { v, line: L, lt, open, form };
   }
   return null;
 }
@@ -116,6 +172,30 @@ async function seek(frame) {
   const zoom = track(cam, t, 'zoom', 1), cx = track(cam, t, 'x', 0), cy = track(cam, t, 'y', 0), rot = track(cam, t, 'rot', 0);
   world.pivot.set(W / 2 + cx, H / 2 + cy); world.position.set(W / 2, H / 2); world.scale.set(zoom); world.rotation = rot;
   dimG.alpha = track(film.dim || [], t, 'a', 0);
+  const pa = track(film.fxAlpha || [], t, 'a', 1); // fxAlpha keys fade the particles (e.g. off while she is still a picture)
+  for (const p of particles) { p.at(t); p.alpha = pa; }
+  FIN.frame(frame);
+  if (comic) for (const T of comic.texts) {
+    // type the words on at the pace of the voice line (or cps characters a second)
+    const chars = [...T.B.text], cps = T.B.cps || (T.dur ? chars.length / Math.max(0.3, T.dur * 0.85) : 14);
+    let n = t < T.t0 ? 0 : Math.min(chars.length, Math.floor((t - T.t0) * cps) + 1);
+    const s2 = T.B._rows.map(row => { const k = Math.min(n, [...row].length); n -= k; return [...row].slice(0, k).join(''); }).filter((r, i, a) => r || i === 0).join('\n');
+    if (T.tx.text !== s2) T.tx.text = s2;
+  }
+  if (pano) {
+    const Wd = film.world, k = Wd.keys || [];
+    pano.visible = t >= (Wd.t0 ?? 0) && t < (Wd.t1 ?? 1e9);
+    pano.view({ yaw: track(k, t, 'yaw', 0), pitch: track(k, t, 'pitch', 0), roll: track(k, t, 'roll', 0), fov: track(k, t, 'fov', 75), d: track(k, t, 'd', 0) });
+  }
+  for (const { C, card } of cards) {
+    const on = t >= (C.t0 ?? 0) && t < (C.t1 ?? 1e9); card.visible = on; if (!on) continue;
+    const k = C.keys || [];
+    const vm = visemeAt(t, C.id || 'card');
+    const P = { smile: track(k, t, 'smile', 0), wink: track(k, t, 'wink', 0) };
+    if (vm && vm.open !== undefined) { P.mouthOpen = vm.open; P.mouthForm = vm.form; }
+    card.update(t, [track(k, t, 'tx', 0), track(k, t, 'ty', 0)], P);
+    card.position.set(track(k, t, 'x', W / 2), track(k, t, 'y', H / 2)); card.scale.set(track(k, t, 's', 1)); card.rotation = track(k, t, 'rot', 0); card.alpha = track(k, t, 'a', 1);
+  }
   const bgA = track(film.bgAlpha || [], t, 'a', 1); for (const { s } of bgLayers) s.alpha = bgA;
   const fgA = track(film.fgAlpha || film.bgAlpha || [], t, 'a', 1); for (const { s } of fgLayers) s.alpha = fgA;
   for (const { s, L } of [...bgLayers, ...fgLayers]) s.position.set(W / 2 + cx * (1 - (L.depth ?? 0.2)), H / 2 + cy * (1 - (L.depth ?? 0.2)));
@@ -157,11 +237,19 @@ async function poseAll(t, last) {
     for (const k of ['breath', 'bodyRoll', 'yaw', 'pitch', 'roll', 'gazeX', 'gazeY']) P[k] += Q[k] * amp;
     P.blink = Math.max(amp >= 0.5 ? Q.blink : 0, track(keys, t, 'blink', 0));
     const vm = visemeAt(t, id);
-    if (vm) { P.viseme = vm.v; P.pitch += Math.sin(vm.lt * 7.3) * 0.02 * (vm.v === 'X' ? 0 : 1); P.brow += vm.v === 'A' || vm.v === 'O' ? 0.12 : 0; }
+    P.smile = track(keys, t, 'smile', 0); P.wink = track(keys, t, 'wink', 0);
+    if (vm) {
+      P.viseme = vm.v;
+      if (vm.open !== undefined && !a.pup.shapesOnly) { P.mouthOpen = vm.open; P.mouthForm = vm.form; }
+      const o = vm.open ?? (vm.v === 'X' ? 0 : 0.6);
+      // talking moves the head a little and lifts the brows on the loud syllables
+      P.pitch += Math.sin(vm.lt * 7.3) * 0.015 * Math.min(1, o * 2) + o * 0.012; P.brow += o * 0.14;
+    }
     a.pup.time = t - 1 / FPS; a.pup.pose(P, 1 / FPS);
     const x = track(a.A.path || [], t, 'x', a.A.x), y = track(a.A.path || [], t, 'y', a.A.y), sc = track(a.A.path || [], t, 's', a.A.scale || 1);
     a.holder.position.set(x, y); a.holder.scale.set(sc);
     a.holder.visible = t >= (a.A.t0 ?? 0) && t < (a.A.t1 ?? 1e9);
+    a.holder.alpha = track(a.A.alpha || [], t, 'a', 1); // fade an actor in / out
     if (a.xr) {
       const ex = track(a.A.xray, t, 'explode', 0), wi = track(a.A.xray, t, 'wire', 0);
       a.xr.x.explode = ex; a.xr.x.explodeTarget = ex; a.xr.x.showWire = wi > 0.5;

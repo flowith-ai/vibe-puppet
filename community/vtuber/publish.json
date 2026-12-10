@@ -1,0 +1,22 @@
+{
+ "mode": "new",
+ "folder": "vibe-puppet-vtuber",
+ "canvasTitle": "社区上传 · 一张图，虚拟主播",
+ "title": {
+  "en": "One Picture, VTuber: a Talking Character Film",
+  "zh": "一张图，虚拟主播：会说话的角色口播片"
+ },
+ "summary": {
+  "en": "One picture of an original character becomes a VTuber who talks on camera: 13 layers by Nano Banana 3, a code rig with hair physics and a mouth that follows the voice continuously. A vertical stream or radio film with rim light, bloom and captions; also live on a webcam.",
+  "zh": "一张原创角色图，变成会对着镜头说话的虚拟主播：Nano Banana 3 拆成 13 层，代码绑骨，头发有物理、会眨眼，嘴型按声音连续变化（张口看响度和共振峰，嘴形看第二共振峰）。竖屏直播间或深夜电台口播片，带轮廓光、柔光、字幕和弹幕；同一个角色还能接摄像头实时直播。"
+ },
+ "tags": [
+  "animation",
+  "vertical",
+  "film",
+  "vtuber"
+ ],
+ "categories": [
+  "creative"
+ ]
+}

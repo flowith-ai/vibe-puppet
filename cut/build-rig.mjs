@@ -14,10 +14,10 @@ fs.mkdirSync(outDir, { recursive: true });
 // Draw order and roles. A part file may be "brows" (both sides) or "brow_l"/"brow_r".
 const ORDER = [
   ['back_hair', 'hair'], ['body', 'body'], ['face_base', 'face'],
-  ['eye_white', 'eyeWhite'], ['iris', 'iris'], ['lash', 'lash'], ['eyes_closed', 'eyesClosed'],
+  ['eye_white', 'eyeWhite'], ['iris', 'iris'], ['lash', 'lash'], ['eyes_closed', 'eyesClosed'], ['eyes_happy', 'eyesHappy'],
   ['brow', 'brow'], ['mouth', 'mouth'], ['front_hair', 'hair'], ['accessory', 'accessory'],
 ];
-const SPLIT = { eye_whites: 'eye_white', irises: 'iris', lashes: 'lash', brows: 'brow' };
+const SPLIT = { eye_whites: 'eye_white', irises: 'iris', lashes: 'lash', brows: 'brow', eyes_closed: 'eyes_closed', eyes_happy: 'eyes_happy' };
 
 async function alphaBounds(buf, w, h, x0 = 0, x1 = w) {
   let minX = w, minY = h, maxX = -1, maxY = -1;
@@ -48,8 +48,54 @@ if (raw.face_base && raw.brows) {
   if (bb) {
     const cut = bb.y - 0.25 * faceB.w, fe = 0.06 * faceB.w;
     const f = raw.face_base = Buffer.from(raw.face_base);
-    for (let y = 0; y < Math.min(H, cut + fe); y++) { const k = Math.max(0, Math.min(1, (y - cut) / fe)); if (k >= 1) continue; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4 + 3; f[i] = Math.round(f[i] * k); } }
+    // ...except skin the picture itself shows (a high forehead seen through parted bangs): keep that
+    const mp = path.join(dir, 'master.png'), fh = raw.front_hair;
+    let keep = null;
+    if (fs.existsSync(mp) && fh) {
+      const { data: m, info } = await sharp(mp).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+      keep = new Uint8Array(W * H);
+      for (let y = 0; y < Math.min(H, cut + fe); y++) for (let x = 0; x < W; x++) {
+        const p = y * W + x, i = p * 4;
+        if (f[i + 3] > 200 && fh[i + 3] < 60 && Math.abs(m[i] - f[i]) + Math.abs(m[i + 1] - f[i + 1]) + Math.abs(m[i + 2] - f[i + 2]) < 70) keep[p] = 1;
+      }
+      // only skin connected to the face below the fade (amber highlights in the hair can match skin colour)
+      const y0 = Math.min(H - 1, Math.floor(cut + fe)), conn = new Uint8Array(W * H), st = [];
+      for (let x = 0; x < W; x++) { const p = y0 * W + x; if (f[p * 4 + 3] > 200 && fh[p * 4 + 3] < 60) { conn[p] = 1; st.push(p); } }
+      while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; for (const q of [p - 1, p + 1, p - W]) { if (q < 0 || conn[q] || (q % W) !== x + (q - p === 1 ? 1 : q - p === -1 ? -1 : 0)) continue; if (keep[q]) { conn[q] = 1; st.push(q); } } void y; }
+      for (let p = 0; p < W * H; p++) keep[p] = keep[p] && conn[p] ? 1 : 0;
+      // grow by a few pixels so the kept skin meets the hair edge without a seam
+      for (let r = 0; r < 4; r++) { const k2 = keep.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (!keep[p] && (keep[p - 1] || keep[p + 1] || keep[p - W] || keep[p + W])) k2[p] = 1; } keep = k2; }
+      void info;
+    }
+    for (let y = 0; y < Math.min(H, cut + fe); y++) { const k = Math.max(0, Math.min(1, (y - cut) / fe)); if (k >= 1) continue; for (let x = 0; x < W; x++) { if (keep && keep[y * W + x]) continue; const i = (y * W + x) * 4 + 3; f[i] = Math.round(f[i] * k); } }
   }
+}
+
+// Where the bare face shows at rest (not under hair, eyes, brows or mouth), use the picture's own pixels: the
+// model repaints the face flatter and lighter, and drops details (a beauty mark, blush, the key light). The painted
+// face stays only where something covers it at rest, which is where a blink, a turn or an open mouth reveals it.
+if (raw.face_base && fs.existsSync(path.join(dir, 'master.png'))) {
+  const { data: m } = await sharp(path.join(dir, 'master.png')).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+  const f = raw.face_base = Buffer.from(raw.face_base);
+  const cover = new Uint8Array(W * H);
+  for (const [n, d] of Object.entries(raw)) {
+    if (n === 'face_base' || n === 'body' || n === 'back_hair' || n === 'eyes_closed' || n === 'eyes_happy' || (n.startsWith('mouth_') && n !== 'mouth_X')) continue;
+    for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] > 24) cover[p] = 1;
+  }
+  // grow the covered areas a little, and keep off the face's own outline
+  const grow = (a, r) => { for (let k = 0; k < r; k++) { const b = a.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (!a[p] && (a[p - 1] || a[p + 1] || a[p - W] || a[p + W])) b[p] = 1; } a = b; } return a; };
+  let blocked = cover;
+  const edge = new Uint8Array(W * H); for (let p = 0; p < W * H; p++) if (f[p * 4 + 3] < 230) edge[p] = 1;
+  blocked = grow(blocked, 5); const eg = grow(edge, 6); for (let p = 0; p < W * H; p++) if (eg[p]) blocked[p] = 1;
+  // feather: blur the 0/1 mask with a box filter twice
+  let w = new Float32Array(W * H); for (let p = 0; p < W * H; p++) w[p] = blocked[p] ? 0 : 1;
+  const box = (a, r) => { const o = new Float32Array(W * H), t = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x < W; x++) { if (x + r < W) s += a[y * W + x + r]; if (x - r - 1 >= 0) s -= a[y * W + x - r - 1]; if (x >= 0) t[y * W + x] = s / (2 * r + 1); } }
+    for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y < H; y++) { if (y + r < H) s += t[(y + r) * W + x]; if (y - r - 1 >= 0) s -= t[(y - r - 1) * W + x]; if (y >= 0) o[y * W + x] = s / (2 * r + 1); } } return o; };
+  w = box(box(w, 4), 4);
+  let n = 0;
+  for (let p = 0; p < W * H; p++) { const k = blocked[p] ? 0 : w[p]; if (k <= 0.001 || f[p * 4 + 3] < 230) continue; for (let c = 0; c < 3; c++) f[p * 4 + c] = Math.round(f[p * 4 + c] * (1 - k) + m[p * 4 + c] * k); n++; }
+  console.error(`  face: ${(n / Math.max(1, [...Array(W * H).keys()].filter(p => f[p * 4 + 3] > 230).length) * 100).toFixed(0)}% of the visible face taken from the picture`);
 }
 
 // The iris is clipped by its eye white so it can look around without leaving the eye. Models paint the white
@@ -112,10 +158,35 @@ for (const p of parts) {
   if (p.id.startsWith('mouth_')) p.viseme = p.id.slice(6);
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
   // depth: how much a part moves when the head turns (outline 0, features forward, back hair backward)
-  p.depth = { hair: p.id === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0 }[role] ?? 0;
+  p.depth = { hair: p.id === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0 }[role] ?? 0;
   if (role === 'hair') p.physics = { pin: p.id === 'back_hair' ? 0.3 : 0.22, stiffness: p.id === 'back_hair' ? 7 : 10, damping: 0.86, wind: p.id === 'back_hair' ? 5 : 3.5 };
 }
 parts.sort((a, b) => a.z - b.z);
+
+// choose the one open mouth the runtime stretches for lip-sync: a real open mouth (dark inside), about as wide as
+// the closed one, without a patch of skin around it and not a teeth-bared grin
+const mouthX = parts.find(p => p.id === 'mouth_X');
+let mouthChoice = null;
+if (mouthX) {
+  const skin = raw.face_base ? (() => { const d = raw.face_base; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i + 3] > 250) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } return n ? [r / n, g / n, b / n] : null; })() : null;
+  const scores = [];
+  for (const p of parts.filter(q => q.viseme && q.viseme !== 'X')) {
+    const { data } = await sharp(path.join(outDir, `${p.id}.png`)).raw().toBuffer({ resolveWithObject: true });
+    let n = 0, white = 0, dark = 0, skinN = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue; n++;
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx > 225 && mx - mn < 30) white++;
+      if (mx < 150) dark++;
+      if (skin && Math.abs(r - skin[0]) + Math.abs(g - skin[1]) + Math.abs(b - skin[2]) < 40) skinN++;
+    }
+    const f = { white: white / n, dark: dark / n, skin: skinN / n, wide: p.w / mouthX.w, aspect: p.w / p.h };
+    const score = f.skin * 3 + Math.max(0, f.white - 0.15) * 4 + Math.abs(f.wide - 1.15) + (f.aspect < 1.1 ? 1.1 - f.aspect : 0) + (f.aspect > 2.6 ? f.aspect - 2.6 : 0) - f.dark * 0.5;
+    scores.push({ id: p.id, score: +score.toFixed(3), ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, +v.toFixed(2)])) });
+  }
+  scores.sort((a, b) => a.score - b.score);
+  if (scores.length) { mouthChoice = { open: scores[0].id, candidates: scores }; console.error(`  lip-sync mouth: ${scores[0].id}  ${JSON.stringify(scores)}`); }
+}
 
 const faceP = faceB; // the face's full extent (skull included), measured before the forehead fade
 const bodyP = parts.find(p => p.id === 'body');
@@ -131,6 +202,7 @@ const rig = {
     faceRadius: faceP.w / 2,
   },
   eyes: { l: center(eyeL), r: center(eyeR), size: eyeL ? Math.max(eyeL.w, eyeL.h) : 60 },
+  ...(mouthChoice ? { mouth: mouthChoice } : {}),
   parts,
 };
 fs.writeFileSync(path.join(dir, 'puppet.json'), JSON.stringify(rig, null, 1));

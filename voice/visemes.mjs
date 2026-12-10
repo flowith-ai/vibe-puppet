@@ -97,3 +97,57 @@ if (process.argv[1] && process.argv[1].endsWith('visemes.mjs')) {
   if (outp) fs.writeFileSync(outp, JSON.stringify(res.keys));
   console.log(JSON.stringify(res.qa));
 }
+
+// ---------- continuous mouth: how open (0..1) and how round/wide (-1 round … 1 wide), 100 values a second ----------
+// Jaw opening follows loudness and the first formant (F1 rises as the jaw drops: "ah" ≈ 800 Hz, "ee"/"oo" ≈ 300 Hz);
+// lip shape follows the second formant (F2 high = spread, low = rounded). Smoothed with a fast attack and a
+// slower release so every syllable opens and closes, and shifted a little earlier: mouths lead the sound.
+export function mouthTrack(pcm, { sr = 16000, lead = 0.035 } = {}) {
+  const hop = Math.round(sr / 100), win = Math.round(sr * 0.03), n = Math.floor((pcm.length - win) / hop);
+  const amp = new Float64Array(n), db = new Float64Array(n), F1 = new Float64Array(n), F2 = new Float64Array(n);
+  // amplitude of the speech band (one-pole high-pass ~250 Hz takes out rumble and breath)
+  let hp = 0, prev = 0; const band = new Float32Array(pcm.length); const kHP = Math.exp(-2 * Math.PI * 250 / sr);
+  for (let i = 0; i < pcm.length; i++) { hp = kHP * (hp + pcm[i] - prev); prev = pcm[i]; band[i] = hp; }
+  for (let k = 0; k < n; k++) {
+    const s = k * hop; let e = 0; const f = new Float64Array(win);
+    for (let i = 0; i < win; i++) { const x = pcm[s + i] - 0.95 * (pcm[s + i - 1] || 0); f[i] = x * (0.54 - 0.46 * Math.cos(2 * Math.PI * i / (win - 1))); e += band[s + i] * band[s + i]; }
+    amp[k] = Math.sqrt(e / win); db[k] = 20 * Math.log10(amp[k] + 1e-9);
+    const a = lpc(f, 14); const pk = a ? formants(a, sr) : [];
+    F1[k] = pk[0] || 0; F2[k] = pk[1] || 0;
+  }
+  const sorted = [...db].sort((a, b) => a - b);
+  const floor = sorted[Math.floor(n * 0.1)], top = sorted[Math.floor(n * 0.98)];
+  const thr = Math.max(floor + 12, top - 32);
+  const ref = [...amp].sort((a, b) => a - b)[Math.floor(n * 0.97)] || 1;
+  // speaker-relative formant ranges (a child, a woman and a man have different absolute formants)
+  const voiced = [...Array(n).keys()].filter(k => db[k] >= thr && F1[k] && F2[k]);
+  const pct = (arr, q) => { const v = voiced.map(k => arr[k]).sort((a, b) => a - b); return v[Math.floor(q * (v.length - 1))] || 0; };
+  const f1lo = pct(F1, 0.2), f1hi = pct(F1, 0.9), f2mid = pct(F2, 0.5), f2span = Math.max(150, (pct(F2, 0.85) - pct(F2, 0.15)) / 2);
+  // local peak over ±150 ms: dips between syllables read as the mouth closing again
+  const loc = new Float64Array(n);
+  for (let k = 0; k < n; k++) { let m = 0; for (let j = Math.max(0, k - 15); j <= Math.min(n - 1, k + 15); j++) m = Math.max(m, amp[j]); loc[k] = m || 1; }
+  const rawO = new Float64Array(n), rawF = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    if (db[k] < thr) { rawO[k] = 0; rawF[k] = 0; continue; }
+    const loud = Math.min(1, amp[k] / ref) ** 0.6, beat = (amp[k] / loc[k]) ** 1.6;            // level and syllable beats
+    const jaw = F1[k] ? 0.5 + 0.5 * Math.min(1, Math.max(0, (F1[k] - f1lo) / Math.max(80, f1hi - f1lo))) : 0.7; // vowel height
+    rawO[k] = loud * (0.35 + 0.65 * beat) * jaw;
+    rawF[k] = F2[k] ? Math.max(-1, Math.min(1, (F2[k] - f2mid) / f2span)) : 0;
+  }
+  // the loudest syllables open fully, ordinary ones about two thirds
+  const on = [...rawO].filter(v => v > 0).sort((a, b) => a - b), norm = on[Math.floor(on.length * 0.92)] || 1;
+  for (let k = 0; k < n; k++) rawO[k] = Math.min(1, rawO[k] / norm);
+  // smooth: open with a fast attack / slower release, form with a plain moving average
+  const open = new Float64Array(n), form = new Float64Array(n);
+  const att = 1 - Math.exp(-1 / 2.0), rel = 1 - Math.exp(-1 / 4.5); // time constants in 10 ms frames
+  let o = 0; for (let k = 0; k < n; k++) { o += (rawO[k] - o) * (rawO[k] > o ? att : rel); open[k] = o; }
+  for (let k = 0; k < n; k++) { let s = 0, w = 0; for (let j = -6; j <= 6; j++) { const q = k + j; if (q < 0 || q >= n || rawO[q] === 0) continue; s += rawF[q]; w++; } form[k] = w ? s / w : 0; }
+  const shift = Math.round(lead * 100);
+  const O = [], Fm = [];
+  for (let k = 0; k < n; k++) {
+    const q = Math.min(n - 1, k + shift);
+    let v = open[q]; v = v < 0.1 ? 0 : (v - 0.1) / 0.9;  // shut fully between words
+    O.push(+Math.min(1, v).toFixed(2)); Fm.push(+form[q].toFixed(2));
+  }
+  return { rate: 100, open: O, form: Fm };
+}

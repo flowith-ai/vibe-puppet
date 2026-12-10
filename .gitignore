@@ -17,4 +17,8 @@ cases/*/out/
 cases/*/stunt/*/k.mp4
 cases/*/.pose-sheet*
 *.ln.mp4
-cases/kiko/music/*.wav
+cases/*/stickers/.*
+cases/*/puppet/candidates/*.png
+cases/*/world/*.png
+cases/*/game/*.png
+cases/*/comic/page.png

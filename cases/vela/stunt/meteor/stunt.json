@@ -1,0 +1,17 @@
+{
+ "name": "meteor",
+ "card": "9a33f770",
+ "credits": 429,
+ "at": 5.3,
+ "size": [
+  1080,
+  1920
+ ],
+ "count": 121,
+ "fps": 24,
+ "seconds": 5.04,
+ "first": "first.png",
+ "last": "last.png",
+ "prompt": "This anime comic panel comes alive for a moment: a bright shooting star streaks across the night sky behind her leaving a glowing golden trail, two small meteors follow, the stars twinkle, her long night-sky hair and the ribbon at her collar sway gently in a breeze, she blinks once and her eyes sparkle with wonder, her lips part a little in awe. The camera stays completely still. At the end everything settles back into exactly the same pose, expression and composition as the first frame. Keep the anime illustration style exactly. No text, no speech bubbles.",
+ "model": "happywan"
+}

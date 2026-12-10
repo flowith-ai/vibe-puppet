@@ -1,0 +1,13 @@
+{
+ "frames": "frames",
+ "count": 189,
+ "fps": 30,
+ "len": 6.3,
+ "audio": "audio.wav",
+ "size": [
+  1080,
+  1920
+ ],
+ "source": "comic.mp4",
+ "from": 3.7
+}

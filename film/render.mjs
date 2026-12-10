@@ -18,6 +18,7 @@ const TM = timeMap(film);
 const FPS = film.fps || 30, N = Math.round(TM.total * FPS);
 const from = Number(flag('--from', 0)), to = Number(flag('--to', N - 1));
 const still = flag('--still', null);
+const framesDir = flag('--frames', null); // write PNG frames instead of a film (transparent when film.transparent)
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
 // clips and inserts keep only clip.mp4 in git: unpack frames that are missing
@@ -33,8 +34,9 @@ let browser, page;
 async function open() {
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: [...chromeArgs(), '--autoplay-policy=no-user-gesture-required', '--font-render-hinting=none'] });
   page = await browser.newPage();
-  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) console.error('[page]', m.text()); });
+  page.on('console', m => { if ((m.type() === 'error' || process.env.DEBUG) && !/Failed to load resource/.test(m.text())) console.error('[page]', m.text()); });
   page.on('pageerror', e => console.error('[pageerror]', e.message));
+  page.on('response', r => { if (r.status() >= 400 && !r.url().endsWith('favicon.ico')) console.error('[http]', r.status(), r.url()); });
   await page.setViewport({ width: film.width, height: film.height, deviceScaleFactor: 1 });
   await page.goto(`http://127.0.0.1:${port}/film/player.html?render=1&film=${encodeURIComponent(rel)}`);
   await page.waitForFunction('window.__ready === true', { timeout: 120000 });
@@ -48,6 +50,16 @@ if (still !== null) {
   const png = out.replace(/\.mp4$/, '') + `.t${still}.png`;
   await page.screenshot({ path: png });
   console.log(png);
+  await browser.close(); srv.close(); process.exit(0);
+}
+
+if (framesDir) {
+  fs.mkdirSync(framesDir, { recursive: true });
+  for (let f = from; f <= to; f++) {
+    await page.evaluate(f => window.seek(f), f);
+    await page.screenshot({ path: path.join(framesDir, `${String(f - from + 1).padStart(5, '0')}.png`), omitBackground: !!film.transparent });
+  }
+  console.log(`${framesDir}  ${to - from + 1} frames`);
   await browser.close(); srv.close(); process.exit(0);
 }
 
@@ -69,14 +81,30 @@ function place(src, filmStart, { volume = 1, film = true, offset = 0, len = null
 if (film.voiceTrack) place(film.voiceTrack.src, film.voiceTrack.t, { volume: film.voiceTrack.volume ?? 1 });
 (film.lines || []).forEach(L => { if (L.audio) place(L.audio, L.t, { volume: L.volume ?? 1 }); });
 (film.clips || []).forEach(Cl => { if (Cl.audio) place(Cl.audio, Cl.t0, { volume: Cl.volume ?? 0.7 }); });
-(film.sfx || []).forEach(S => place(S.src, S.t, { volume: S.volume ?? 0.8, film: !S.outputTime }));
+// sfx: { src, t, volume, outputTime, offset (seconds into the file), len } — offset/len slice a longer file (outputTime only)
+(film.sfx || []).forEach(S => place(S.src, S.t, { volume: S.volume ?? 0.8, film: !S.outputTime, offset: S.offset || 0, len: S.len ?? null }));
 TM.inserts.forEach(I => { if (I.audio) place(I.audio, TM.outAt(I), { volume: I.volume ?? 0.8, film: false, offset: I.offset || 0, len: I.len }); });
-if (film.music) { ainputs.push(path.join(base, film.music.src)); const k = ainputs.length; filters.push(`[${k}:a]atrim=start=${(film.music.start || 0) + T0},asetpts=PTS-STARTPTS,volume=${film.music.volume ?? 0.3},afade=t=out:st=${Math.max(0, (to - from) / FPS - 1.5)}:d=1.5[a${k}]`); }
+// music: { src, volume, start (seconds into the track), at (output second it comes in), fadeIn, duck }
+// duck: ratio of a sidechain compressor keyed by everything else (voices, sfx), so speech sits on top of the score
+let musicK = null;
+if (film.music) {
+  const M = film.music, at = Math.max(0, (M.at || 0) - T0), skip = (M.start || 0) + Math.max(0, T0 - (M.at || 0));
+  ainputs.push(path.join(base, M.src)); const k = ainputs.length;
+  filters.push(`[${k}:a]atrim=start=${skip},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=${M.fadeIn ?? (M.at ? 1.2 : 0.01)},adelay=${Math.round(at * 1000)}:all=1,volume=${M.volume ?? 0.3},afade=t=out:st=${Math.max(0, (to - from) / FPS - 1.5)}:d=1.5[a${k}]`);
+  musicK = k;
+}
 const ff = ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-'];
 for (const a of ainputs) ff.push('-i', a);
 if (ainputs.length) {
   const labels = ainputs.map((_, i) => `[a${i + 1}]`).join('');
-  ff.push('-filter_complex', `${filters.join(';')};${labels}amix=inputs=${ainputs.length}:normalize=0:dropout_transition=0,loudnorm=I=-14:TP=-1.5:LRA=11,apad[aout]`, '-map', '0:v', '-map', '[aout]', '-c:a', 'aac', '-b:a', '192k', '-shortest');
+  const others = ainputs.map((_, i) => i + 1).filter(k => k !== musicK);
+  let mix = `${labels}amix=inputs=${ainputs.length}:normalize=0:dropout_transition=0`;
+  if (musicK && film.music.duck && others.length) {
+    filters.push(`${others.map(k => `[a${k}]`).join('')}amix=inputs=${others.length}:normalize=0:dropout_transition=0,aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[vox][sc]`);
+    filters.push(`[a${musicK}]aformat=sample_rates=48000:channel_layouts=stereo[mus];[mus][sc]sidechaincompress=threshold=${film.music.duckThreshold ?? 0.03}:ratio=${film.music.duck}:attack=20:release=450[mduck]`);
+    mix = `[vox][mduck]amix=inputs=2:normalize=0:dropout_transition=0`;
+  }
+  ff.push('-filter_complex', `${filters.join(';')};${mix},loudnorm=I=-14:TP=-1.5:LRA=11,apad[aout]`, '-map', '0:v', '-map', '[aout]', '-c:a', 'aac', '-b:a', '192k', '-shortest');
 }
 ff.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out);
 const enc = spawn('ffmpeg', ff, { stdio: ['pipe', 'inherit', 'pipe'] });

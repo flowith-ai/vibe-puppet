@@ -5,6 +5,8 @@
 import { Container, MeshPlane, Sprite, Assets } from '../vendor/pixi.min.mjs';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// a mouth-shape letter as [opening, form] for the continuous mouth
+export const VISEME_SHAPE = { X: [0, 0], A: [0.85, 0.1], E: [0.55, 0.45], I: [0.35, 0.9], O: [0.7, -0.7], U: [0.4, -1] };
 
 export async function loadPuppet(base) {
   const data = await (await fetch(`${base}/puppet.json`)).json();
@@ -19,7 +21,11 @@ export const DEFAULT_PARAMS = () => ({
   blink: 0,                           // 0 open … 1 closed
   gazeX: 0, gazeY: 0,                 // -1..1
   brow: 0,                            // -1 frown … 1 raised
-  viseme: 'X',                        // X (closed) A I U E O
+  viseme: 'X',                        // X (closed) A I U E O — used when mouthOpen is not set
+  mouthOpen: undefined,               // 0 shut … 1 wide open (continuous lip-sync)
+  mouthForm: 0,                       // -1 rounded ("oo") … 1 spread ("ee")
+  smile: 0,                           // 0 … 1: happy closed eyes (^ ^) when the rig has them
+  wink: 0,                            // -1 left eye shut … 1 right eye shut
   bounce: 0,                          // vertical body offset in canvas px (jumps, nods)
   ox: 0, oy: 0,                       // whole-puppet travel in canvas px, for hair inertia only
 });
@@ -33,9 +39,9 @@ export class Puppet extends Container {
     const { pivots } = data;
     for (const p of data.parts) {
       const t = tex[p.id];
-      if (['eyeWhite', 'iris', 'lash', 'eyesClosed'].includes(p.role)) {
+      if (['eyeWhite', 'iris', 'lash', 'eyesClosed', 'eyesHappy'].includes(p.role)) {
         const s = new Sprite(t);
-        s.anchor.set(0.5, p.role === 'eyesClosed' ? 0.5 : 0.38);
+        s.anchor.set(0.5, p.role === 'eyesClosed' || p.role === 'eyesHappy' ? 0.5 : 0.38);
         const it = { p, s, rigid: true, rest: [p.x + p.w * 0.5, p.y + p.h * s.anchor.y] };
         this.addChild(s); this.items.push(it);
       } else {
@@ -71,6 +77,16 @@ export class Puppet extends Container {
     const have = new Set(data.parts.filter(p => p.viseme).map(p => p.viseme));
     const NEAR = { A: 'EOIX', E: 'IAOX', I: 'EAX', O: 'UAEX', U: 'OEX', X: '' };
     this.visemeOf = v => have.has(v) ? v : [...(NEAR[v] || '')].find(c => have.has(c)) || 'X';
+    // continuous mouth: the closed line plus ONE open mouth that is stretched to any opening and width
+    const byV = v => this.items.find(i => i.p.viseme === v);
+    const pick = data.mouth?.open ? this.items.find(i => i.p.id === data.mouth.open) : ['E', 'A', 'O', 'I', 'U'].map(byV).find(Boolean);
+    const closed = byV('X');
+    if (closed && pick) {
+      const c = closed.p, o = pick.p;
+      this.mouth = { closed, open: pick, cx: c.x + c.w / 2, line: c.y + c.h * 0.5, wClosed: c.w, ow: o.w, oh: o.h, ocx: o.x + o.w / 2, otop: o.y };
+      for (const it of this.items) if (it.p.viseme !== undefined && it !== closed && it !== pick) it.m.visible = false;
+    }
+    this.happy = this.items.find(i => i.p.role === 'eyesHappy');
     this.params = DEFAULT_PARAMS();
     this.time = 0;
     this.pose(this.params, 0);
@@ -131,18 +147,40 @@ export class Puppet extends Container {
         const [x, y] = this.warp(rx, ry, p.depth, 'head', P);
         it.s.position.set(x, y);
         it.s.rotation = P.roll + P.bodyRoll;
-        const open = p.role !== 'eyesClosed';
-        const closedNow = P.blink > 0.62;
-        it.s.visible = open ? !closedNow : closedNow;
-        it.s.scale.set(1 - Math.abs(P.yaw) * 0.08, open ? 1 - P.blink * 0.9 : 1);
+        // per-eye blink (a wink shuts one side); smile swaps in the happy closed eyes when the rig has them
+        const side = /_l$/.test(p.id) ? 'l' : /_r$/.test(p.id) ? 'r' : null;
+        const bl = Math.max(P.blink, side === 'l' ? -Math.min(0, P.wink || 0) : side === 'r' ? Math.max(0, P.wink || 0) : 0);
+        const happy = this.happy && (P.smile || 0) > 0.5, shut = bl > 0.62;
+        const open = p.role !== 'eyesClosed' && p.role !== 'eyesHappy';
+        it.s.visible = p.role === 'eyesHappy' ? happy : happy ? false : open ? !shut : shut;
+        it.s.scale.set(1 - Math.abs(P.yaw) * 0.08, open ? 1 - bl * 0.9 : 1);
         continue;
       }
-      if (p.viseme !== undefined) it.m.visible = p.viseme === this.visemeOf(P.viseme);
+      const M = this.mouth;
+      let mo = null; // continuous mouth: [scaleX, scaleY, top] for the open shape
+      if (p.viseme !== undefined) {
+        if (!M) it.m.visible = p.viseme === this.visemeOf(P.viseme);
+        else {
+          const [op, fm] = P.mouthOpen !== undefined ? [P.mouthOpen, P.mouthForm || 0] : (VISEME_SHAPE[P.viseme] || [0, 0]);
+          const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+          if (it === M.closed) { it.m.alpha = 1 - ss(0.09, 0.15, op); it.m.visible = it.m.alpha > 0.01; }
+          else if (it === M.open) {
+            it.m.alpha = ss(0.05, 0.11, op); it.m.visible = it.m.alpha > 0.01;
+            const w = (M.wClosed * 0.92 + (M.ow - M.wClosed * 0.92) * Math.sqrt(op)) * (fm >= 0 ? 1 + 0.06 * fm : 1 + 0.3 * fm);
+            const h = M.oh * Math.max(0.16, op) * (fm < 0 ? 1 - 0.22 * fm : 1 - 0.12 * fm);
+            mo = [w / M.ow, h / M.oh, M.line - h * 0.12];
+          } else continue;
+        }
+      }
+      // the jaw drops a little with the mouth
+      const jaw = M && p.role === 'face' ? (P.mouthOpen !== undefined ? P.mouthOpen : (VISEME_SHAPE[P.viseme] || [0])[0]) * this.data.pivots.faceRadius * 0.028 : 0;
       const r = it.rest, o = it.out;
       const st = this.sim.get(p.id);
       const browDy = p.role === 'brow' ? -P.brow * this.data.eyes.size * 0.22 : 0;
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy;
+        if (mo) { x = M.ocx + (x - M.ocx) * mo[0]; y = mo[2] + (y - M.otop) * mo[1]; }
+        if (jaw && y > M.line) y += jaw * clamp((y - M.line) / (this.data.pivots.faceRadius * 0.25), 0, 1);
         if (st) {
           const w = it.w[v];
           const col = (x - p.x) / p.w;

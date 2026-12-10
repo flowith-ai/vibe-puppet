@@ -1,0 +1,13 @@
+{
+ "frames": "frames",
+ "count": 186,
+ "fps": 30,
+ "len": 6.2,
+ "audio": "audio.wav",
+ "size": [
+  1080,
+  1920
+ ],
+ "source": "film.mp4",
+ "from": 0.5
+}

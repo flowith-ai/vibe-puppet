@@ -1,0 +1,12 @@
+{
+ "puppet": "puppet",
+ "art": [{ "src": "scene/far.webp", "depth": 0.25, "scale": 1.2 }],
+ "name": "VELA",
+ "title": "星海偶像 · 夜空之声",
+ "no": "No.001",
+ "rarity": 5,
+ "badge": "SSR",
+ "theme": { "gold": "#f2d08a", "accent": "#9fdcff", "plate": "#0a0e26" },
+ "place": { "x": 0.5, "y": 1.06, "scale": 1.15 },
+ "w": 750, "h": 1050, "foil": 1, "glitter": 1, "glare": 1, "pattern": 0.6
+}

@@ -80,6 +80,35 @@ function align(d, R = 32) {
   return { ...best, base, edges: pts.length / 2 };
 }
 
+// The model sometimes redraws a part zoomed in or out (a bald head twice the size). Search scale too:
+// scale about the part's centre, then shift; keep it only if the outline then matches clearly better.
+function alignScale(d) {
+  const e = edgesOf(d, true), pts = [];
+  let sx = 0, sy = 0;
+  for (let p = 0; p < W * H; p++) if (e[p]) { pts.push(p % W, (p / W) | 0); sx += p % W; sy += (p / W) | 0; }
+  const n = pts.length / 2; if (!n) return null;
+  const cx = sx / n, cy = sy / n;
+  const pick = (cap) => { const st = Math.max(1, Math.floor(n / cap)) * 2, o = []; for (let k = 0; k < pts.length; k += st) o.push(pts[k], pts[k + 1]); return o; };
+  const score = (P, s, dx, dy) => { let t = 0, m = 0; for (let k = 0; k < P.length; k += 2) { const X = Math.round(cx + (P[k] - cx) * s + dx), Y = Math.round(cy + (P[k + 1] - cy) * s + dy); t += X < 0 || Y < 0 || X >= W || Y >= H ? 6 : Math.min(6, DT[Y * W + X]); m++; } return t / m; };
+  const coarse = pick(1500);
+  let best = { s: 1, dx: 0, dy: 0, v: score(coarse, 1, 0, 0) };
+  for (let s = 0.4; s <= 1.25; s += 0.025) for (let dy = -160; dy <= 160; dy += 8) for (let dx = -120; dx <= 120; dx += 8) { const v = score(coarse, s, dx, dy); if (v < best.v) best = { s, dx, dy, v }; }
+  const fine = pick(6000);
+  let b2 = { ...best, v: score(fine, best.s, best.dx, best.dy) };
+  for (let s = best.s - 0.025; s <= best.s + 0.025; s += 0.005) for (let dy = best.dy - 8; dy <= best.dy + 8; dy += 2) for (let dx = best.dx - 8; dx <= best.dx + 8; dx += 2) { const v = score(fine, s, dx, dy); if (v < b2.v) b2 = { s, dx, dy, v }; }
+  return { ...b2, cx, cy };
+}
+function scaleAbout(d, s, cx, cy, dx, dy) {
+  const o = Buffer.alloc(d.length);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const X = cx + (x - dx - cx) / s, Y = cy + (y - dy - cy) / s, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0;
+    if (x0 < 0 || y0 < 0 || x0 >= W - 1 || y0 >= H - 1) continue;
+    const i = (y * W + x) * 4, a = (y0 * W + x0) * 4, b = a + 4, c = a + W * 4, e = c + 4;
+    for (let k = 0; k < 4; k++) o[i + k] = Math.round(d[a + k] * (1 - fx) * (1 - fy) + d[b + k] * fx * (1 - fy) + d[c + k] * (1 - fx) * fy + d[e + k] * fx * fy);
+  }
+  return o;
+}
+
 function shift(d, dx, dy) {
   if (!dx && !dy) return d;
   const o = Buffer.alloc(d.length);
@@ -87,7 +116,7 @@ function shift(d, dx, dy) {
   return o;
 }
 
-const DRAWN_NEW = { mouth_A: 'mouth_X', mouth_I: 'mouth_X', mouth_U: 'mouth_X', mouth_E: 'mouth_X', mouth_O: 'mouth_X', eyes_closed: 'lashes' };
+const DRAWN_NEW = { mouth_A: 'mouth_X', mouth_I: 'mouth_X', mouth_U: 'mouth_X', mouth_E: 'mouth_X', mouth_O: 'mouth_X', eyes_closed: 'lashes', eyes_happy: 'lashes' };
 const rawDir = path.join(dir, 'raw');
 const names = fs.readdirSync(rawDir).filter(f => f.endsWith('.png')).map(f => f.replace(/\.png$/, ''));
 const parts = {}, report = {};
@@ -136,6 +165,14 @@ for (const n of names) {
   const a = align(parts[n]);
   report[n].edgeDist = +a.base.toFixed(2);
   if (a.s < a.base - 0.05 && (a.dx || a.dy)) { parts[n] = shift(parts[n], a.dx, a.dy); report[n].shift = [a.dx, a.dy]; report[n].edgeDist = +a.s.toFixed(2); }
+  if (report[n].edgeDist > 2.5) {
+    const z = alignScale(parts[n]);
+    if (z && Math.abs(z.s - 1) > 0.03 && z.v < Math.min(2.2, report[n].edgeDist * 0.7)) {
+      parts[n] = scaleAbout(parts[n], z.s, z.cx, z.cy, z.dx, z.dy);
+      report[n].rescaled = +z.s.toFixed(3); report[n].edgeDist = +z.v.toFixed(2);
+      console.error(`  ${n}: redrawn at the wrong size, scaled by ${z.s.toFixed(3)} and moved ${z.dx},${z.dy}`);
+    }
+  }
   if (report[n].edgeDist > 2.5) report[n].warn = 'outline does not match the picture well';
 }
 // The model sometimes paints a patch of skin around a new mouth. Keep only the mouth itself: the largest

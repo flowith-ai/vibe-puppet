@@ -1,0 +1,13 @@
+{
+ "frames": "frames",
+ "count": 255,
+ "fps": 30,
+ "len": 8.5,
+ "audio": null,
+ "size": [
+  1080,
+  1920
+ ],
+ "source": "world.mp4",
+ "from": 0.5
+}

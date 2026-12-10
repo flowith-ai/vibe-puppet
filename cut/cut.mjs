@@ -49,6 +49,12 @@ const C = ['--canvas', String(log.canvas)];
 
 // master
 const masterPng = path.join(dir, 'master.png');
+// --pick n: use candidate n from cut/master.mjs as the master
+if (opt('pick') && !log.cards.master) {
+  const c = log.candidates?.[Number(opt('pick')) - 1]; if (!c) throw new Error(`no candidate ${opt('pick')}`);
+  log.cards.master = { card: c.card, credits: c.credits }; saveLog();
+  fs.copyFileSync(path.join(dir, 'candidates', `${opt('pick')}.png`), masterPng);
+}
 if (!log.cards.master) {
   if (opt('image')) {
     const r = await cw(['add', opt('image'), ...C]);
@@ -88,6 +94,6 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: Math.min(conc, todo.length) }, worker));
-const spent = Object.values(log.cards).reduce((s, c) => s + (Number(c.credits) || 0), 0);
+const spent = [...Object.values(log.cards), ...(log.candidates || []).filter((c, i) => c && c.card !== log.cards.master?.card)].reduce((s, c) => s + (Number(c?.credits) || 0), 0);
 log.creditsTotal = spent; saveLog();
 console.log(JSON.stringify({ canvas: log.canvas, parts: Object.keys(log.cards).length - 1, credits: spent }));

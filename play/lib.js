@@ -5,7 +5,7 @@ export const qs = new URLSearchParams(location.search);
 // the repo root as a URL, so pages work both on the local server (/) and on GitHub Pages (/vibe-puppet/)
 export const ROOT = new URL('../', import.meta.url).href.replace(/\/$/, '');
 export const fromRoot = p => ROOT + '/' + p.replace(/^\/+|\/+$/g, '');
-export const puppetBase = () => fromRoot(qs.get('puppet') || 'cases/kiko/puppet');
+export const puppetBase = () => fromRoot(qs.get('puppet') || 'cases/vela/puppet');
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function rng(seed = 1) {

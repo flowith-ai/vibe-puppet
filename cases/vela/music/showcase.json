@@ -1,0 +1,6 @@
+{
+ "card": "a0980335",
+ "prompt": "Instrumental soundtrack for a dreamy anime character trailer, 120 BPM in 4/4. 0-4 s: a delicate music box and twinkling celesta over soft airy pads, like starlight, quiet. At 4 s a warm, punchy beat drops (tight kick, crisp claps, deep round bass) with glittering synth arpeggios and bright plucks, magical and confident, city-pop meets future-bass, steady groove with clear bar-by-bar phrasing and a small lift every 8 bars. Around 40 s it breaks down back to the music box and pads, and ends softly and cleanly on a sustained chord at 50 s. No lyrics, no singing, no spoken voice.",
+ "seconds": 50,
+ "note": "measured by tools/beats.mjs: 120 BPM, the drop at 8.17 s (not 4 s as asked); the showcase starts the track at 2.18 s so the drop lands on 6.0 s"
+}

@@ -1,0 +1,422 @@
+{
+ "schema": 1,
+ "title": {
+  "en": "One Picture, VTuber: a Talking Character Film",
+  "zh": "一张图，虚拟主播：会说话的角色口播片"
+ },
+ "summary": {
+  "en": "One picture of an original character becomes a VTuber who talks on camera: 13 layers by Nano Banana 3, a code rig with hair physics and a mouth that follows the voice continuously. A vertical stream or radio film with rim light, bloom and captions; also live on a webcam.",
+  "zh": "一张原创角色图，变成会对着镜头说话的虚拟主播：Nano Banana 3 拆成 13 层，代码绑骨，头发有物理、会眨眼，嘴型按声音连续变化（张口看响度和共振峰，嘴形看第二共振峰）。竖屏直播间或深夜电台口播片，带轮廓光、柔光、字幕和弹幕；同一个角色还能接摄像头实时直播。"
+ },
+ "output": {
+  "kind": "video",
+  "aspectRatios": [
+   "9:16"
+  ],
+  "defaultAspectRatio": "9:16",
+  "seconds": {
+   "min": 10,
+   "max": 60
+  }
+ },
+ "tools": [
+  {
+   "name": "node",
+   "version": "18"
+  },
+  {
+   "name": "chrome"
+  },
+  {
+   "name": "puppeteer"
+  },
+  {
+   "name": "webgl"
+  },
+  {
+   "name": "javascript"
+  },
+  {
+   "name": "ffmpeg"
+  }
+ ],
+ "license": "remix-with-credit",
+ "provenance": {
+  "kind": "original",
+  "sources": [],
+  "assets": [
+   {
+    "kind": "image",
+    "name": "Two original characters (Vela, Shen): masters, candidates, 13 parts each, scenes — Nano Banana 3",
+    "path": "cases/vela/puppet/master.png",
+    "license": "LicenseRef-flowith-generated"
+   },
+   {
+    "kind": "voice",
+    "name": "Character voices, Mandarin — Seed Audio",
+    "path": "cases/vela/voice/script.wav",
+    "license": "LicenseRef-flowith-generated"
+   },
+   {
+    "kind": "music",
+    "name": "Stream bed, radio song and the 120 BPM showcase score — Seed Audio",
+    "path": "cases/vela/music/showcase.wav",
+    "license": "LicenseRef-flowith-generated"
+   },
+   {
+    "kind": "data",
+    "name": "PixiJS 8 (vendored renderer)",
+    "path": "vendor/pixi.min.mjs",
+    "license": "MIT"
+   },
+   {
+    "kind": "data",
+    "name": "pixi-filters 6 (vendored: bloom, grade, film grain, blur)",
+    "path": "vendor/pixi-filters.mjs",
+    "license": "MIT"
+   },
+   {
+    "kind": "data",
+    "name": "MediaPipe Face Landmarker model",
+    "path": "play/models/face_landmarker.task",
+    "license": "Apache-2.0"
+   }
+  ],
+  "changes": []
+ },
+ "preview": {
+  "film": "film.mp4",
+  "poster": "poster.jpg"
+ },
+ "make": {
+  "category": "social-effects",
+  "inputs": [
+   {
+    "id": "character",
+    "type": "text",
+    "required": true,
+    "ask": "if_missing",
+    "role": "content",
+    "portrays": [
+     "notes"
+    ],
+    "label": {
+     "en": "Your character",
+     "zh": "你的角色"
+    },
+    "hint": "Who they are and how they look, in a few lines: hair, eyes, one signature accessory, clothes, palette, personality. Original characters only. Sample: an original star-gazing idol named Vela, long night-sky hair with a cyan inner layer, a gold crescent hairpin, a white and navy idol jacket with gold trim, gentle and a little sly.",
+    "maxLength": 800
+   },
+   {
+    "id": "picture",
+    "type": "image",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "content",
+    "portrays": [
+     "look"
+    ],
+    "label": {
+     "en": "Their picture (optional)",
+     "zh": "角色图（可选）"
+    },
+    "hint": "A front-facing upper-body picture of an original character on a plain background, 2:3. Without one, the picture stage paints four candidates to choose from. Not a real person's photo.",
+    "max": 1
+   },
+   {
+    "id": "lines",
+    "type": "text",
+    "required": true,
+    "ask": "if_missing",
+    "role": "content",
+    "portrays": [
+     "body_copy"
+    ],
+    "label": {
+     "en": "What they say",
+     "zh": "台词"
+    },
+    "hint": "3 to 8 short lines that sound like a person talking, one per line; the captions use them word for word. Sample: 啊，你来啦。/ 我还以为今晚只有月亮陪我。/ ……骗你的，我知道你会来。",
+    "maxLength": 600
+   },
+   {
+    "id": "voice",
+    "type": "text",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "style",
+    "portrays": [
+     "notes"
+    ],
+    "label": {
+     "en": "Voice",
+     "zh": "声线"
+    },
+    "hint": "How they sound and where they smile. Sample: gentle, clear young woman, relaxed and a little sly, unhurried.",
+    "maxLength": 160,
+    "default": "natural and warm, matching the character"
+   },
+   {
+    "id": "scene",
+    "type": "text",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "content",
+    "portrays": [
+     "scene"
+    ],
+    "label": {
+     "en": "Where they are",
+     "zh": "场景"
+    },
+    "hint": "The place behind them, painted and cut into far / room / near layers for parallax. Sample: a glass-domed rooftop observatory at night above a sea of clouds.",
+    "maxLength": 300
+   },
+   {
+    "id": "format",
+    "type": "text",
+    "required": false,
+    "ask": "agent_decides",
+    "role": "style",
+    "portrays": [
+     "notes"
+    ],
+    "label": {
+     "en": "Stream or radio",
+     "zh": "直播间还是电台"
+    },
+    "hint": "stream: LIVE badge, viewer count, chat and gifts (cases/vela/film.json); radio: ON AIR, a song coming in after the last line (cases/shen/film.json).",
+    "maxLength": 40,
+    "default": "stream"
+   }
+  ],
+  "stages": [
+   {
+    "id": "plan",
+    "title": {
+     "en": "Check the plan",
+     "zh": "确认方案"
+    },
+    "tool": "show_user",
+    "does": "Read back the character, the lines one by one, the voice, the scene, stream or radio, and the price per stage; wait for the user's ok.",
+    "cost": "free",
+    "gate": "Nothing is generated before the user agrees."
+   },
+   {
+    "id": "picture",
+    "title": {
+     "en": "The picture",
+     "zh": "定稿图"
+    },
+    "tool": "generate_image",
+    "does": "Only when {picture} is missing: node cut/master.mjs cases/<n>/puppet --n 4 --prompt {character} paints four front-facing candidates (2:3, dark plain background, key-visual lighting with a rim light) into candidates.jpg; the user picks one.",
+    "cost": "plan",
+    "gate": "The user picks the picture: every part is cut from it.",
+    "plan": {
+     "kind": "image",
+     "count": 4,
+     "aspectRatio": "2:3",
+     "resolution": "2K"
+    },
+    "tiers": {
+     "standard": {
+      "model": "gemini-nano-banana-3"
+     },
+     "premium": {
+      "model": "gemini-nano-banana-3"
+     }
+    }
+   },
+   {
+    "id": "parts",
+    "title": {
+     "en": "Cut into 13 parts",
+     "zh": "拆成 13 个零件"
+    },
+    "tool": "generate_image",
+    "does": "node cut/cut.mjs cases/<n>/puppet --pick <k> (or --image for the user's picture): 13 transparent full-canvas edits of the master (hair back and front, body, bare face, eye whites, irises, lashes, closed eyes, happy eyes, brows, closed mouth, open mouth, round mouth) with hidden areas painted in. Prompts in cut/prompts.mjs.",
+    "cost": "plan",
+    "plan": {
+     "kind": "image",
+     "count": 13,
+     "aspectRatio": "2:3",
+     "resolution": "2K",
+     "references": 1
+    },
+    "tiers": {
+     "standard": {
+      "model": "gemini-nano-banana-3"
+     },
+     "premium": {
+      "model": "gemini-nano-banana-3"
+     }
+    }
+   },
+   {
+    "id": "rig",
+    "title": {
+     "en": "Fit, rig and check",
+     "zh": "对齐、绑骨、检查"
+    },
+    "tool": "claude_code_action",
+    "does": "node cut/fit.mjs (align every part, recompose, diff with the master → qa.json), node cut/build-rig.mjs (picks the open mouth, restores the visible face from the picture), node tools/pose-sheet.mjs; redo a flagged part with cut.mjs --redo <part>.",
+    "cost": "metered",
+    "gate": "Show qa.png and the pose sheet (mouth at 30/60/100 %, blink, wink, happy eyes, head turns) before any voice is made."
+   },
+   {
+    "id": "scene",
+    "title": {
+     "en": "The scene",
+     "zh": "场景"
+    },
+    "tool": "generate_image",
+    "does": "node cut/scene.mjs cases/<n>/scene --prompt {scene}: one 9:16 painting, then its far / room / near layers; gaps in the room layer are filled from the painting.",
+    "cost": "plan",
+    "plan": {
+     "kind": "image",
+     "count": 4,
+     "aspectRatio": "9:16",
+     "resolution": "2K"
+    },
+    "tiers": {
+     "standard": {
+      "model": "gemini-nano-banana-3"
+     },
+     "premium": {
+      "model": "gemini-nano-banana-3"
+     }
+    }
+   },
+   {
+    "id": "voice",
+    "title": {
+     "en": "Voice and lip-sync",
+     "zh": "配音和口型"
+    },
+    "tool": "generate_audio",
+    "does": "Write the film (copy cases/vela/film.json; lines from {lines}, voice.style from {voice}), then node voice/say.mjs: one Seed Audio take of the whole script, split at the pauses into lines, and a continuous mouth track per line (jaw from loudness and F1, lip form from F2). Then node tools/voice-check.mjs: whisper hears every line as written.",
+    "cost": "plan",
+    "gate": "segments = lines and voice-check passes; otherwise rephrase or redo the take.",
+    "plan": {
+     "kind": "audio",
+     "count": 1,
+     "durationSeconds": 20,
+     "audioKind": "voiceover"
+    },
+    "tiers": {
+     "standard": {},
+     "premium": {}
+    }
+   },
+   {
+    "id": "music",
+    "title": {
+     "en": "Music bed (optional)",
+     "zh": "配乐（可选）"
+    },
+    "tool": "generate_audio",
+    "does": "node tools/music.mjs cases/<n>/film.json --seconds 26 --prompt \"<soft instrumental bed>\" --out music/bed.wav; \"music\": { \"src\": \"music/bed.wav\", \"volume\": 0.22, \"duck\": 4 }.",
+    "cost": "plan",
+    "plan": {
+     "kind": "audio",
+     "count": 1,
+     "durationSeconds": 26,
+     "audioKind": "music"
+    },
+    "tiers": {
+     "standard": {},
+     "premium": {}
+    }
+   },
+   {
+    "id": "render",
+    "title": {
+     "en": "Render",
+     "zh": "出片"
+    },
+    "tool": "render",
+    "does": "Stills first (node film/render.mjs … --still T), then node film/render.mjs cases/<n>/film.json: headless Chrome frame by frame, ffmpeg H.264, two-pass loudness to -14 LUFS; grab a poster frame.",
+    "cost": "free"
+   },
+   {
+    "id": "present",
+    "title": {
+     "en": "Show and hand over",
+     "zh": "展示并交付"
+    },
+    "tool": "show_user",
+    "does": "Show the film and the poster with the checks that passed (recompose error, voice-check, lip-sync score, loudness); point to play/vtuber.html?puppet=… for the same character live on a webcam (transparent background for OBS).",
+    "cost": "free"
+   }
+  ],
+  "rules": {
+   "must": [
+    "Captions and bubbles are the script word for word, and the voice is split into exactly as many segments as there are lines; voice-check passes.",
+    "Lines sound like a person talking (short, with a turn), not slogans; the user approves them in the plan.",
+    "Parts recompose into the master (qa.json pass) before rigging; flagged parts are redone.",
+    "Original characters only; a generated character is never presented as a real person."
+   ],
+   "avoid": [
+    "Existing characters, celebrities, real people's faces, other brands' logos and mascots.",
+    "Text painted by the image or video model; all words on screen are captions, overlays or typed bubbles.",
+    "Bloom thresholds low enough to blow out faces and white clothes (keep ≥ 0.9)."
+   ]
+  },
+  "protected": [
+   "runtime/puppet.js and film/: the deterministic frame-by-frame rig, player and renderer (every frame a function of its number).",
+   "voice/visemes.mjs: the continuous mouth track; voice/say.mjs: one take split per line.",
+   "The parts list and order in cut/prompts.mjs and cut/build-rig.mjs that the rig depends on."
+  ],
+  "checks": [
+   {
+    "id": "recompose",
+    "check": "The parts put back together match the picture",
+    "how": "cases/<n>/puppet/qa.json: pass true (mean error under 14); look at qa.png."
+   },
+   {
+    "id": "pose-sheet",
+    "check": "The mouth, blink, wink and head turns look right",
+    "how": "node tools/pose-sheet.mjs cases/<n>: the mouth opens on the lips at 30/60/100 %, eyes close, no skin shows above the hair when the head turns."
+   },
+   {
+    "id": "lines",
+    "check": "Every line is said as written",
+    "how": "voice/say.mjs prints segments equal to lines; node tools/voice-check.mjs passes for every line."
+   },
+   {
+    "id": "lipsync",
+    "check": "The mouth follows the voice",
+    "how": "On a locked-off render (cases/vela/lipsync-test.json), node tools/lipsync-score.mjs: correlation above 0.8, the mouth never open in silence."
+   },
+   {
+    "id": "loudness",
+    "check": "About -14 LUFS, true peak at or below -1 dBTP, decodes cleanly",
+    "how": "ffmpeg -i out.mp4 -af ebur128=peak=true -f null - ; ffmpeg -v error -i out.mp4 -f null - prints nothing."
+   },
+   {
+    "id": "selftest",
+    "check": "The pipeline's own checks pass",
+    "how": "npm test: timing maths, alignment, mouth shapes and the continuous mouth, bubble wrapping, seam score, beat tracking, pixel-identical re-renders."
+   }
+  ],
+  "useWhen": [
+   "Someone has (or wants) an original character and wants it to talk on camera: a VTuber intro, a stream teaser, a brand mascot saying hello, a late-night radio clip.",
+   "A creator wants the same character live on a webcam afterwards."
+  ],
+  "avoidWhen": [
+   "The character is someone else's IP or a real person.",
+   "Full-body action, walking or fighting: the rig is an upper-body puppet; use a video model for the whole shot instead.",
+   "Photorealistic people: the cut-out rig suits illustrated styles."
+  ]
+ },
+ "models": [
+  {
+   "name": "gemini-nano-banana-3",
+   "source": "https://flowith.io"
+  },
+  {
+   "name": "seed-audio",
+   "source": "https://seed.bytedance.com/"
+  }
+ ]
+}

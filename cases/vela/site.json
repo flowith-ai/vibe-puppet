@@ -1,0 +1,20 @@
+{
+ "name": "VELA",
+ "tagline": "星海偶像 · 夜空之声",
+ "puppet": "puppet",
+ "rim": [{ "from": [0.9, -0.5], "color": "#8fe3ff", "width": 9, "strength": 0.7 }, { "from": [-0.8, -0.7], "color": "#ffd58a", "width": 6, "strength": 0.45 }],
+ "scene": { "layers": [{ "src": "scene/far.webp", "depth": 0.1 }, { "src": "scene/room.webp", "depth": 0.35 }], "front": [] },
+ "profile": [
+  ["身份", "深夜开播的虚拟偶像"],
+  ["生日", "8 月 12 日 · 英仙座流星雨最盛的那一晚"],
+  ["喜欢", "星星、热可可、听你讲今天发生的事"],
+  ["不喜欢", "阴天，还有早起"],
+  ["直播", "每晚 23:00，星空天文台"]
+ ],
+ "quote": "「都想？好贪心哦。」",
+ "card": "card.json",
+ "world": "world/pano.webp",
+ "worldYaw": -40,
+ "comic": "comic/page-text.webp",
+ "stickers": ["stickers/hi.webp", "stickers/yay.webp", "stickers/wink.webp", "stickers/huh.webp", "stickers/hmph.webp", "stickers/nod.webp", "stickers/no.webp", "stickers/night.webp"]
+}

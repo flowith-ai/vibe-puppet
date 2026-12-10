@@ -1,0 +1,58 @@
+{
+ "credits": 150,
+ "canvas": "5554454e-baed-410d-ae23-f0867cf06616",
+ "sky": "df50e11e",
+ "seamBefore": {
+  "wrap": 10.28,
+  "typical": 2.77,
+  "ratio": 3.71
+ },
+ "seamFix": "19ce8a9b",
+ "seamAfter": {
+  "wrap": 2.86,
+  "typical": 2.95,
+  "ratio": 0.97
+ },
+ "sheet": "a684cb9f",
+ "sprites": {
+  "ride": {
+   "src": "sprites/ride.png",
+   "w": 947,
+   "h": 553
+  },
+  "crystal": {
+   "src": "sprites/crystal.png",
+   "w": 610,
+   "h": 677
+  },
+  "pillar": {
+   "src": "sprites/pillar.png",
+   "w": 441,
+   "h": 802
+  },
+  "star": {
+   "src": "sprites/star.png",
+   "w": 598,
+   "h": 594
+  }
+ },
+ "layers": [
+  {
+   "src": "sky.webp",
+   "depth": 0.06,
+   "size": [
+    3061,
+    1312
+   ]
+  },
+  {
+   "src": "clouds.webp",
+   "depth": 0.3,
+   "top": 0.6
+  }
+ ],
+ "prompts": {
+  "sky": "A very wide side-scrolling game background, premium anime game key art, painterly, luminous, high detail: a vast sea of soft moonlit clouds under a deep starry night sky with the Milky Way and faint violet and teal aurora ribbons, a huge pale-gold full moon, and far away a tiny glass-domed observatory on a cloud-wrapped peak. Palette midnight navy, violet, cyan and warm gold. The top of the cloud sea runs level across the whole picture at about 62% of the height; the lower part is soft rolling cloud tops. Evenly spread details with no single big subject at the left or right edge, so the left and right edges can join into one continuous loop. No characters, no text, no logo, no frame.",
+  "sheet": "Four separate 2D sprites for a dreamy night-sky runner game, premium anime game key art, painterly, luminous, high detail, arranged in a 2 × 2 grid, each one centred in its own quarter with generous empty space all around it so nothing touches or crosses into another quarter. On a pure solid black background (#000000) everywhere, no ground, no shadows, no grid lines, no text, no frames. Everything is bright and luminous so it reads on black. top-left: a magical shooting-star cloud for a girl to ride, seen from the side and flying to the right: a wide, flat, surfboard-like swirl of glowing cyan and pale-gold stardust cloud, a bright white comet head at the front-right end, a sparkling tail streaming off to the left; top-right: a cluster of glowing violet and pink crystals growing from a small dark rock, five or six sharp points of different heights, bright inner light, about as wide as it is tall; bottom-left: a single tall slender glowing ice-blue crystal pillar standing upright, about three times as tall as it is wide, bright inner light; bottom-right: a cute puffy five-pointed star charm, glowing warm gold with a soft halo and a little white sparkle. Palette midnight navy, violet, cyan and warm gold."
+ }
+}

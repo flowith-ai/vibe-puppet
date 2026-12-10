@@ -1,0 +1,306 @@
+{
+ "title": "沈既白 · 凌晨一点的电台",
+ "canvas": "3612bd36-6a8d-4f45-a74c-b2cb9bfb5bbe",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "autoDuration": true,
+ "tail": 5,
+ "voice": {
+  "style": "低沉、温柔、有磁性的年轻男声，深夜电台主持人贴着麦克风轻声说话：语速慢，带一点气声和若有若无的笑意，像在耳边说。第三句带一点点坏笑；最后一句很轻、很温柔",
+  "start": 1,
+  "gap": 0.6,
+  "card": "df94f9a7",
+  "_sig": "[\"seed\",\"低沉、温柔、有磁性的年轻男声，深夜电台主持人贴着麦克风轻声说话：语速慢，带一点气声和若有若无的笑意，像在耳边说。第三句带一点点坏笑；最后一句很轻、很温柔\",[\"晚上好，这里是凌晨一点的电台。\",\"如果你还没睡……\",\"那就先别急着睡了。\",\"陪我听完这首歌，\",\"再说晚安。\"]]"
+ },
+ "lines": [
+  {
+   "text": "晚上好，这里是凌晨一点的电台。",
+   "t": 1.18,
+   "dur": 3.63,
+   "visemes": "voice/01.json"
+  },
+  {
+   "text": "如果你还没睡……",
+   "t": 6.34,
+   "dur": 1.57,
+   "visemes": "voice/02.json"
+  },
+  {
+   "text": "那就先别急着睡了。",
+   "t": 8.94,
+   "dur": 1.02,
+   "visemes": "voice/03.json"
+  },
+  {
+   "text": "陪我听完这首歌，",
+   "t": 11.27,
+   "dur": 1.02,
+   "visemes": "voice/04.json"
+  },
+  {
+   "text": "再说晚安。",
+   "t": 13.46,
+   "dur": 1.612,
+   "visemes": "voice/05.json"
+  }
+ ],
+ "background": {
+  "color": "#07080f",
+  "layers": [
+   {
+    "src": "scene/far.webp",
+    "depth": 0.05,
+    "blur": 2.5
+   },
+   {
+    "src": "scene/room.webp",
+    "depth": 0.3,
+    "blur": 1.2
+   }
+  ]
+ },
+ "foreground": {
+  "layers": [
+   {
+    "src": "scene/near.webp",
+    "depth": 0.85,
+    "blur": 1.6
+   }
+  ]
+ },
+ "puppet": {
+  "src": "puppet",
+  "x": 540,
+  "y": 1170,
+  "scale": 0.7,
+  "seed": 9,
+  "wind": 0.15,
+  "rim": [
+   {
+    "from": [
+     -0.9,
+     -0.45
+    ],
+    "color": "#7fb6ff",
+    "width": 9,
+    "strength": 0.8
+   },
+   {
+    "from": [
+     1,
+     0.15
+    ],
+    "color": "#ffb45a",
+    "width": 7,
+    "strength": 0.6
+   }
+  ]
+ },
+ "fx": {
+  "grade": {
+   "contrast": 1.08,
+   "saturation": 1.05,
+   "gamma": 0.98
+  },
+  "bloom": {
+   "threshold": 0.95,
+   "strength": 0.6,
+   "blur": 10
+  },
+  "vignette": 0.38,
+  "grain": 0.045,
+  "particles": [
+   {
+    "kind": "bokeh",
+    "count": 16,
+    "colors": [
+     "#7fb6ff",
+     "#ff7ad9",
+     "#ffcf8a"
+    ],
+    "size": [
+     30,
+     90
+    ],
+    "speed": [
+     2,
+     -4
+    ],
+    "alpha": [
+     0.08,
+     0.22
+    ],
+    "layer": "back",
+    "seed": 21
+   },
+   {
+    "kind": "dust",
+    "count": 40,
+    "colors": [
+     "#ffd9a0"
+    ],
+    "size": [
+     3,
+     9
+    ],
+    "speed": [
+     -3,
+     -5
+    ],
+    "alpha": [
+     0.15,
+     0.55
+    ],
+    "twinkle": 0.3,
+    "sway": 20,
+    "layer": "front",
+    "seed": 22
+   }
+  ]
+ },
+ "captions": {
+  "bottom": 0.045,
+  "size": 0.032
+ },
+ "head": [
+  {
+   "t": 0,
+   "yaw": 0,
+   "pitch": 0.04,
+   "roll": 0,
+   "brow": 0,
+   "gx": 0,
+   "gy": 0
+  },
+  {
+   "cue": 1,
+   "dt": 0.4,
+   "pitch": 0.1,
+   "roll": -0.03,
+   "ease": "out"
+  },
+  {
+   "cue": 1,
+   "dt": 1.2,
+   "pitch": 0,
+   "roll": -0.02
+  },
+  {
+   "cue": 2,
+   "dt": 0,
+   "yaw": 0,
+   "gx": 0
+  },
+  {
+   "cue": 2,
+   "dt": 0.6,
+   "yaw": -0.18,
+   "gx": -0.7,
+   "gy": -0.1,
+   "brow": 0.15
+  },
+  {
+   "cueEnd": 2,
+   "dt": 0.1,
+   "yaw": -0.1,
+   "gx": -0.4
+  },
+  {
+   "cue": 3,
+   "dt": 0.35,
+   "yaw": 0.04,
+   "roll": 0.07,
+   "gx": 0,
+   "gy": 0,
+   "brow": 0.45,
+   "ease": "out"
+  },
+  {
+   "cueEnd": 3,
+   "dt": 0.2,
+   "roll": 0.05,
+   "brow": 0.2
+  },
+  {
+   "cue": 4,
+   "dt": 0.2,
+   "pitch": 0,
+   "gy": 0
+  },
+  {
+   "cue": 4,
+   "dt": 0.8,
+   "pitch": 0.2,
+   "gy": 0.6,
+   "roll": 0,
+   "brow": 0
+  },
+  {
+   "cueEnd": 4,
+   "dt": 0.1,
+   "pitch": 0.05,
+   "gy": 0
+  },
+  {
+   "cue": 5,
+   "dt": 0,
+   "smile": 0
+  },
+  {
+   "cue": 5,
+   "dt": 0.4,
+   "smile": 1,
+   "pitch": 0.08,
+   "ease": "out"
+  },
+  {
+   "cueEnd": 5,
+   "dt": 1.4,
+   "smile": 1,
+   "pitch": 0.04
+  },
+  {
+   "cueEnd": 5,
+   "dt": 1.8,
+   "smile": 0,
+   "ease": "linear"
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "cueEnd": 5,
+   "dt": 4.6,
+   "zoom": 1.09,
+   "x": 0,
+   "y": -90,
+   "ease": "linear"
+  }
+ ],
+ "overlays": [
+  {
+   "t0": 0,
+   "len": 60,
+   "in": 0.6,
+   "css": "",
+   "html": "<div style='position:absolute;left:46px;top:62px;display:flex;gap:14px;align-items:center'><div style='color:#ff4d4d;font:900 32px Avenir Next,sans-serif;letter-spacing:.12em;padding:6px 16px;border:2px solid #ff4d4d;border-radius:8px;text-shadow:0 0 12px #ff3030;box-shadow:0 0 16px rgba(255,60,60,.45),inset 0 0 12px rgba(255,60,60,.25)'>ON AIR</div><div style='color:#ffe3b8;font:600 28px Menlo,monospace;letter-spacing:.06em;text-shadow:0 2px 10px #000'>FM 01.00</div></div><div style='position:absolute;left:48px;top:128px;color:#cfd8ff;font:600 26px PingFang SC,sans-serif;letter-spacing:.1em;text-shadow:0 2px 10px #000'>沈既白 · 凌晨一点的电台</div><div style='position:absolute;left:48px;top:176px;display:flex;gap:6px;align-items:center;height:40px'><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 37rad + 0.0rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 44rad + 1.3rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 51rad + 2.6rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 58rad + 3.9rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 65rad + 5.2rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 72rad + 6.5rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 79rad + 7.8rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 86rad + 9.1rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 93rad + 10.4rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 100rad + 11.7rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 107rad + 13.0rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 114rad + 14.3rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 121rad + 15.6rad))))'></div><div style='width:7px;border-radius:4px;background:linear-gradient(#ffcf8a,#ff7a59);height:calc(8px + 26px * abs(sin(calc(var(--p) * 128rad + 16.9rad))))'></div></div>"
+  }
+ ],
+ "voiceTrack": {
+  "src": "voice/script.wav",
+  "t": 1
+ },
+ "duration": 20.07,
+ "music": {
+  "src": "music/song.wav",
+  "volume": 0.3,
+  "at": 11.87,
+  "fadeIn": 2
+ }
+}

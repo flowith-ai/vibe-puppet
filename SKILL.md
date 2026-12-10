@@ -1,37 +1,63 @@
 ---
 name: vibe-puppet
-description: Turn one picture of a character into a rigged 2D puppet (Live2D-style) with Nano Banana 3 on Flowith, then make lip-synced talking films, video-model stunts locked to the puppet's own frames, a webcam VTuber and a small game with it. Use when someone wants a character from an image to talk, move, stream or star in a short video.
+description: Turn one picture of an original character into a whole IP with Nano Banana 3 on Flowith — a rigged 2D puppet (Live2D-style) with real lip-sync, talking VTuber films, a holo card, a 360° world, a motion comic with a video-model shot, a mini game, an official site and an animated sticker pack. Use when someone wants a character from an image to talk, stream, or become cards, comics, games, sites or stickers.
 ---
 
 # vibe-puppet
 
-One picture → 16 parts (Nano Banana 3) → a PixiJS mesh puppet → films (JSON, rendered by headless Chrome + ffmpeg), stunts (HappyWan first/last frame), VTuber and a game. Read `README.md` for the pipeline and `docs/FILM.md` for the film format.
+One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything else renders from that rig with one deterministic player
+(JSON films rendered by headless Chrome + ffmpeg). Read `README.md` for what each module looks like and `docs/FILM.md` for the film format.
+`cases/vela/` has every module filled in; copy from it.
 
 ## Before you spend anything
 
-- Paid steps run on the user's Flowith account through `@flowith/canvas-cowork` (sign-in kept in `.cw/`). Say the price first:
-  character parts ≈ 850 credits (2K), scene ≈ 200, voice ≈ 4/s, HappyWan ≈ 86/s, music ≈ 4/s.
-- Free and local: `cut/fit.mjs`, `cut/build-rig.mjs`, `film/render.mjs`, `tools/pose-sheet.mjs`, `npm test`.
+- Paid steps run on the user's Flowith account through `@flowith/canvas-cowork` (sign-in kept in `.cw/`). Say the price first and wait for an ok:
+  master candidates ≈ 50 each, parts ≈ 650, a redo ≈ 50, scene ≈ 200, voice ≈ 4/s, music ≈ 4/s, panorama 50 (+50 if the seam needs repair),
+  comic page 50, game art 100–150, HappyWan ≈ 86/s.
+- Free and local: fit, rig, pose sheet, every render, the holo card, the site, stickers, the sticker wall, `npm test`.
+- Original characters only — no existing IP, no real people. No text painted by a model: all words are captions, overlays or typed bubbles.
 
-## Make a character
+## The character (everything depends on it)
 
-1. `node cut/cut.mjs cases/<n>/puppet --size 2K --prompt "<an original character, front-facing upper body>"` (or `--image file.png`).
-   Ask for features that read at a distance (hair shape, one accessory, clear eyes). Original characters only — no existing IP, no real people without consent.
-2. `node cut/fit.mjs cases/<n>/puppet` → read `qa.json`: `pass`, mean error (good < 6), and any part with `warn`/`problem`. Look at `qa.png`.
-   A bad part: `node cut/cut.mjs cases/<n>/puppet --redo mouth_E` (≈ 50 credits), then fit again. A flagged mouth is left out and falls back to the nearest shape.
-3. `node cut/build-rig.mjs cases/<n>/puppet`, then `node tools/pose-sheet.mjs cases/<n>` and **look at the sheet**: mouths on the face, eyes blink shut, no skin above the hair when the head turns.
-4. Optional scene: `node cut/scene.mjs cases/<n>/scene --canvas <canvas> --prompt "<place>"` → `far.png`, `room.png` (gaps filled), `near.png`.
+1. `node cut/master.mjs cases/<n>/puppet --n 4 --prompt "<an original character, front-facing upper body>"` → `candidates.jpg`. Show it; the user picks.
+   Ask for a strong, readable look: silhouette, one signature accessory, a clear colour palette, a costume with detail; the default look block
+   (`cut/prompts.mjs` LOOK) asks for key-visual lighting with a coloured rim light. A dark plain background (`--bg "Plain flat very dark navy background"`)
+   gives better lighting than light grey.
+2. `node cut/cut.mjs cases/<n>/puppet --pick <k>` (or `--image file.png` for the user's own picture).
+3. `node cut/fit.mjs cases/<n>/puppet` → `qa.json` must say `pass` (mean error < 14); look at `qa.png`. Redo a flagged part: `--redo face_base`, then fit again.
+4. `node cut/build-rig.mjs cases/<n>/puppet` (it logs which open mouth it chose and how much of the face it took from the picture), then
+   `node tools/pose-sheet.mjs cases/<n>` and **look at the sheet**: the mouth opens on the lips at 30/60/100 %, blink and wink close, happy eyes, head turns show no skin above the hair.
+5. Scene: `node cut/scene.mjs cases/<n>/scene --prompt "<place>"` → far / room / near layers.
 
-## Make a film
+## Talking film (the VTuber template)
 
-1. Copy `cases/rin/film.json` (short) or `cases/kiko/film.json` (x-ray, overlays, stunt). Write `lines`, `voice.style`, keys timed with `cue`/`cueEnd`.
-2. `node voice/say.mjs cases/<n>/film.json` — must print `segments` = `lines`. Otherwise shorten lines or add commas and redo.
-3. Draft stills: `node film/render.mjs cases/<n>/film.json --still 3.2`; then the film.
-4. Stunt: pick a moment between lines where the puppet holds still and no caption shows; `node stunt/stunt.mjs cases/<n>/film.json --name x --at T --end T --model happywan --duration 5 --prompt "… returns to exactly the same pose as the first frame"`.
-   Check `first.png` vs `frames/00001.jpg` (mean |Δ| ≈ 5 is a clean lock), then add `{ "t0": T, "frames": "stunt/x/frames", "count", "fps", "len", "audio": "stunt/x/clip.wav" }` to `inserts`.
-5. Check the result: `ffmpeg -i out.mp4 -af ebur128 -f null -` ≈ −14 LUFS; watch it once with sound.
+1. Copy `cases/vela/film.json` (stream: chat overlays, LIVE badge) or `cases/shen/film.json` (radio, music coming in). Write lines that sound like a person
+   talking — short, with a turn in them, no slogans. `voice.style` says how (mood, pace, where to smile).
+2. `node voice/say.mjs cases/<n>/film.json` — must print `segments` = `lines`. Then `node tools/voice-check.mjs cases/<n>/film.json`: every line must pass
+   (whisper hears what the caption says). A line that fails: rephrase it or redo the take.
+3. Stills first (`node film/render.mjs … --still 3.2`), then the film. Music: `node tools/music.mjs cases/<n>/film.json --seconds 30 --prompt "…" --out music/bed.wav`,
+   `"music": { "src", "volume", "duck": 4 }` so the voice sits on top.
+4. Lip-sync check if anything looks off: render a locked-off copy (`cases/vela/lipsync-test.json`) and `node tools/lipsync-score.mjs out.mp4 --box x,y,w,h` —
+   correlation above 0.8, no open mouth in silence.
 
-## VTuber and game
+## The other modules (copy the Vela files)
 
-`npm run serve`, then `play/vtuber.html?puppet=cases/<n>/puppet` (webcam; `&bg=transparent` for OBS, `&wire=1` x-ray) and `play/runner.html?puppet=cases/<n>/puppet&bg=cases/<n>/scene`.
-Record either: `node play/record.mjs "play/runner.html?demo=1&puppet=…" out.mp4 --seconds 10 --w 1080 --h 1920`.
+- **Holo card**: `cases/vela/card.json` → `holo/index.html?card=cases/<n>/card.json` (live), or in a film via `"cards"` (`cases/vela/card-film.json`). Free.
+- **360° world**: `node world/pano.mjs cases/<n>/world --prompt "<the place seen from the middle>"` — prints the seam ratio (≈ 1 is invisible; it repairs above 1.6).
+  Film: `cases/vela/world-film.json` (tiny planet → inside, then she appears).
+- **Motion comic**: `node comic/page.mjs cases/<n>/comic --panels "… | … | … | …"` → `node comic/detect.mjs cases/<n>/comic` → check `detect.jpg`
+  (4 panels, one bubble each) → film `cases/vela/comic-film.json` (bubbles typed with the voice, camera keys by `panel`). The video-model shot:
+  `node stunt/stunt.mjs cases/<n>/comic-film.json --name x --at T --end T --prompt "… returns to exactly the same frame"`; check the lock
+  (mean |Δ| of `first.png` / `last.png` against the film's frame under 8) before adding it to `inserts`.
+- **Mini game**: `node play/assets.mjs cases/<n>` (sky that loops + sprites) → `play/runner.html?puppet=cases/<n>/puppet&game=cases/<n>/game`;
+  record: `node play/record.mjs "play/runner.html?demo=1&puppet=…&game=…" out.mp4 --seconds 12 --w 1920 --h 1080`.
+- **Official site**: `cases/vela/site.json` → `site/index.html?site=cases/<n>/site.json`; `&demo=1` is a scripted visit for recording.
+- **Stickers**: `node stickers/make.mjs cases/<n>` → 8 GIF + WebP + `sheet.png`.
+- **Showcase**: `cases/vela/showcase.json`. Cut segments with `film/frames.mjs` (and `film/device.mjs` for a site in a phone or a landscape game),
+  `stickers/wall.mjs` for the sticker wall, a score from `tools/music.mjs`, and `node tools/beats.mjs score.wav` to put every cut on a downbeat.
+  Voices from other films come in as `sfx` slices (`offset`, `len`, `outputTime`).
+
+## Before you hand over
+
+`ffmpeg -i out.mp4 -af ebur128=peak=true -f null -` ≈ −14 LUFS, true peak ≤ −1; `ffmpeg -v error -i out.mp4 -f null -` prints nothing; a contact sheet
+(`ffmpeg -i out.mp4 -vf "fps=1/2,scale=150:-1,tile=12x2" -frames:v 1 sheet.png`) looked at; `npm test` passes after code changes.

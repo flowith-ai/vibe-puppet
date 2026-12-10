@@ -12,12 +12,15 @@ fs.mkdirSync(path.dirname(out), { recursive: true });
 const hasScene = fs.existsSync(path.join(dir, 'scene', 'layers.json'));
 const layers = hasScene ? JSON.parse(fs.readFileSync(path.join(dir, 'scene', 'layers.json'), 'utf8')).filter(l => !/near/.test(l.src)).map(l => ({ ...l, src: 'scene/' + l.src })) : [];
 const poses = [
- ['rest', {}], ['A', { v: 'A' }], ['I', { v: 'I' }], ['U', { v: 'U' }], ['E', { v: 'E' }], ['O', { v: 'O' }],
- ['blink', { blink: 1 }], ['yaw −', { yaw: -0.8 }], ['yaw +', { yaw: 0.8 }], ['nod', { pitch: 0.8, roll: 0.12 }], ['brow', { brow: 1, v: 'O' }], ['layers', { explode: 1 }],
+ ['rest', {}], ['open 30%', { o: 0.3 }], ['open 60%', { o: 0.6 }], ['open 100%', { o: 1 }], ['round "oh"', { o: 0.7, f: -0.9 }], ['wide "ee"', { o: 0.45, f: 0.9 }],
+ ['blink', { blink: 1 }], ['smile ^ ^', { smile: 1, o: 0.35, f: 0.4 }], ['wink', { wink: 1 }], ['yaw −', { yaw: -0.8 }], ['yaw +', { yaw: 0.8 }], ['nod', { pitch: 0.8, roll: 0.12 }], ['brow + oh', { brow: 1, o: 0.8, f: -0.6 }], ['layers', { explode: 1 }],
 ];
-// one second per pose; visemes come from a generated track, head keys hold for the whole second
-const vis = poses.map(([, p], i) => ({ t: i + 0.0, v: p.v || 'X' }));
-const head = poses.flatMap(([, p], i) => [{ t: i + 0.01, yaw: p.yaw || 0, pitch: p.pitch || 0, roll: p.roll || 0, brow: p.brow || 0, blink: p.blink || 0, life: 0, ease: 'linear' }, { t: i + 0.99, yaw: p.yaw || 0, pitch: p.pitch || 0, roll: p.roll || 0, brow: p.brow || 0, blink: p.blink || 0, life: 0 }]);
+// one second per pose; the mouth comes from a generated continuous track, head keys hold for the whole second
+const rate = 100, open = [], form = [];
+poses.forEach(([, p]) => { for (let k = 0; k < rate; k++) { open.push(p.o || 0); form.push(p.f || 0); } });
+const vis = { keys: [{ t: 0, v: 'X' }], rate, open, form };
+const K = ['yaw', 'pitch', 'roll', 'brow', 'blink', 'smile', 'wink'];
+const head = poses.flatMap(([, p], i) => [{ t: i + 0.01, ...Object.fromEntries(K.map(k => [k, p[k] || 0])), life: 0, ease: 'linear' }, { t: i + 0.99, ...Object.fromEntries(K.map(k => [k, p[k] || 0])), life: 0 }]);
 const xray = poses.flatMap(([, p], i) => [{ t: i + 0.01, explode: p.explode || 0, wire: p.explode ? 1 : 0, ease: 'linear' }, { t: i + 0.99, explode: p.explode || 0, wire: p.explode ? 1 : 0 }]);
 const film = {
   fps: 30, width: 720, height: 1080, duration: poses.length,
@@ -32,11 +35,11 @@ fs.writeFileSync(fp, JSON.stringify(film));
 const shots = await Promise.all(poses.map((_, i) => new Promise((res, rej) => {
   import('child_process').then(({ execFile }) => execFile('node', ['film/render.mjs', fp, path.join(dir, '.pose-sheet.mp4'), '--still', String(i + 0.5)], (e, so) => e ? rej(e) : res(so.trim().split('\n').pop())));
 })));
-const tw = 360, th = 540, cols = 6;
+const tw = 360, th = 540, cols = 7;
 const tiles = [];
 for (const [i, f] of shots.entries()) {
   tiles.push({ input: await sharp(f).resize(tw, th).png().toBuffer(), left: (i % cols) * tw, top: Math.floor(i / cols) * th });
-  tiles.push({ input: Buffer.from(`<svg width="${tw}" height="44"><rect width="${tw}" height="44" fill="rgba(0,0,0,.55)"/><text x="14" y="31" font-size="24" font-family="Menlo" fill="#fff">${poses[i][0]}</text></svg>`), left: (i % cols) * tw, top: Math.floor(i / cols) * th });
+  tiles.push({ input: Buffer.from(`<svg width="${tw}" height="44"><rect width="${tw}" height="44" fill="rgba(0,0,0,.55)"/><text x="14" y="31" font-size="24" font-family="Menlo, PingFang SC" fill="#fff">${poses[i][0].replace(/"/g, "&quot;")}</text></svg>`), left: (i % cols) * tw, top: Math.floor(i / cols) * th });
   fs.unlinkSync(f);
 }
 await sharp({ create: { width: cols * tw, height: Math.ceil(shots.length / cols) * th, channels: 3, background: '#000' } }).composite(tiles).png().toFile(out);

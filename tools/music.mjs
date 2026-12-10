@@ -19,4 +19,6 @@ await cw(['save', card, '--out', tmp, ...C], { quiet: true });
 const f = fs.readdirSync(tmp).map(x => path.join(tmp, x)).find(x => /\.(wav|mp3|m4a|aac|ogg|flac)$/i.test(x));
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', f, '-ar', '48000', '-ac', '2', out]);
 const secs = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], { encoding: 'utf8' }));
+// what made it, next to it (music/score.wav → music/score.json)
+fs.writeFileSync(out.replace(/\.[a-z0-9]+$/i, '.json'), JSON.stringify({ card, prompt: opt('prompt'), seconds: Number(opt('seconds') || 30), actualSeconds: +secs.toFixed(2) }, null, 1));
 console.log(JSON.stringify({ card, out, seconds: +secs.toFixed(2) }));

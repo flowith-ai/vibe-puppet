@@ -1,0 +1,223 @@
+{
+ "title": "Vela · 流星（动态漫画）",
+ "canvas": "5554454e-baed-410d-ae23-f0867cf06616",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "autoDuration": true,
+ "tail": 2.6,
+ "voiceDir": "comic/voice",
+ "voice": {
+  "style": "同一个年轻女声，像在讲一个安静的小故事：第一句是轻声的旁白；第二句惊讶地小声说；第三句温柔、带着期待；最后一句先停顿一下，再俏皮地压低声音说「秘密」",
+  "start": 1.3,
+  "gap": 1.1,
+  "voices": [
+   "b849924c"
+  ],
+  "card": "fec2e3e7",
+  "_sig": "[\"seed\",\"同一个年轻女声，像在讲一个安静的小故事：第一句是轻声的旁白；第二句惊讶地小声说；第三句温柔、带着期待；最后一句先停顿一下，再俏皮地压低声音说「秘密」\",[\"凌晨一点，天文台。\",\"……流星？\",\"那就，许个愿吧。\",\"愿望是什么？……秘密。\"]]"
+ },
+ "lines": [
+  {
+   "text": "凌晨一点，天文台。",
+   "lipsync": false,
+   "hideCaption": true,
+   "t": 1.3,
+   "dur": 1.79,
+   "visemes": "comic/voice/01.json"
+  },
+  {
+   "text": "……流星？",
+   "hideCaption": true,
+   "t": 4.22,
+   "dur": 0.48,
+   "visemes": "comic/voice/02.json"
+  },
+  {
+   "text": "那就，许个愿吧。",
+   "hideCaption": true,
+   "t": 5.62,
+   "dur": 1.52,
+   "visemes": "comic/voice/03.json"
+  },
+  {
+   "text": "愿望是什么？……秘密。",
+   "hideCaption": true,
+   "t": 8.31,
+   "dur": 1.81,
+   "visemes": "comic/voice/04.json"
+  }
+ ],
+ "background": {
+  "color": "#0b0d1c"
+ },
+ "comic": {
+  "src": "comic/page.webp",
+  "data": "comic/comic.json",
+  "bubbles": [
+   {
+    "panel": 1,
+    "text": "凌晨一点，天文台。",
+    "cue": 1
+   },
+   {
+    "panel": 2,
+    "text": "……流星？",
+    "cue": 2
+   },
+   {
+    "panel": 3,
+    "text": "那就，许个愿吧。",
+    "cue": 3
+   },
+   {
+    "panel": 4,
+    "text": "愿望是什么？……秘密。",
+    "cue": 4
+   }
+  ]
+ },
+ "fx": {
+  "grade": {
+   "contrast": 1.04,
+   "saturation": 1.06
+  },
+  "vignette": 0.25,
+  "grain": 0.03,
+  "particles": [
+   {
+    "kind": "sparkle",
+    "count": 14,
+    "colors": [
+     "#ffffff",
+     "#ffe6a8",
+     "#bfe6ff"
+    ],
+    "size": [
+     10,
+     26
+    ],
+    "speed": [
+     0,
+     -8
+    ],
+    "alpha": [
+     0.3,
+     0.8
+    ],
+    "twinkle": 0.7,
+    "layer": "front",
+    "seed": 12
+   }
+  ]
+ },
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 0.97,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 0.8,
+   "zoom": 0.97,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "cue": 1,
+   "dt": -0.1,
+   "panel": 1,
+   "fit": 1.55,
+   "dx": -170
+  },
+  {
+   "cueEnd": 1,
+   "dt": 0.6,
+   "panel": 1,
+   "fit": 1.55,
+   "dx": 170,
+   "ease": "inOut"
+  },
+  {
+   "cue": 2,
+   "dt": -0.4,
+   "panel": 2
+  },
+  {
+   "cueEnd": 2,
+   "dt": 0.05,
+   "panel": 2
+  },
+  {
+   "cueEnd": 2,
+   "dt": 0.5,
+   "panel": 2,
+   "cover": true,
+   "fit": 1.05,
+   "dx": -85,
+   "dy": 0,
+   "ease": "out"
+  },
+  {
+   "cueEnd": 2,
+   "dt": 0.7,
+   "panel": 2,
+   "cover": true,
+   "fit": 1.05,
+   "dx": -85,
+   "dy": 0
+  },
+  {
+   "cue": 3,
+   "dt": 0.15,
+   "panel": 3
+  },
+  {
+   "cueEnd": 3,
+   "dt": 0.4,
+   "panel": 3,
+   "fit": 0.97,
+   "ease": "linear"
+  },
+  {
+   "cue": 4,
+   "dt": -0.4,
+   "panel": 4
+  },
+  {
+   "cueEnd": 4,
+   "dt": 0.5,
+   "panel": 4,
+   "fit": 0.97,
+   "ease": "linear"
+  },
+  {
+   "cueEnd": 4,
+   "dt": 1.6,
+   "zoom": 0.97,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "voiceTrack": {
+  "src": "comic/voice/script.wav",
+  "t": 1.3
+ },
+ "duration": 12.85,
+ "inserts": [
+  {
+   "t0": 5.3,
+   "frames": "stunt/meteor/frames",
+   "count": 121,
+   "fps": 24,
+   "len": 5.04,
+   "audio": "stunt/meteor/clip.wav",
+   "volume": 0.5
+  }
+ ],
+ "music": {
+  "src": "music/bed.wav",
+  "volume": 0.18
+ }
+}

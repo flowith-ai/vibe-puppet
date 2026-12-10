@@ -1,11 +1,13 @@
-// Banana Run: the puppet surfs a banana board through a side-scrolling run. Space / click to jump, twice for a
+// Star Run: the puppet rides a glowing comet board through a side-scrolling run, collecting stars. Space / click to jump, twice for a
 // double jump. The hair is the real spring physics of the rig, so every jump and landing swings it.
 // ?puppet=cases/<name>/puppet  ?bg=cases/<name>/scene (reads layers.json: [{src, depth}])  ?demo=1 (auto-play,
 // headless-safe)  ?w=&h= fixed size  ?fps=30 (window.seek(frame) = frame/fps seconds of a fixed 1/60 s simulation)
-// ?seed=n  for a different course.
+// ?seed=n  for a different course.  ?game=cases/<name>/game: painted art from play/assets.mjs (a looping sky over a
+// cloud sea, the comet cloud she rides, crystal obstacles and star pickups) instead of the drawn placeholder look.
 import { Application, Container, Graphics, Sprite, TilingSprite, Texture, Assets } from '../vendor/pixi.min.mjs';
 import { loadPuppet, DEFAULT_PARAMS, lifeTrack, lifeAt } from '../runtime/puppet.js';
 import { qs, puppetBase, clamp, rng, fromRoot } from './lib.js';
+import { Particles, particleTexture } from '../film/fx.js';
 
 const demo = qs.has('demo');
 const fixed = qs.has('w') && qs.has('h');
@@ -21,6 +23,14 @@ await app.init({ width: W, height: H, background: '#120d24', antialias: true, pr
 $('app').appendChild(app.canvas);
 
 const U = H / 720;                       // unit scale: tuned at 720 px tall
+document.documentElement.style.setProperty('--u', String(fixed ? U : 1));
+// painted art (optional)
+let G = null;
+if (qs.get('game')) {
+  try { const base = fromRoot(qs.get('game')); G = await (await fetch(`${base}/game.json`)).json(); G.base = base; G.tex = {};
+    for (const [id, sp] of Object.entries(G.sprites || {})) G.tex[id] = await Assets.load(`${base}/${sp.src}`); }
+  catch (e) { console.warn('game art not found, using the drawn look', e); G = null; }
+}
 const GROUND = H * 0.8;
 const PX = Math.min(W * 0.24, H * 0.42);  // player x
 
@@ -28,7 +38,18 @@ const PX = Math.min(W * 0.24, H * 0.42);  // player x
 const bg = new Container(); app.stage.addChild(bg);
 const layers = [];
 function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return Texture.from(c); }
+let mist = null;
 async function buildBackground() {
+  if (G) {
+    // the sky (loops), then the cloud sea again, bigger and faster, then a low mist in front of the course
+    const skyT = await Assets.load(`${G.base}/sky.webp`), s = H / skyT.height;
+    const sky = new TilingSprite({ texture: skyT, width: W, height: H }); sky.tileScale.set(s); bg.addChild(sky); layers.push({ ts: sky, depth: 0.05 });
+    bg.addChild(new Particles({ kind: 'sparkle', count: 26, colors: ['#ffffff', '#ffe6a8', '#bfe6ff'], size: [8 * U, 22 * U], speed: [-6 * U, 0], alpha: [0.3, 0.9], twinkle: 0.8, seed: 5 }, W, H * 0.55));
+    const clT = await Assets.load(`${G.base}/clouds.webp`);
+    const cl = new TilingSprite({ texture: clT, width: W, height: clT.height * s * 1.25 - 3 }); cl.tileScale.set(s * 1.25); cl.y = H - cl.height + H * 0.1; cl.tilePosition.y = -3; // (tiles repeat vertically too: keep the opaque bottom row off the top edge) bg.addChild(cl); layers.push({ ts: cl, depth: 0.3 });
+    mist = new TilingSprite({ texture: clT, width: W, height: clT.height * s * 1.7 - 3 }); mist.tileScale.set(s * 1.7); mist.y = H * 0.8; mist.tilePosition.y = -3; layers.push({ ts: mist, depth: 1.25 });
+    return;
+  }
   const sceneDir = qs.get('bg');
   if (sceneDir) {
     try {
@@ -71,25 +92,56 @@ await buildBackground();
 const world = new Container(); app.stage.addChild(world);
 const pup = await loadPuppet(puppetBase());
 const C = pup.data.canvas;
-const PS = (H * 0.36) / C.h;                    // puppet scale: bust ≈ 36% of the screen height
+const PS = (H * (G ? 0.42 : 0.36)) / C.h;     // puppet scale: bust ≈ 40% of the screen height
 pup.pivot.set(C.w / 2, C.h); pup.scale.set(PS);
 const board = new Graphics();
 function drawBoard() {
   const w = C.w * PS * 0.95, h = 26 * U;
   board.clear();
-  board.ellipse(0, h * 0.9, w * 0.46, h * 0.35).fill({ color: 0xffb3d1, alpha: 0.25 });
-  board.moveTo(-w / 2, 0).bezierCurveTo(-w * 0.25, h * 1.25, w * 0.25, h * 1.25, w / 2, -h * 0.2).bezierCurveTo(w * 0.2, h * 0.45, -w * 0.2, h * 0.45, -w / 2, 0).fill(0xffd84d).stroke({ width: 3 * U, color: 0xb88700 });
-  board.circle(-w / 2, 0, 5 * U).fill(0x5a3a10); board.circle(w / 2, -h * 0.2, 5 * U).fill(0x5a3a10);
+  // a comet board: a glowing glass deck with a cyan underglow and a gold rim
+  board.ellipse(0, h * 1.1, w * 0.5, h * 0.45).fill({ color: 0x7fe3ff, alpha: 0.22 });
+  board.ellipse(0, h * 1.0, w * 0.36, h * 0.28).fill({ color: 0xbff4ff, alpha: 0.35 });
+  board.roundRect(-w / 2, -h * 0.1, w, h * 0.7, h * 0.35).fill({ color: 0x1b2a5c, alpha: 0.95 }).stroke({ width: 3 * U, color: 0xf2d08a });
+  board.roundRect(-w / 2 + 8 * U, h * 0.05, w - 16 * U, h * 0.18, h * 0.09).fill({ color: 0x9fe8ff, alpha: 0.85 });
+  board.circle(w / 2 - 10 * U, h * 0.25, 4 * U).fill(0xffe6a8);
 }
 drawBoard();
 const trail = new Graphics();
-world.addChild(trail, pup, board);
+// the comet cloud she rides (painted): levelled (the art flies up to the right), wide enough to hide where the bust ends
+let ride = null, rideGlow = null;
+const sparks = new Container();
+if (G?.tex.ride) {
+  ride = new Sprite(G.tex.ride); ride.anchor.set(0.46, 0.5); ride.scale.set(C.w * PS * 1.75 / ride.texture.width);
+  rideGlow = new Sprite(G.tex.ride); rideGlow.anchor.set(0.46, 0.5); rideGlow.scale.set(ride.scale.x * 1.08); rideGlow.blendMode = 'add'; rideGlow.alpha = 0.45;
+}
+world.addChild(trail, sparks, pup, ...(ride ? [ride, rideGlow] : [board]));
 const objLayer = new Container(); world.addChild(objLayer);
+if (mist) app.stage.addChild(mist);
+// stardust shed by the comet: world-space sparks that hang where they were dropped and fade
+const SPARK_N = 90, sparkPool = [];
+if (ride) for (let i = 0; i < SPARK_N; i++) { const sp = new Sprite(particleTexture('sparkle')); sp.anchor.set(0.5); sp.blendMode = 'add'; sp.visible = false; sparks.addChild(sp); sparkPool.push(sp); }
 
-function bananaG(s) { const g = new Graphics(); g.moveTo(-18 * s, -6 * s).bezierCurveTo(-8 * s, 16 * s, 12 * s, 16 * s, 20 * s, -10 * s).bezierCurveTo(8 * s, 4 * s, -6 * s, 4 * s, -18 * s, -6 * s).fill(0xffe14d).stroke({ width: 2.5 * s, color: 0xb88700 }); g.circle(-18 * s, -6 * s, 3 * s).fill(0x5a3a10); return g; }
+function starG(s) {
+  const g = new Graphics(), pts = [];
+  for (let i = 0; i < 10; i++) { const r = (i % 2 ? 8 : 19) * s, a = -Math.PI / 2 + i * Math.PI / 5; pts.push(Math.cos(a) * r, Math.sin(a) * r); }
+  g.circle(0, 0, 24 * s).fill({ color: 0xffe6a8, alpha: 0.18 });
+  g.poly(pts).fill(0xffd86b).stroke({ width: 2.5 * s, color: 0xb8862a });
+  g.circle(-4 * s, -5 * s, 3 * s).fill({ color: 0xffffff, alpha: 0.85 });
+  return g;
+}
 function obstacleG(o) {
+  if (G) { // painted crystals: drawn a little larger than the hitbox (the glow), sunk into the cloud
+    const tall = o.kind === 'tall', sp = new Sprite(G.tex[tall ? 'pillar' : 'crystal']);
+    sp.anchor.set(0.5, tall ? 0.96 : 0.9); sp.scale.set(tall ? o.h * 1.15 / sp.texture.height : o.w * 1.55 / sp.texture.width);
+    if (o.flip) sp.scale.x *= -1;
+    return sp;
+  }
   const g = new Graphics();
-  if (o.kind === 'crate') { g.rect(-o.w / 2, -o.h, o.w, o.h).fill(0x9b5e2c).stroke({ width: 3 * U, color: 0x5b3310 }); g.moveTo(-o.w / 2, -o.h).lineTo(o.w / 2, 0).moveTo(o.w / 2, -o.h).lineTo(-o.w / 2, 0).stroke({ width: 3 * U, color: 0x5b3310 }); }
+  if (o.kind === 'crate') { // a crystal block
+    g.roundRect(-o.w / 2, -o.h, o.w, o.h, 6 * U).fill({ color: 0x3b2a6e, alpha: 0.92 }).stroke({ width: 3 * U, color: 0xf2d08a });
+    g.moveTo(-o.w / 2 + 6 * U, -o.h + 8 * U).lineTo(o.w / 2 - 10 * U, -o.h * 0.35).stroke({ width: 3 * U, color: 0xc9b6ff, alpha: 0.7 });
+    g.circle(o.w * 0.2, -o.h * 0.7, 4 * U).fill({ color: 0xffffff, alpha: 0.8 });
+  }
   else if (o.kind === 'spikes') { const n = 3; for (let i = 0; i < n; i++) { const x0 = -o.w / 2 + i * o.w / n; g.moveTo(x0, 0).lineTo(x0 + o.w / n / 2, -o.h).lineTo(x0 + o.w / n, 0).closePath(); } g.fill(0xdfe7ff).stroke({ width: 2.5 * U, color: 0x7c86b8 }); }
   else { g.roundRect(-o.w / 2, -o.h, o.w, o.h, 8 * U).fill(0x2a1b4d).stroke({ width: 4 * U, color: 0x7cf7ff }); g.rect(-o.w / 2 + 6 * U, -o.h + 10 * U, o.w - 12 * U, 6 * U).fill({ color: 0x7cf7ff, alpha: 0.6 }); }
   return g;
@@ -99,7 +151,7 @@ function obstacleG(o) {
 let S;
 function reset() {
   S = { t: 0, r: rng(SEED), x: 0, speed: 430 * U, y: GROUND, vy: 0, ground: true, jumps: 2, alive: true, deadT: 0,
-        obs: [], bananas: [], nextObs: 700 * U, nextBan: 420 * U, score: 0, nb: 0, jumpT: -9, landT: -9, eatT: -9, dbl: false, wasUp: false, idc: 0, runs: (S?.runs || 0) + 1 };
+        obs: [], stars: [], nextObs: 700 * U, nextStar: 420 * U, score: 0, nb: 0, jumpT: -9, landT: -9, eatT: -9, dbl: false, wasUp: false, idc: 0, runs: (S?.runs || 0) + 1 };
   pup.time = 0; for (const s of pup.sim.values()) Object.assign(s, { ox: 0, oy: 0, vx: 0, vy: 0, last: null });
 }
 const life = lifeTrack(3600, 9);
@@ -114,17 +166,17 @@ function spawn() {
   const r = S.r;
   if (S.x >= S.nextObs) {
     const k = r(), kind = k < 0.4 ? 'crate' : k < 0.72 ? 'spikes' : 'tall';
-    const dims = { crate: [64, 64], spikes: [96, 42], tall: [52, 132] }[kind];
-    S.obs.push({ id: S.idc++, kind, x: S.x + W + 80 * U, w: dims[0] * U, h: dims[1] * U });
+    const dims = (G ? { crate: [70, 74], spikes: [62, 62], tall: [46, 140] } : { crate: [64, 64], spikes: [96, 42], tall: [52, 132] })[kind];
+    S.obs.push({ id: S.idc++, kind, x: S.x + W + 80 * U, w: dims[0] * U, h: dims[1] * U, flip: k > 0.55 });
     S.nextObs = S.x + (460 + r() * 520) * U * (S.speed / (430 * U)) ** 0.6;
   }
-  if (S.x >= S.nextBan) {
+  if (S.x >= S.nextStar) {
     const n = 3 + Math.floor(r() * 3), high = r() < 0.5, x0 = S.x + W + 40 * U;
     for (let i = 0; i < n; i++) {
       const fx = i / (n - 1 || 1);
-      S.bananas.push({ id: S.idc++, x: x0 + i * 60 * U, y: GROUND - (high ? 210 + Math.sin(fx * Math.PI) * 90 : 70) * U, got: false });
+      S.stars.push({ id: S.idc++, x: x0 + i * 60 * U, y: GROUND - (high ? 210 + Math.sin(fx * Math.PI) * 90 : 70) * U, got: false });
     }
-    S.nextBan = S.x + (520 + r() * 620) * U;
+    S.nextStar = S.x + (520 + r() * 620) * U;
   }
 }
 function autopilot() {
@@ -146,6 +198,8 @@ function step() {
   S.vy += g * STEP; S.y += S.vy * STEP;
   if (!S.wasUp && S.vy > 0 && !S.ground) { S.wasUp = true; hairKick(0, -260); }
   if (S.y >= GROUND) { if (!S.ground) { S.landT = S.t; hairKick(-40, 360); } S.y = GROUND; S.vy = 0; S.ground = true; S.jumps = 2; S.wasUp = false; S.dbl = false; }
+  // stardust from the comet's tail (world space, so it trails behind as she runs)
+  if (ride && Math.round(S.t / STEP) % 2 === 0) { const q = S.dust || (S.dust = []), rr = S.dr || (S.dr = rng(SEED + 7)); q.push({ x: S.x + PX - C.w * PS * (0.55 + rr() * 0.25), y: S.y - (rr() * 34 - 6) * U, t: S.t, s: (10 + rr() * 22) * U, c: rr() < 0.5 ? 0xbff4ff : rr() < 0.6 ? 0xffe6a8 : 0xffffff, vy: (rr() - 0.6) * 30 * U }); if (q.length > SPARK_N) q.shift(); }
   // airflow: hair streams back
   for (const s of pup.sim.values()) s.ox += (-26 - s.ox) * 0.03;
   spawn();
@@ -155,13 +209,13 @@ function step() {
     const ox = o.x - S.x;
     if (ox + o.w / 2 > hb.x0 + 10 * U && ox - o.w / 2 < hb.x1 - 10 * U && hb.y1 > GROUND - o.h + 6 * U) { S.alive = false; S.deadT = 0; hairKick(60, -300); }
   }
-  for (const b of S.bananas) {
+  for (const b of S.stars) {
     if (b.got) continue;
     const bx = b.x - S.x;
     if (bx > hb.x0 - 10 * U && bx < hb.x1 + 10 * U && b.y > hb.y0 && b.y < hb.y1 + 10 * U) { b.got = true; S.nb++; S.eatT = S.t; }
   }
   S.obs = S.obs.filter(o => o.x - S.x > -200 * U);
-  S.bananas = S.bananas.filter(b => b.x - S.x > -100 * U && !(b.got && S.t - S.eatT > 0.3));
+  S.stars = S.stars.filter(b => b.x - S.x > -100 * U && !(b.got && S.t - S.eatT > 0.3));
 }
 
 // ---------- puppet acting ----------
@@ -193,24 +247,34 @@ function draw() {
   board.position.set(PX, S.y - 6 * U + (S.ground ? Math.sin(S.t * 11) * 2 * U : 0));
   board.rotation = clamp(S.vy / (8000 * U), -0.12, 0.12);
   pup.position.set(PX, board.position.y - 4 * U);
+  if (ride) {
+    const bob = Math.sin(S.t * 3.2) * 5 * U;
+    pup.position.set(PX, S.y - 10 * U + bob);
+    ride.position.set(PX + C.w * PS * 0.12, S.y - 2 * U + bob); ride.rotation = 0.27 + board.rotation;
+    rideGlow.position.copyFrom(ride.position); rideGlow.rotation = ride.rotation; rideGlow.alpha = 0.35 + 0.15 * Math.sin(S.t * 7);
+    const q = S.dust || [];
+    sparkPool.forEach((sp, i) => { const d = q[i]; if (!d) { sp.visible = false; return; } const age = S.t - d.t, life = 0.9; sp.visible = age < life; if (!sp.visible) return;
+      sp.position.set(d.x - S.x, d.y + d.vy * age); sp.tint = d.c; sp.alpha = (1 - age / life) ** 1.5; sp.scale.set(d.s / 128 * (1 - 0.5 * age / life)); sp.rotation = age * 2; });
+  }
   // speed trail
   trail.clear();
+  if (!ride)
   for (let i = 0; i < 6; i++) { const y = board.position.y - (10 + i * 22) * U, len = (60 + ((S.t * 900 + i * 37) % 80)) * U * (S.speed / (430 * U)); trail.moveTo(PX - C.w * PS * 0.5 - len, y).lineTo(PX - C.w * PS * 0.45, y); }
-  trail.stroke({ width: 3 * U, color: 0xffffff, alpha: 0.22 });
+  if (!ride) trail.stroke({ width: 3 * U, color: 0xffffff, alpha: 0.22 });
   const alive = new Set();
   for (const o of S.obs) { alive.add(o.id); let g = objG.get(o.id); if (!g) { g = obstacleG(o); objLayer.addChild(g); objG.set(o.id, g); } g.position.set(o.x - S.x, GROUND); }
-  for (const b of S.bananas) {
+  for (const b of S.stars) {
     alive.add(b.id); let g = objG.get(b.id);
-    if (!g) { g = bananaG(U * 1.2); objLayer.addChild(g); objG.set(b.id, g); }
+    if (!g) { if (G?.tex.star) { g = new Sprite(G.tex.star); g.anchor.set(0.5); g.baseScale = 50 * U / g.texture.width; } else g = starG(U * 1.2); objLayer.addChild(g); objG.set(b.id, g); }
     const k = b.got ? (S.t - S.eatT) / 0.3 : 0;
     g.position.set(b.x - S.x + (b.got ? k * 60 * U : 0), b.y - (b.got ? k * 90 * U : Math.sin(S.t * 4 + b.id) * 6 * U));
-    g.rotation = Math.sin(S.t * 3 + b.id) * 0.25; g.alpha = 1 - k; g.scale.set(1 + k * 0.6);
+    g.rotation = Math.sin(S.t * 3 + b.id) * 0.25; g.alpha = 1 - k; g.scale.set((g.baseScale || 1) * (1 + k * 0.6));
   }
   for (const [id, g] of objG) if (!alive.has(id)) { g.destroy(); objG.delete(id); }
   $('score').textContent = S.score.toLocaleString();
   $('nb').textContent = S.nb;
   $('over').style.display = !S.alive && !demo ? 'flex' : 'none';
-  if (!S.alive) $('final').textContent = `得分 ${S.score.toLocaleString()} · 🍌 ${S.nb}`;
+  if (!S.alive) $('final').textContent = `得分 ${S.score.toLocaleString()} · ★ ${S.nb}`;
   app.render();
 }
 

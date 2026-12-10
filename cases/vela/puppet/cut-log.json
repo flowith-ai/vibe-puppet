@@ -1,0 +1,89 @@
+{
+ "model": "gemini-nano-banana-3",
+ "size": "2K",
+ "cards": {
+  "master": {
+   "card": "1fbf46dc",
+   "credits": 50
+  },
+  "irises": {
+   "card": "f2bac2a9",
+   "credits": 50
+  },
+  "eye_whites": {
+   "card": "6ca606c4",
+   "credits": 50
+  },
+  "body": {
+   "card": "a9a9c2f3",
+   "credits": 50
+  },
+  "face_base": {
+   "card": "bf718db2",
+   "credits": 50
+  },
+  "back_hair": {
+   "card": "e840661c",
+   "credits": 50
+  },
+  "eyes_closed": {
+   "card": "dce40095",
+   "credits": 50
+  },
+  "lashes": {
+   "card": "09a24d94",
+   "credits": 50
+  },
+  "brows": {
+   "card": "7a8487d0",
+   "credits": 50
+  },
+  "mouth_X": {
+   "card": "7cf10614",
+   "credits": 50
+  },
+  "mouth_O": {
+   "card": "eef70021",
+   "credits": 50
+  },
+  "mouth_A": {
+   "card": "0da8cf4b",
+   "credits": 50
+  },
+  "eyes_happy": {
+   "card": "d50c2b3d",
+   "credits": 50
+  },
+  "front_hair": {
+   "card": "7fdf8213",
+   "credits": 50
+  }
+ },
+ "canvas": "5554454e-baed-410d-ae23-f0867cf06616",
+ "prompt": "Vela, an original virtual idol (VTuber) character, a young woman of about 20. Signature look: long flowing hair like the night sky, deep indigo fading to violet at the tips, with a luminous cyan inner layer and clearly visible tiny glowing star specks woven through it, a few strands at the tips glowing softly like the Milky Way; soft side-swept bangs; a delicate gold crescent-moon hairpin with a small dangling star on her left side; small star stud earrings. Bright violet-blue eyes with layered sparkling highlights, soft eyeliner, light peach blush. Costume: an elegant idol stage outfit: a white high-collared jacket with midnight-navy panels, fine gold embroidery of constellation lines, gold buttons, a sheer iridescent short capelet over her shoulders that catches rainbow light, and a navy ribbon choker with a small gold star charm. Expression: warm, confident, playful closed-mouth smile",
+ "look": "Premium key-visual quality, like the splash art of a top-tier character game: refined clean line art, rich soft cel shading with painterly gradients, detailed fabric, hair strands and gold accessories, glossy layered eye highlights. Dramatic cinematic lighting: a warm golden key light from the upper left on her face, a strong glowing cyan-violet rim light from behind that outlines her hair and shoulders brightly, soft bloom, tiny floating sparkles around her hair. Palette: midnight navy, violet, gold, white and a pop of cyan.",
+ "candidates": [
+  {
+   "card": "0dc71189",
+   "credits": 50
+  },
+  {
+   "card": "c988d931",
+   "credits": 50
+  },
+  {
+   "card": "f94ca05f",
+   "credits": 50
+  },
+  {
+   "card": "1fbf46dc",
+   "credits": 50
+  },
+  {
+   "card": "157204e5",
+   "credits": 50
+  }
+ ],
+ "bg": "Plain flat very dark navy background",
+ "creditsTotal": 900
+}

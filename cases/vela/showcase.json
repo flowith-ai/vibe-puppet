@@ -1,0 +1,549 @@
+{
+ "title": "一张图，能变成什么？",
+ "canvas": "5554454e-baed-410d-ae23-f0867cf06616",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 47.6,
+ "voiceDir": "showcase-voice",
+ "voice": {
+  "style": "同一个年轻女声，像直播结束时轻声道别：温柔、带着笑意、有一点不舍，语速偏慢，句尾轻轻收住",
+  "start": 40.35,
+  "gap": 0.5,
+  "voices": [
+   "b849924c"
+  ],
+  "card": "5aad7500",
+  "_sig": "[\"seed\",\"同一个年轻女声，像直播结束时轻声道别：温柔、带着笑意、有一点不舍，语速偏慢，句尾轻轻收住\",[\"晚安，下次见。\"]]"
+ },
+ "puppet": {
+  "src": "puppet",
+  "x": 540,
+  "y": 1000,
+  "scale": 0.561,
+  "seed": 4,
+  "rim": [
+   {
+    "from": [
+     0.9,
+     -0.5
+    ],
+    "color": "#8fe3ff",
+    "width": 9,
+    "strength": 0.75
+   },
+   {
+    "from": [
+     -0.8,
+     -0.7
+    ],
+    "color": "#ffd58a",
+    "width": 6,
+    "strength": 0.5
+   }
+  ]
+ },
+ "background": {
+  "color": "#0c121b",
+  "layers": [
+   {
+    "src": "scene/far.webp",
+    "depth": 0.05,
+    "blur": 2.2,
+    "scale": 1.3
+   },
+   {
+    "src": "scene/room.webp",
+    "depth": 0.35,
+    "blur": 0.8,
+    "scale": 1.3
+   }
+  ]
+ },
+ "foreground": {
+  "layers": [
+   {
+    "src": "scene/near.webp",
+    "depth": 0.9,
+    "blur": 3
+   }
+  ]
+ },
+ "bgAlpha": [
+  {
+   "t": 0,
+   "a": 0
+  },
+  {
+   "t": 3.99,
+   "a": 0
+  },
+  {
+   "t": 4.890000000000001,
+   "a": 1
+  }
+ ],
+ "fxAlpha": [
+  {
+   "t": 0,
+   "a": 0
+  },
+  {
+   "t": 3.89,
+   "a": 0
+  },
+  {
+   "t": 4.890000000000001,
+   "a": 1
+  }
+ ],
+ "fx": {
+  "grade": {
+   "contrast": 1.06,
+   "saturation": 1.1,
+   "gamma": 1
+  },
+  "bloom": {
+   "threshold": 0.93,
+   "strength": 0.55,
+   "blur": 10
+  },
+  "vignette": 0.3,
+  "grain": 0.035,
+  "particles": [
+   {
+    "kind": "bokeh",
+    "count": 22,
+    "colors": [
+     "#ffd58a",
+     "#9fd8ff",
+     "#c9a2ff"
+    ],
+    "size": [
+     24,
+     80
+    ],
+    "speed": [
+     3,
+     -8
+    ],
+    "alpha": [
+     0.12,
+     0.32
+    ],
+    "layer": "back",
+    "seed": 3
+   },
+   {
+    "kind": "sparkle",
+    "count": 16,
+    "colors": [
+     "#ffffff",
+     "#ffe6a8",
+     "#bfe6ff"
+    ],
+    "size": [
+     10,
+     30
+    ],
+    "speed": [
+     0,
+     -10
+    ],
+    "alpha": [
+     0.4,
+     1
+    ],
+    "twinkle": 0.7,
+    "layer": "front",
+    "seed": 8
+   }
+  ]
+ },
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 3.99,
+   "zoom": 1,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 5.99,
+   "zoom": 1.22,
+   "x": 0,
+   "y": 0,
+   "ease": "inOut"
+  },
+  {
+   "t": 39.98,
+   "zoom": 1.22,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 47.6,
+   "zoom": 1.3,
+   "x": 0,
+   "y": -20,
+   "ease": "inOut"
+  }
+ ],
+ "head": [
+  {
+   "t": 0,
+   "life": 0,
+   "blink": 0,
+   "smile": 0,
+   "wink": 0,
+   "gx": 0,
+   "gy": 0,
+   "yaw": 0,
+   "brow": 0,
+   "roll": 0
+  },
+  {
+   "t": 2.02,
+   "life": 0,
+   "blink": 0
+  },
+  {
+   "t": 2.1,
+   "blink": 1,
+   "ease": "linear"
+  },
+  {
+   "t": 2.22,
+   "blink": 1
+  },
+  {
+   "t": 2.36,
+   "blink": 0
+  },
+  {
+   "t": 2.3,
+   "life": 0
+  },
+  {
+   "t": 3,
+   "life": 1
+  },
+  {
+   "t": 3.99,
+   "gx": 0,
+   "gy": 0,
+   "yaw": 0,
+   "brow": 0
+  },
+  {
+   "t": 4.69,
+   "gx": 0.35,
+   "gy": -0.35,
+   "yaw": 0.12,
+   "brow": 0.45
+  },
+  {
+   "t": 5.49,
+   "gx": 0.35,
+   "gy": -0.35,
+   "yaw": 0.12,
+   "brow": 0.45
+  },
+  {
+   "t": 5.84,
+   "gx": 0,
+   "gy": 0,
+   "yaw": 0,
+   "brow": 0.2,
+   "smile": 0
+  },
+  {
+   "t": 5.99,
+   "smile": 1
+  },
+  {
+   "t": 39.98,
+   "smile": 0,
+   "gx": 0,
+   "gy": 0,
+   "yaw": 0,
+   "brow": 0.15,
+   "roll": 0,
+   "wink": 0
+  },
+  {
+   "t": 42.3,
+   "wink": 0,
+   "roll": 0
+  },
+  {
+   "t": 42.42,
+   "wink": 1,
+   "ease": "linear",
+   "roll": 0.07
+  },
+  {
+   "t": 42.8,
+   "wink": 1
+  },
+  {
+   "t": 42.95,
+   "wink": 0
+  },
+  {
+   "t": 47.6,
+   "roll": 0.05
+  }
+ ],
+ "lines": [
+  {
+   "text": "晚安，下次见。",
+   "t": 40.35,
+   "dur": 1.46,
+   "visemes": "showcase-voice/01.json"
+  }
+ ],
+ "clips": [
+  {
+   "t0": 5.99,
+   "t1": 11.98,
+   "frames": "showcase/vtuber/frames",
+   "count": 186,
+   "fps": 30
+  },
+  {
+   "t0": 11.98,
+   "t1": 16,
+   "frames": "showcase/shen/frames",
+   "count": 126,
+   "fps": 30
+  },
+  {
+   "t0": 16,
+   "t1": 19.99,
+   "frames": "showcase/card/frames",
+   "count": 126,
+   "fps": 30
+  },
+  {
+   "t0": 19.99,
+   "t1": 24.01,
+   "frames": "showcase/world/frames",
+   "count": 255,
+   "fps": 60
+  },
+  {
+   "t0": 24.01,
+   "t1": 30,
+   "frames": "showcase/comic/frames",
+   "count": 189,
+   "fps": 30
+  },
+  {
+   "t0": 30,
+   "t1": 33.99,
+   "frames": "showcase/game/frames",
+   "count": 129,
+   "fps": 30
+  },
+  {
+   "t0": 33.99,
+   "t1": 37.99,
+   "frames": "showcase/site/frames",
+   "count": 258,
+   "fps": 60
+  },
+  {
+   "t0": 37.99,
+   "t1": 39.98,
+   "frames": "showcase/stickers/frames",
+   "count": 66,
+   "fps": 30
+  }
+ ],
+ "overlays": [
+  {
+   "t0": 5.99,
+   "t1": 39.98,
+   "in": 0.05,
+   "out": 0.05,
+   "css": "background:linear-gradient(180deg,rgba(5,6,18,.8) 0%,rgba(5,6,18,.55) 15%,rgba(5,6,18,0) 28%)",
+   "html": ""
+  },
+  {
+   "t0": 6.07,
+   "t1": 11.94,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">01 · VTUBER</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">虚拟主播</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">实时口型 · 头发物理 · 表情</div></div>"
+  },
+  {
+   "t0": 12.06,
+   "t1": 15.96,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">02 · ANY CHARACTER</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">换一张图，换一个人</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">同一套流程 · 深夜电台</div></div>"
+  },
+  {
+   "t0": 16.08,
+   "t1": 19.95,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">03 · HOLO CARD</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">收藏闪卡</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">镭射随倾斜流动 · 卡里的她是活的</div></div>"
+  },
+  {
+   "t0": 20.07,
+   "t1": 23.97,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">04 · 360° WORLD</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">她的世界</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">一句话生成 360° 全景</div></div>"
+  },
+  {
+   "t0": 25.62,
+   "t1": 29.96,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">05 · MOTION COMIC</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">会动的漫画</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">AI 视频特效 · 首尾帧无缝接回</div></div>"
+  },
+  {
+   "t0": 30.08,
+   "t1": 33.95,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">06 · MINI GAME</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">小游戏</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">她自己当主角</div></div>"
+  },
+  {
+   "t0": 34.07,
+   "t1": 37.95,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">07 · OFFICIAL SITE</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">角色官网</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">会看你、冲你眨眼的首页</div></div>"
+  },
+  {
+   "t0": 38.07,
+   "t1": 39.94,
+   "in": 0.28,
+   "out": 0.16,
+   "slide": 34,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:226px;text-align:center\"><div style=\"font:800 30px/1 'Avenir Next','PingFang SC',sans-serif;letter-spacing:.34em;color:#f2d08a;text-shadow:0 2px 14px rgba(0,0,0,.7)\">08 · STICKERS</div><div style=\"margin-top:16px;font:900 86px/1.08 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.04em;text-shadow:0 4px 30px rgba(0,0,0,.7),0 0 3px rgba(0,0,0,.6)\">表情包</div><div style=\"margin-top:14px;font:700 33px/1.3 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.12em;text-shadow:0 2px 16px rgba(0,0,0,.8)\">8 个动态表情 · GIF / WebP</div></div>"
+  },
+  {
+   "t0": 0,
+   "t1": 2.5,
+   "in": 0.01,
+   "out": 0.45,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:63px;top:290px;width:954px;height:1420px;border:10px solid #f4f1ea;box-sizing:border-box;border-radius:8px;box-shadow:0 30px 90px rgba(0,0,0,.65)\"></div>"
+  },
+  {
+   "t0": 0.25,
+   "t1": 5.7,
+   "in": 0.45,
+   "out": 0.3,
+   "slide": 24,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:92px;text-align:center;font:900 132px/1 'PingFang SC','Noto Sans SC',sans-serif;letter-spacing:.22em;color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.7)\">一张图</div>"
+  },
+  {
+   "t0": 2,
+   "t1": 5.7,
+   "in": 0.35,
+   "out": 0.3,
+   "slide": 30,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:1726px;text-align:center;font:900 92px/1.1 'PingFang SC','Noto Sans SC',sans-serif;letter-spacing:.1em;background:linear-gradient(180deg,#fff7df,#f2d08a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 24px rgba(0,0,0,.7))\">能变成什么？</div>"
+  },
+  {
+   "t0": 5.84,
+   "t1": 6.13,
+   "in": 0.14,
+   "out": 0.13,
+   "css": "background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.95),rgba(255,240,210,.6) 45%,rgba(255,255,255,0) 80%)",
+   "html": ""
+  },
+  {
+   "t0": 44,
+   "t1": 48.6,
+   "in": 0.7,
+   "out": 0.01,
+   "css": "background:linear-gradient(180deg,rgba(5,6,18,0) 34%,rgba(5,6,18,.72) 55%,rgba(5,6,18,.92) 75%)",
+   "html": ""
+  },
+  {
+   "t0": 44.15,
+   "t1": 48.6,
+   "in": 0.6,
+   "out": 0.01,
+   "slide": 30,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;top:1150px;text-align:center\"><div style=\"font:900 104px/1.1 'PingFang SC','Noto Sans SC',sans-serif;color:#fff;letter-spacing:.06em;text-shadow:0 6px 40px rgba(0,0,0,.6)\">一张图，一个 IP。</div><div style=\"margin-top:34px;font:700 34px/1.65 'PingFang SC','Noto Sans SC',sans-serif;color:#d6e6ff;letter-spacing:.14em\">虚拟主播 · 闪卡 · 360° 世界 · 动态漫画<br>小游戏 · 官网 · 表情包</div><div style=\"margin:44px auto 0;width:120px;height:3px;background:linear-gradient(90deg,transparent,#f2d08a,transparent)\"></div><div style=\"margin-top:40px;font:800 44px/1.2 'Avenir Next','PingFang SC',sans-serif;color:#f2d08a;letter-spacing:.08em\">Nano Banana 3 × vibe-puppet</div><div style=\"margin-top:18px;font:600 32px/1.4 'PingFang SC','Noto Sans SC',sans-serif;color:rgba(255,255,255,.82);letter-spacing:.12em\">Flowith 社区模板 · 一键做同款 · 代码开源</div></div>"
+  }
+ ],
+ "music": {
+  "src": "music/showcase.wav",
+  "start": 2.183,
+  "at": 0,
+  "volume": 0.6,
+  "fadeIn": 0.25,
+  "duck": 6,
+  "duckThreshold": 0.02
+ },
+ "sfx": [
+  {
+   "src": "voice/script.wav",
+   "t": 6.39,
+   "offset": 0,
+   "len": 5.59,
+   "outputTime": true,
+   "volume": 1
+  },
+  {
+   "src": "../shen/voice/script.wav",
+   "t": 11.98,
+   "offset": 0,
+   "len": 4,
+   "outputTime": true,
+   "volume": 1
+  },
+  {
+   "src": "comic/voice/script.wav",
+   "t": 24.01,
+   "offset": 2.4,
+   "len": 1.6,
+   "outputTime": true,
+   "volume": 2.2
+  },
+  {
+   "src": "stunt/meteor/clip.wav",
+   "t": 25.61,
+   "offset": 0,
+   "len": 4.39,
+   "outputTime": true,
+   "volume": 0.6
+  }
+ ],
+ "voiceTrack": {
+  "src": "showcase-voice/script.wav",
+  "t": 40.35
+ }
+}

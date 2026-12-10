@@ -1,0 +1,93 @@
+{
+ "model": "gemini-nano-banana-3",
+ "size": "2K",
+ "cards": {
+  "master": {
+   "card": "bbb56d80",
+   "credits": 50
+  },
+  "eye_whites": {
+   "card": "3f8f5ef6",
+   "credits": 50
+  },
+  "body": {
+   "card": "8bb4bd08",
+   "credits": 50
+  },
+  "irises": {
+   "card": "933a55fd",
+   "credits": 50
+  },
+  "back_hair": {
+   "card": "22217377",
+   "credits": 50
+  },
+  "eyes_closed": {
+   "card": "750ffda7",
+   "credits": 50
+  },
+  "brows": {
+   "card": "b06d8dba",
+   "credits": 50
+  },
+  "lashes": {
+   "card": "11753a0a",
+   "credits": 50
+  },
+  "mouth_X": {
+   "card": "9c2b6324",
+   "credits": 50
+  },
+  "mouth_A": {
+   "card": "6506324e",
+   "credits": 50
+  },
+  "eyes_happy": {
+   "card": "ae15bf74",
+   "credits": 50
+  },
+  "mouth_O": {
+   "card": "e8119daf",
+   "credits": 50
+  },
+  "front_hair": {
+   "card": "8de178f1",
+   "credits": 50
+  },
+  "face_base": {
+   "card": "edc9874d",
+   "credits": 50
+  }
+ },
+ "canvas": "3612bd36-6a8d-4f45-a74c-b2cb9bfb5bbe",
+ "prompt": "Shen Jibai, an original male virtual streamer character: a strikingly handsome young man of about 25, the mysterious host of a late-night radio show. Jet-black wolf-cut hair, soft and slightly tousled, with a single silver streak in the front lock, bangs that do not hide his eyes; sharp but gentle pale-gold eyes with fine highlights; a faint beauty mark under his right eye; a silver ear cuff on his left ear with a thin chain to a small stud. Outfit: a black silk shirt with the top two buttons open, a slim black leather choker, a long dark charcoal coat draped over his shoulders, and large black studio headphones resting around his neck with a softly glowing blue ring on the ear cups. Expression: a low-key, teasing half-smile with closed lips",
+ "look": "Premium key-visual quality, like the splash art of a top-tier otome game: refined clean line art, rich soft shading with painterly gradients, detailed hair strands, silk sheen, wool and leather textures, glossy eye highlights. Dramatic cinematic night lighting: a warm amber key light from his right like a desk lamp falling across his face, a strong cool blue rim light from his left and behind outlining his hair and shoulders, soft glow from the headphone rings, gentle bloom. Palette: ink black, charcoal, amber gold and electric steel blue.",
+ "candidates": [
+  {
+   "card": "bddbad66",
+   "credits": 50
+  },
+  {
+   "card": "75b005f6",
+   "credits": 50
+  },
+  {
+   "card": "13489018",
+   "credits": 50
+  },
+  {
+   "card": "42847a4d",
+   "credits": 50
+  },
+  {
+   "card": "bbb56d80",
+   "credits": 50
+  },
+  {
+   "card": "02d9f844",
+   "credits": 50
+  }
+ ],
+ "bg": "Plain flat very dark navy background",
+ "creditsTotal": 950
+}

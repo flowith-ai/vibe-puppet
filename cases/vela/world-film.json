@@ -1,0 +1,168 @@
+{
+ "title": "Vela · 360",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 9,
+ "background": {
+  "color": "#000"
+ },
+ "world": {
+  "src": "world/pano.webp",
+  "pole": 0.06,
+  "keys": [
+   {
+    "t": 0,
+    "yaw": -160,
+    "pitch": -90,
+    "fov": 118,
+    "d": 1
+   },
+   {
+    "t": 1.6,
+    "yaw": -100,
+    "pitch": -90,
+    "fov": 118,
+    "d": 1,
+    "ease": "linear"
+   },
+   {
+    "t": 4.6,
+    "yaw": -38,
+    "pitch": 6,
+    "fov": 92,
+    "d": 0.0,
+    "ease": "inOut"
+   },
+   {
+    "t": 9,
+    "yaw": -18,
+    "pitch": 4,
+    "fov": 88,
+    "d": 0,
+    "ease": "linear"
+   }
+  ]
+ },
+ "fx": {
+  "grade": {
+   "contrast": 1.05,
+   "saturation": 1.08
+  },
+  "bloom": {
+   "threshold": 0.95,
+   "strength": 0.5,
+   "blur": 8
+  },
+  "vignette": 0.25,
+  "particles": [
+   {
+    "kind": "sparkle",
+    "count": 18,
+    "colors": [
+     "#ffffff",
+     "#ffe6a8",
+     "#bfe6ff"
+    ],
+    "size": [
+     10,
+     30
+    ],
+    "speed": [
+     0,
+     -10
+    ],
+    "alpha": [
+     0.4,
+     1
+    ],
+    "twinkle": 0.7,
+    "layer": "front",
+    "seed": 8
+   }
+  ]
+ },
+ "lines": [],
+ "puppet": {
+  "src": "puppet",
+  "x": 540,
+  "y": 1260,
+  "scale": 0.66,
+  "seed": 6,
+  "t0": 4.7,
+  "alpha": [
+   {
+    "t": 4.7,
+    "a": 0
+   },
+   {
+    "t": 5.4,
+    "a": 1
+   }
+  ],
+  "rim": [
+   {
+    "from": [
+     0.9,
+     -0.5
+    ],
+    "color": "#8fe3ff",
+    "width": 9,
+    "strength": 0.7
+   },
+   {
+    "from": [
+     -0.8,
+     -0.7
+    ],
+    "color": "#ffd58a",
+    "width": 6,
+    "strength": 0.5
+   }
+  ]
+ },
+ "head": [
+  {
+   "t": 4.7,
+   "smile": 0,
+   "bounce": -40
+  },
+  {
+   "t": 5.4,
+   "bounce": 0,
+   "ease": "back"
+  },
+  {
+   "t": 5.9,
+   "smile": 0
+  },
+  {
+   "t": 6.2,
+   "smile": 1
+  },
+  {
+   "t": 7.4,
+   "smile": 1
+  },
+  {
+   "t": 7.7,
+   "smile": 0
+  },
+  {
+   "t": 8.2,
+   "wink": 0
+  },
+  {
+   "t": 8.35,
+   "wink": 1
+  },
+  {
+   "t": 8.7,
+   "wink": 1
+  },
+  {
+   "t": 8.85,
+   "wink": 0
+  }
+ ]
+}

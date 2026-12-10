@@ -3,13 +3,17 @@
 //   2. alignment: parts shifted by known amounts are put back exactly (cut/fit.mjs)
 //   3. lip-sync: synthetic vowels come back as the right mouth shapes (voice/visemes.mjs)
 //   4. determinism: the same frame rendered twice is pixel-identical, and frames differ when they should
+//   5. continuous mouth: jaw opening follows the vowel (A wide open, I/U less), lip form follows F2 (I wide, U round)
+//   6. tools: comic bubble wrapping keeps phrases whole, the loop-seam score, the beat tracker on a click track
 // Usage: npm test   (needs Chrome and ffmpeg)
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import sharp from 'sharp';
 import { resolveCues, timeMap } from '../film/cues.js';
-import { analyse } from '../voice/visemes.mjs';
+import { analyse, mouthTrack } from '../voice/visemes.mjs';
+import { fit as fitBubble, phrases } from '../comic/wrap.js';
+import { seamScore } from '../world/seam.mjs';
 
 let failed = 0;
 const ok = (cond, what, detail = '') => { console.log(`${cond ? '✓' : '✗'} ${what}${detail ? ' — ' + detail : ''}`); if (!cond) failed++; };
@@ -81,6 +85,15 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   ok(got.join('') === seq.join(''), 'synthetic vowels map to their mouth shapes', `${seq.join('')} → ${got.join('')}`);
   const closed = [0.1, 0.83, 1.53].every(t => at(t) === 'X');
   ok(closed, 'the mouth is shut in the pauses');
+  // 5. the continuous mouth on the same vowels: median opening and form over the middle of each vowel
+  const M = mouthTrack(pcm, { sr });
+  const mid = (arr, k) => { const t0 = (gap + k * (seg + gap)) / sr, v = []; for (let t = t0 + 0.12; t < t0 + seg / sr - 0.12; t += 0.01) v.push(arr[Math.round(t * M.rate)]); v.sort((a, b) => a - b); return v[v.length >> 1]; };
+  const op = Object.fromEntries(seq.map((v, k) => [v, mid(M.open, k)])), fm = Object.fromEntries(seq.map((v, k) => [v, mid(M.form, k)]));
+  const fmt = o => Object.entries(o).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(' ');
+  ok(op.A > 0.5 && op.A > op.I && op.A > op.U, 'the jaw opens most on A', fmt(op));
+  ok(fm.I > 0.2 && fm.U < -0.2 && fm.I > fm.A && fm.A > fm.U, 'lip form: I wide, U round', fmt(fm));
+  const pause = [0.12, 0.85, 1.55].map(t => M.open[Math.round(t * M.rate)]);
+  ok(pause.every(v => v < 0.05), 'the continuous mouth is shut in the pauses', pause.map(v => v.toFixed(2)).join(' '));
 }
 
 // 4. determinism ---------------------------------------------------------------------------------
@@ -91,6 +104,32 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   let same = 0, diff = 0; for (let i = 0; i < a.length; i++) { same += Math.abs(a[i] - b[i]); diff += Math.abs(a[i] - c[i]); }
   ok(same === 0, 'the same frame renders pixel-identical twice', `sum |Δ| = ${same}`);
   ok(diff / a.length > 0.2, 'different moments render differently', `mean |Δ| = ${(diff / a.length).toFixed(2)}`);
+}
+
+// 6. tools -----------------------------------------------------------------------------------------
+{
+  const text = '今晚想听歌，还是听我讲星星的故事？', w = fitBubble(text, 260, 200, 44, 20);
+  const bounds = new Set(); let n = 0; for (const p of phrases(text)) bounds.add(n += [...p].length);
+  let at = 0; const cuts = w.rows.slice(0, -1).map(r => at += [...r].length);
+  ok(w.rows.join('') === text && w.rows.length >= 2 && cuts.every(c => bounds.has(c)), 'bubble text wraps at phrase breaks', JSON.stringify(w.rows) + ` @${w.size}px`);
+  // a textured picture that loops (whole cycles across the width) vs the same texture cut short (a jump at the wrap)
+  const W = 400, H = 100, mk = (stretch, name) => { const r = (() => { let s = 7; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); })(), b = Buffer.alloc(W * H * 3);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x * stretch / W, v = 128 + 55 * Math.sin(2 * Math.PI * (7 * u + y / 40)) + 35 * Math.sin(2 * Math.PI * 13 * u) + 30 * (r() - 0.5); b.fill(Math.max(0, Math.min(255, Math.round(v))), (y * W + x) * 3, (y * W + x) * 3 + 3); }
+    return sharp(b, { raw: { width: W, height: H, channels: 3 } }).png().toFile(`.work/selftest/seam-${name}.png`); };
+  fs.mkdirSync('.work/selftest', { recursive: true }); await mk(1, 'loop'); await mk(0.93, 'cut');
+  const sa = await seamScore('.work/selftest/seam-loop.png'), sb = await seamScore('.work/selftest/seam-cut.png');
+  ok(sa.ratio < 1.6 && sb.ratio > 1.6, 'the seam score tells a loop from a cut', `${sa.ratio} vs ${sb.ratio}`);
+  // a click track at 120 BPM with louder low downbeats, starting at 0.3 s
+  const sr = 22050, secs = 12, pcm = new Float32Array(sr * secs);
+  for (let k = 0; 0.3 + k * 0.5 < secs - 0.1; k++) { const at = Math.round((0.3 + k * 0.5) * sr), down = k % 4 === 0; for (let n = 0; n < sr * 0.08; n++) pcm[at + n] += Math.exp(-n / (sr * 0.02)) * (down ? 0.9 * Math.sin(2 * Math.PI * 60 * n / sr) : 0.35 * Math.sin(2 * Math.PI * 1500 * n / sr)); }
+  const wav = '.work/selftest/clicks.wav', hdr = Buffer.alloc(44), data = Buffer.alloc(pcm.length * 2);
+  pcm.forEach((v, i) => data.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 32767))), i * 2));
+  hdr.write('RIFF', 0); hdr.writeUInt32LE(36 + data.length, 4); hdr.write('WAVEfmt ', 8); hdr.writeUInt32LE(16, 16); hdr.writeUInt16LE(1, 20); hdr.writeUInt16LE(1, 22); hdr.writeUInt32LE(sr, 24); hdr.writeUInt32LE(sr * 2, 28); hdr.writeUInt16LE(2, 32); hdr.writeUInt16LE(16, 34); hdr.write('data', 36); hdr.writeUInt32LE(data.length, 40);
+  fs.writeFileSync(wav, Buffer.concat([hdr, data]));
+  execFileSync('node', ['tools/beats.mjs', wav, '--json', '.work/selftest/beats.json'], { stdio: 'ignore' });
+  const bt = JSON.parse(fs.readFileSync('.work/selftest/beats.json', 'utf8'));
+  ok(Math.abs(bt.bpm - 120) <= 1.5, 'the beat tracker finds the tempo', `${bt.bpm} BPM`);
+  ok(bt.downbeats.length >= 4 && bt.downbeats.every(t => Math.abs(((t - 0.3) % 2 + 2) % 2) < 0.06 || Math.abs(((t - 0.3) % 2 + 2) % 2 - 2) < 0.06), 'downbeats land on the accented clicks', bt.downbeats.slice(0, 5).join(' '));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');

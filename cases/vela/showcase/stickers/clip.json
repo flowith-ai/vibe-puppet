@@ -1,0 +1,12 @@
+{
+ "frames": "frames",
+ "count": 66,
+ "fps": 30,
+ "len": 2.2,
+ "audio": null,
+ "size": [
+  1080,
+  1920
+ ],
+ "source": "stickers/wall.mjs"
+}
