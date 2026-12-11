@@ -18,12 +18,24 @@ export const loadTex = url => new Promise((res, rej) => loader.load(url, t => { 
 // Light: a point light (the pointer) shades the picture with normals from the depth map and glints, and its
 // shadows are marched through the depth map from each pixel to the light; the puppet's cut-out casts one too.
 // Reveal: nearest first, the picture appears from near to far behind a glowing contour (uReveal 1 → 0).
+// Each vertex's depth: on a smooth surface, the average around it (the depth map's noise would make surfaces
+// shimmer as the camera moves); at an edge, snapped to the near or the far side, whichever it is closer to, so
+// no vertex hangs in the air between the two (those make thin stretched streaks that are not torn).
 const RELIEF_VERT = `
-uniform sampler2D uDepth; uniform float uDNear; uniform float uDFar; uniform vec2 uFrame; uniform vec2 uOffset;
+uniform sampler2D uDepth; uniform vec2 uDTexel; uniform float uDNear; uniform float uDFar; uniform vec2 uFrame; uniform vec2 uOffset;
 out vec2 vUv; out vec2 vRest; out vec3 vPos;
+float vertexDepth(vec2 uv) {
+  float c = textureLod(uDepth, uv, 0.0).r, lo = c, hi = c, sum = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    float v = textureLod(uDepth, uv + vec2(float(i), float(j)) * uDTexel * 1.5, 0.0).r;
+    lo = min(lo, v); hi = max(hi, v); sum += v;
+  }
+  if (hi - lo < 0.035) return sum / 9.0;
+  return c - lo < hi - c ? lo : hi;
+}
 void main() {
   vUv = uv;
-  float D = mix(uDFar, uDNear, textureLod(uDepth, uv, 0.0).r);
+  float D = mix(uDFar, uDNear, vertexDepth(uv));
   vec2 f = (uv - 0.5) * uFrame + uOffset;
   vRest = f;
   vec4 wp = modelMatrix * vec4(f * D, -D, 1.0);
@@ -56,7 +68,7 @@ void main() {
   if (uTear > 0.5) {
     // how much of the picture (at rest) one screen pixel covers: 1 where nothing stretches, ≪ 1 across a gap
     vec2 ex = dFdx(vRest) * uPxPerUnit, ey = dFdy(vRest) * uPxPerUnit;
-    a *= smoothstep(0.12, 0.32, abs(ex.x * ey.y - ex.y * ey.x));
+    a *= smoothstep(0.4, 0.7, abs(ex.x * ey.y - ex.y * ey.x));
   }
   if (a < 0.004) discard;
   // depth of field: farther from the focus distance, blurrier (a mip bias)
@@ -66,22 +78,23 @@ void main() {
   float recv = smoothstep(0.07, 0.2, d);   // the sky is at infinity: the light neither reaches it nor shades it
   if (uLightK > 0.0 && recv > 0.0) {
     vec3 P = posAt(vUv, 0.0);
-    // normals from a softened depth map, so edges catch the light as a rim instead of a seam
-    vec2 e = uTexel * 5.0;
-    vec3 dx = posAt(vUv + vec2(e.x, 0.0), 2.5) - posAt(vUv - vec2(e.x, 0.0), 2.5);
-    vec3 dy = posAt(vUv + vec2(0.0, e.y), 2.5) - posAt(vUv - vec2(0.0, e.y), 2.5);
-    vec3 N = normalize(mix(normalize(cross(dx, dy)), vec3(0.0, 0.0, 1.0), 0.2));
     vec3 L = uLightPos - P; float dist = length(L); vec3 l = L / dist;
-    float diff = max((dot(N, l) + 0.25) / 1.25, 0.0);
     float att = 1.0 / (1.0 + (dist / uLightR) * (dist / uLightR));
+    if (uLightK * att > 0.015) {   // far from the light it adds nothing worth the work
+    // normals from a softened depth map, so edges catch the light as a rim instead of a seam
+    vec2 e = uTexel * 8.0;
+    vec3 dx = posAt(vUv + vec2(e.x, 0.0), 3.2) - posAt(vUv - vec2(e.x, 0.0), 3.2);
+    vec3 dy = posAt(vUv + vec2(0.0, e.y), 3.2) - posAt(vUv - vec2(0.0, e.y), 3.2);
+    vec3 N = normalize(mix(normalize(cross(dx, dy)), vec3(0.0, 0.0, 1.0), 0.25));
+    float diff = max((dot(N, l) + 0.25) / 1.25, 0.0);
     vec3 V = normalize(uCam - P), Hh = normalize(l + V);
     float lum = dot(albedo, vec3(0.299, 0.587, 0.114));
     float spec = pow(max(dot(N, Hh), 0.0), 28.0) * smoothstep(0.4, 0.9, lum);
     float occ = 0.0;
-    if (uShadow > 0.5) {
+    if (uShadow > 0.5 && uLightK * att > 0.06) {
       // from a little off the surface (no self-shadowing), with a fixed offset (noise reads as grain on lit things)
       vec3 P0 = P + N * 0.18;
-      float j = 0.5 + 0.6 * (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5);   // a little interleaved jitter: no bands
+      float j = 0.5 + 0.35 * (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5);   // a little interleaved jitter: no bands
       for (int i = 0; i < SHADOW_STEPS; i++) {
         float s = (float(i) + j) / float(SHADOW_STEPS);
         vec3 Q = mix(P0, uLightPos, 0.03 + s * 0.94);
@@ -101,6 +114,7 @@ void main() {
     }
     float sh = 1.0 - occ * 0.88;
     col += recv * (albedo * uLightColor * (uLightK * diff * att * sh) + uLightColor * (uSpec * spec * att * sh));
+    }
   }
   float l2 = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l2), col, uSat) * uTint * uBright;
@@ -115,7 +129,7 @@ export function reliefPlane(map, depth, o = {}) {
     glslVersion: THREE.GLSL3, vertexShader: RELIEF_VERT, fragmentShader: RELIEF_FRAG.replace(/SHADOW_STEPS/g, String(o.steps || 20)),
     transparent: true, depthTest: false, depthWrite: false,
     uniforms: {
-      uMap: { value: map }, uDepth: { value: depth }, uTexel: { value: new THREE.Vector2(1 / img.width, 1 / img.height) },
+      uMap: { value: map }, uDepth: { value: depth }, uTexel: { value: new THREE.Vector2(1 / img.width, 1 / img.height) }, uDTexel: { value: new THREE.Vector2(1 / depth.image.width, 1 / depth.image.height) },
       uDNear: { value: o.near ?? 5 }, uDFar: { value: o.far ?? 26 }, uFrame: { value: new THREE.Vector2(1, 1) }, uOffset: { value: new THREE.Vector2(0, 0) },
       uOpacity: { value: 1 }, uFocus: { value: 8 }, uDof: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uBright: { value: 1 }, uSat: { value: 1 },
       uSlice: { value: new THREE.Vector2(...(o.slice || [0, 1])) }, uEdge: { value: new THREE.Vector2(...(o.edge || [0, 0])) },

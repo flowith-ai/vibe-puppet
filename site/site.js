@@ -62,7 +62,7 @@ renderer.outputColorSpace = THREE.LinearSRGBColorSpace;   // pictures pass throu
 THREE.ColorManagement.enabled = false;
 const composer = new Composer(renderer);
 let W = innerWidth, H = innerHeight;
-const DPR = Math.min(2, devicePixelRatio || 1);
+const DPR = Math.min(demo ? 2 : 1.5, devicePixelRatio || 1);   // live: 1.5× is sharp enough for the 3D and keeps it smooth (the type is DOM)
 renderer.setPixelRatio(DPR); renderer.setSize(W, H, false);
 composer.setSize(Math.round(W * DPR), Math.round(H * DPR));
 const TRANS = { making: ['Blueprint', { paper: [0.02, 0.05, 0.12, 1], ink: [0.62, 0.86, 1, 1], grid: 0.4 }], profile: ['Ascii', { colored: false, ink: [0.62, 0.86, 1, 1], background: [0.02, 0.024, 0.05, 1], cellSize: 0.028 }],
@@ -159,7 +159,7 @@ if (!demo) {
 }
 
 // ---------- the frame ----------
-let now = 0, lastY = 0, fno = 0;
+let now = 0, lastY = 0, fno = 0, seeking = false;
 const vec = new THREE.Vector3();
 const fmt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(3);
 function frame(t, dt, y) {
@@ -167,7 +167,7 @@ function frame(t, dt, y) {
   const st = state(y), vel = (y - lastY) / Math.max(1e-3, dt) / H; lastY = y;
   const want = gyro || ptr.raw;
   for (let i = 0; i < 2; i++) ptr.s[i] += (want[i] - ptr.s[i]) * Math.min(1, dt * 4);
-  const c = { pointer: ptr.s, Hpx: H * DPR, intro: t, worldDrag, cardTilt: cardTiltDemo };
+  const c = { pointer: ptr.s, Hpx: H * DPR, intro: t, worldDrag, cardTilt: cardTiltDemo, dt, jump: seeking };
   const draw = [st.a]; if (st.b >= 0) draw.push(st.b);
   const view = [];
   for (const i of draw) {
@@ -301,6 +301,7 @@ if (demo) {
   window.seek = f => {
     const t = f / FPS;
     if (f <= last) { lastY = yAt(t); }
+    seeking = f !== last + 1;   // a jump in the recording (stills): no gliding from where it was
     const y = Math.round(yAt(t));
     window.scrollTo(0, y);
     // pointer: wanders over the hero, clicks her, then tilts the card, drags the world

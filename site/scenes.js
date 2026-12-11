@@ -94,10 +94,15 @@ export async function buildHero(S, base, src, mode) {
   // the depth map on the CPU (small): where the light may float, and the survey's distances
   const dw = 256, dh = Math.round(256 / frameAspect), dpx = await pixels(`${base}/${depUrl}`, dw, dh);
   const depthAt = (x, y) => dpx[(clamp(Math.round(y * (dh - 1)), 0, dh - 1) * dw + clamp(Math.round(x * (dw - 1)), 0, dw - 1)) * 4] / 255;
+  // the same, blurred (≈ 5 % of the width): where the light floats should not jump as the pointer crosses an edge
+  const soft = new Float32Array(dw * dh); { const r = 6, t = new Float32Array(dw * dh);
+    for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) { let a = 0, n = 0; for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < dw) { a += dpx[(y * dw + xx) * 4]; n++; } } t[y * dw + x] = a / n / 255; }
+    for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) { let a = 0, n = 0; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < dh) { a += t[yy * dw + x]; n++; } } soft[y * dw + x] = a / n; } }
+  const softAt = (x, y) => soft[clamp(Math.round(y * (dh - 1)), 0, dh - 1) * dw + clamp(Math.round(x * (dw - 1)), 0, dw - 1)];
 
   const planes = [], lit = [];
   const add = (m, isLit) => { scene.add(m); planes.push(m); if (isLit) lit.push(m); return m; };
-  const steps = wide ? 20 : 14, o = { near: DN, far: DF, cell: 4, shadow: true, steps, pup: src.tex };
+  const steps = wide ? 16 : 12, o = { near: DN, far: DF, cell: wide ? 3 : 4, shadow: true, steps, pup: src.tex };
   // the layers behind, farthest first: they only show through tears, so no shadows there
   for (let i = 0; i < backs.length; i++) add(reliefPlane(bk[i * 2], bk[i * 2 + 1], { near: DN, far: DF, cell: 6, order: -10 + i }), true);
   const tT = M.behindTitle ?? 0.1;
@@ -164,6 +169,7 @@ export async function buildHero(S, base, src, mode) {
   const paw = 48, pah = Math.round(48 / src.aspect), pa = await pixels(src.app.canvas, paw, pah);
   const onHer = (u, v) => u > 0 && u < 1 && v > 0 && v < 1 && pa[(Math.floor(v * pah) * paw + Math.floor(u * paw)) * 4 + 3] > 128;
   const light = new THREE.Vector3(), tmp = new THREE.Vector3();
+  let lightD = null;
   const ambRest = M.ambient ?? H.ambient ?? 0.54;
   const state = { light, intro: 0, survey: 0 };
   function update(t, p, c) {
@@ -178,7 +184,7 @@ export async function buildHero(S, base, src, mode) {
     const zoom = 1 + 0.9 * e;
     camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) / zoom)); camera.updateProjectionMatrix();
     const io = wide ? [1.3, 0.5, 2.4, 0.6] : [0.55, 0.35, 1.5, 0.25];   // where the intro starts (aside, above, back) and looks
-    camera.position.set(px * 0.12 + idle[0] - (1 - k0) * io[0], -py * 0.08 + idle[1] + (1 - k0) * io[1], -0.22 * e + (1 - k0) * io[2] + ok * 0.35);
+    camera.position.set(px * 0.1 + idle[0] - (1 - k0) * io[0], -py * 0.06 + idle[1] + (1 - k0) * io[1], -0.22 * e + (1 - k0) * io[2] + ok * 0.35);
     camera.lookAt((1 - k0) * io[3], faceY * e, -Dp);
     const pxu = c.Hpx / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     // the light: on the pointer's line of sight, at most DL away, and always a little in front of what is there
@@ -187,8 +193,10 @@ export async function buildHero(S, base, src, mode) {
     const ux = F ? fx / F.fw + 0.5 : 0.5, uy = F ? 0.5 - (fy - F.oy) / F.fh : 0.5;
     // it floats a little in front of whatever is under the pointer (her, or the room), so it pools on it
     const r0 = pmesh.userData.rest, hu = F ? (fx * Dp - r0.x) / r0.w + 0.5 : -1, hv = F ? 0.5 - (fy * Dp - r0.y) / r0.h : -1;
-    const surf = onHer(hu, hv) ? Dp : Dof(depthAt(ux, uy));
-    const DL = clamp(surf - (M.lightGap ?? 1.6), 6.2, 22);
+    const surf = onHer(hu, hv) ? Dp : Dof(softAt(ux, uy));
+    const want = clamp(surf - (M.lightGap ?? 1.6), 6.2, 22);
+    lightD = lightD == null || c.jump ? want : lightD + (want - lightD) * Math.min(1, (c.dt ?? 1 / 30) * 3.5);   // glides, never jumps
+    const DL = lightD;
     light.set(fx * DL, fy * DL, -DL);
     const introLight = ss(0.2, 1.0, it), amb = lerp(0.1, ambRest, ss(0.95, 2.3, it));
     const reveal = lerp(1.02, -0.03, ss(0.9, 1.95, it));
@@ -220,8 +228,9 @@ export async function buildHero(S, base, src, mode) {
       const spread = 1 + out * 0.6, D = Dt;
       L.mesh.position.set((L.rest.x * spread) * D, (L.rest.y - (1 - k) * L.rest.h * 0.6 + out * L.rest.h * (0.25 + 0.12 * i)) * D, -D + out * (i - (letters.length - 1) / 2) * 0.8);
       L.mesh.scale.set(L.rest.w * D, L.rest.h * D, 1);
-      L.mesh.material.uniforms.uOpacity.value = clamp(k, 0, 1) * (1 - out * 0.9) * (1 - ok * 0.75);
-      L.mesh.material.uniforms.uBlur.value = (1 - k) * 4 + out * 3;
+      // a glow in the sky rather than a slab: translucent and a little soft (a tear in the dome then shows a hint of it)
+      L.mesh.material.uniforms.uOpacity.value = clamp(k, 0, 1) * (1 - out * 0.9) * (1 - ok * 0.75) * (H.titleOpacity ?? 0.62);
+      L.mesh.material.uniforms.uBlur.value = (1 - k) * 4 + out * 3 + 0.6;
       L.mesh.material.uniforms.uTint.value.setScalar(lerp(1, 0.82, ss(1.8, 2.6, it)));   // in the sky, dimmed with the room
     });
     for (const q of [back, front]) { q.material.uniforms.uTime.value = t; q.material.uniforms.uScale.value = c.Hpx / 1080 * 1.1; q.material.uniforms.uOpacity.value = ss(1.2, 2.2, it); }
