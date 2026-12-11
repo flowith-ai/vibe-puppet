@@ -232,6 +232,7 @@ async function poseAll(t, last) {
     P.gazeX = track(keys, t, 'gx', 0); P.gazeY = track(keys, t, 'gy', 0);
     // life: how alive the idle motion is (0 = frozen like the original picture, 1 = normal)
     const amp = track(keys, t, 'life', 1);
+    P.idle = amp; // the wings' and the halo's idle drift too
     a.pup.wind = track(keys, t, 'wind', a.A.wind ?? 1);
     const Q = lifeAt(t, a.life, { ...DEFAULT_PARAMS(), viseme: 'X' });
     for (const k of ['breath', 'bodyRoll', 'yaw', 'pitch', 'roll', 'gazeX', 'gazeY']) P[k] += Q[k] * amp;

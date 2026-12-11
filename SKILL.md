@@ -27,6 +27,11 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
 3. `node cut/fit.mjs cases/<n>/puppet` → `qa.json` must say `pass` (mean error < 14); look at `qa.png`. Redo a flagged part: `--redo face_base`, then fit again.
 4. `node cut/build-rig.mjs cases/<n>/puppet` (it logs which open mouth it chose and how much of the face it took from the picture), then
    `node tools/pose-sheet.mjs cases/<n>` and **look at the sheet**: the mouth opens on the lips at 30/60/100 %, blink and wink close, happy eyes, head turns show no skin above the hair.
+   For a detailed picture (make-up around the eyes, wings, a halo, long hair) add `--lock`: the eyes, brows and lips are cut from the picture
+   itself (the upper lid comes down to blink, the make-up stays on the face) and every pixel that shows at rest is made the picture's, so the
+   rig at rest matches the picture to within compression (check: render a still with `life: 0, wind: 0` and diff it against `master.png`).
+   The model's parts then only supply what is hidden until the rig moves. `layers.json` `{ "z": { "wings": 1.5, "halo": -1 } }` restacks
+   parts the character wears differently (wings draped over the back hair, a halo that passes behind the head).
    If the open mouth reads as a grin or a gape (common on calm, cool or low-voiced characters), rig the lips instead: `node cut/lips.mjs cases/<n>/puppet [--open 0.2]`
    splits the closed mouth at its line (upper lip stays, lower lip drops, the inside shows; `--off` undoes it). Look at the sheet again, then score it with a
    locked-off copy of the film (`cases/shen/lipsync-test.json`): correlation above 0.8, never open in silence.

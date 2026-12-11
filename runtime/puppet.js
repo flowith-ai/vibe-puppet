@@ -46,12 +46,13 @@ export class Puppet extends Container {
       const t = tex[p.id];
       if (['eyeWhite', 'iris', 'lash', 'eyesClosed', 'eyesHappy'].includes(p.role)) {
         const s = new Sprite(t);
-        s.anchor.set(0.5, p.role === 'eyesClosed' || p.role === 'eyesHappy' ? 0.5 : 0.38);
+        // with split lids (data.lids) the white closes towards its lower edge, where the lower lid stays
+        s.anchor.set(0.5, p.role === 'eyesClosed' || p.role === 'eyesHappy' ? 0.5 : p.role === 'eyeWhite' && data.lids ? 0.92 : 0.38);
         const it = { p, s, rigid: true, rest: [p.x + p.w * 0.5, p.y + p.h * s.anchor.y] };
         this.addChild(s); this.items.push(it);
       } else {
-        const isHair = p.role === 'hair', soft = isHair || p.role === 'wings';
-        const vx = soft ? 14 : p.lip ? 16 : 8, vy = soft ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
+        const isHair = p.role === 'hair', soft = isHair || p.role === 'wings', warpFace = p.role === 'face' && data.faceDepth;
+        const vx = soft || warpFace ? 14 : p.lip ? 16 : 8, vy = soft || warpFace ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
         const m = new MeshPlane({ texture: t, verticesX: vx, verticesY: vy });
         m.autoResize = false;
         const pos = m.geometry.positions;
@@ -77,7 +78,9 @@ export class Puppet extends Container {
       const iris = this.items.find(i => i.p.id === `iris_${side}`);
       if (white && iris) {
         const mk = new Sprite(white.s.texture); mk.anchor.copyFrom(white.s.anchor);
-        this.addChild(mk); iris.s.mask = mk; this.masks[side] = { mk, white };
+        // the white's alpha clips the iris (Pixi's default reads the mask's red channel, which dims the iris to the
+        // white's brightness)
+        this.addChild(mk); iris.s.setMask({ mask: mk, channel: 'alpha' }); this.masks[side] = { mk, white };
       }
     }
     // mouth shapes the rig lacks fall back to the nearest one it has
@@ -99,6 +102,21 @@ export class Puppet extends Container {
       const c = closed.p, o = pick.p;
       this.mouth = { closed, open: pick, cx: c.x + c.w / 2, line: c.y + c.h * 0.5, wClosed: c.w, ow: o.w, oh: o.h, ocx: o.x + o.w / 2, otop: o.y, corners: data.mouth?.corners };
       for (const it of this.items) if (it.p.viseme !== undefined && it !== closed && it !== pick) it.m.visible = false;
+    }
+    // faceDepth (rigs cut from the picture): the middle of the face (eyes, nose, mouth and the make-up around them)
+    // turns with the features instead of staying flat under them; the outline, ears and jaw stay put
+    if (data.faceDepth) {
+      const R = data.pivots.faceRadius, eL = data.eyes.l, eR = data.eyes.r;
+      const cx = eL && eR ? (eL[0] + eR[0]) / 2 : data.pivots.head[0], cy = (eL && eR ? (eL[1] + eR[1]) / 2 : data.pivots.head[1]) + R * 0.22;
+      const ss = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+      for (const it of this.items) {
+        if (it.p.role !== 'face' || !it.rest) continue;
+        it.dv = new Float32Array(it.rest.length / 2);
+        for (let v = 0; v < it.dv.length; v++) {
+          const u = Math.hypot((it.rest[v * 2] - cx) / (R * 0.78), (it.rest[v * 2 + 1] - cy) / (R * 0.98));
+          it.dv[v] = it.p.depth + (data.faceDepth - it.p.depth) * (1 - ss(0.38, 1, u));
+        }
+      }
     }
     this.happy = this.items.find(i => i.p.role === 'eyesHappy');
     this.params = DEFAULT_PARAMS();
@@ -179,7 +197,7 @@ export class Puppet extends Container {
 
   resetPhysics() { this.time = 0; for (const s of this.sim.values()) Object.assign(s, { ox: 0, oy: 0, vx: 0, vy: 0, last: null }); }
   impulse(dx, dy) { for (const s of this.sim.values()) { s.vx += dx; s.vy += dy; } }
-  setIrisMask(on) { for (const side in this.masks) { const iris = this.items.find(i => i.p.id === `iris_${side}`); if (iris) iris.s.mask = on ? this.masks[side].mk : null; this.masks[side].mk.visible = on; } this._maskOn = on; }
+  setIrisMask(on) { for (const side in this.masks) { const iris = this.items.find(i => i.p.id === `iris_${side}`); if (iris) { if (on) iris.s.setMask({ mask: this.masks[side].mk, channel: 'alpha' }); else iris.s.mask = null; } this.masks[side].mk.visible = on; } this._maskOn = on; }
 
   pose(P, dt = 1 / 30) {
     this.params = P; this.time += dt;
@@ -188,18 +206,21 @@ export class Puppet extends Container {
     for (const it of this.items) {
       const p = it.p;
       if (it.rigid) {
-        let [rx, ry] = it.rest;
-        if (p.role === 'iris') { const e = this.data.eyes.size; rx += P.gazeX * e * 0.16; ry += P.gazeY * e * 0.1; }
-        const [x, y] = this.warp(rx, ry, p.depth, 'head', P);
-        it.s.position.set(x, y);
-        it.s.rotation = P.roll + P.bodyRoll;
         // per-eye blink (a wink shuts one side); smile swaps in the happy closed eyes when the rig has them
         const side = /_l$/.test(p.id) ? 'l' : /_r$/.test(p.id) ? 'r' : null;
         const bl = Math.max(P.blink, side === 'l' ? -Math.min(0, P.wink || 0) : side === 'r' ? Math.max(0, P.wink || 0) : 0);
+        let [rx, ry] = it.rest;
+        if (p.role === 'iris') { const e = this.data.eyes.size; rx += P.gazeX * e * 0.16; ry += P.gazeY * e * 0.1; }
+        if (p.eyelid === 'upper') ry += bl * (p.drop || 0);
+        const [x, y] = this.warp(rx, ry, p.depth, 'head', P);
+        it.s.position.set(x, y);
+        it.s.rotation = P.roll + P.bodyRoll;
         const happy = this.happy && (P.smile || 0) > 0.5, shut = bl > 0.62;
         const open = p.role !== 'eyesClosed' && p.role !== 'eyesHappy';
         it.s.visible = p.role === 'eyesHappy' ? happy : happy ? false : open ? !shut : shut;
-        it.s.scale.set(1 - Math.abs(P.yaw) * 0.08, open ? 1 - bl * 0.9 : 1);
+        // closing: the white (which clips the iris) and the lashes narrow; the iris keeps its shape and is covered
+        const sy = !open || p.role === 'iris' || p.eyelid === 'lower' ? 1 : p.eyelid === 'upper' ? 1 - bl * 0.3 : this.data.lids ? 1 - bl * 0.95 : 1 - bl * 0.9;
+        it.s.scale.set(1 - Math.abs(P.yaw) * 0.08, sy);
         continue;
       }
       let unfold = 1;
@@ -238,8 +259,8 @@ export class Puppet extends Container {
       // wings open and close slowly about their root between the shoulder blades; a halo floats
       const R = this.data.pivots.faceRadius;
       const wing = p.role === 'wings' ? { rx: this.data.pivots.head[0], ry: this.data.pivots.neck[1] + R * 0.5, half: p.w / 2,
-        a: 0.03 * Math.sin(T * 2 * Math.PI / 4.8) + P.breath * 0.012 + 0.16 * (P.flap || 0) } : null;
-      const haloDy = p.role === 'halo' ? -R * (0.035 * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
+        a: 0.03 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 4.8) + P.breath * 0.012 + 0.16 * (P.flap || 0) } : null;
+      const haloDy = p.role === 'halo' ? -R * (0.035 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy + haloDy;
         if (wing) {
@@ -260,7 +281,13 @@ export class Puppet extends Container {
           x = pxn + ax * Math.cos(g) - ay * Math.sin(g) + (st.ox + wind) * w;
           y = pyn + ax * Math.sin(g) + ay * Math.cos(g) + st.oy * w * 0.6;
         }
-        const [wx, wy] = this.warp(x, y, p.depth, p.group, P);
+        let [wx, wy] = this.warp(x, y, it.dv ? it.dv[v] : p.depth, p.group, P);
+        // long hair (data.hangHair): below the chin it hangs from the shoulders, so a turn of the head moves its
+        // ends less (the strands over the chest and arms stay with the body instead of sliding over it)
+        if (this.data.hangHair && p.role === 'hair') {
+          const ny = this.data.pivots.neck[1], R = this.data.pivots.faceRadius, k = clamp(1 - (r[i + 1] - ny) / (R * 2.2), 0.2, 1);
+          if (k < 1) { const [bx, by] = this.warp(x, y, 0, 'body', P); wx = bx + (wx - bx) * k; wy = by + (wy - by) * k; }
+        }
         o[i] = wx; o[i + 1] = wy;
       }
       it.m.geometry.positions = o;

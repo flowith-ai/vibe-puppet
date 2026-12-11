@@ -252,8 +252,8 @@ for (const [n, ref] of Object.entries(DRAWN_NEW)) {
 // part, hidden at rest and shown when things move, keeps the model's painting, first tone-matched to the master
 // (gain and offset per channel) so the two meet without a seam. Each outfit is matched to its own master.
 {
-  const REST = ['wings', 'back_hair', 'body', 'front_hair', 'halo', 'eye_whites', 'irises'];
-  const STACK = ['wings', 'back_hair', 'body', 'face_base', 'eye_whites', 'irises', 'lashes', 'brows', 'mouth_X', 'front_hair', 'halo'];
+  const REST = ['wings', 'back_hair', 'body', 'front_hair', 'halo', 'eye_whites', 'irises', 'head_wings', 'third_eye'];
+  const STACK = ['wings', 'back_hair', 'body', 'face_base', 'head_wings', 'eye_whites', 'irises', 'lashes', 'brows', 'mouth_X', 'front_hair', 'halo', 'third_eye'];
   const outfits = ['', ...new Set(names.filter(n => n.includes('@')).map(outfitOf))];
   const boxBlur = (a, r) => { const t = new Float32Array(W * H), o = new Float32Array(W * H);
     for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x < W; x++) { if (x + r < W) s += a[y * W + x + r]; if (x - r - 1 >= 0) s -= a[y * W + x - r - 1]; if (x >= 0) t[y * W + x] = s / (2 * r + 1); } }
@@ -310,7 +310,7 @@ for (const n of names) {
 }
 
 // recompose with open eyes and closed mouth, compare with the master where the rig draws
-const ORDER = ['wings', 'back_hair', 'body', 'face_base', 'eye_whites', 'irises', 'lashes', 'brows', 'mouth_X', 'front_hair', 'halo'];
+const ORDER = ['wings', 'back_hair', 'body', 'face_base', 'head_wings', 'eye_whites', 'irises', 'lashes', 'brows', 'mouth_X', 'front_hair', 'halo', 'third_eye'];
 const comp = Buffer.alloc(W * H * 4);
 for (const n of ORDER) {
   const d = parts[n]; if (!d) continue;

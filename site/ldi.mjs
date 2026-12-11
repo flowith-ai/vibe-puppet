@@ -11,7 +11,7 @@
 import sharp from 'sharp';
 
 // push-pull: fill V (C channels) where conf = 0 from the pixels where conf = 1
-function pushPull(V, conf, W, H, C) {
+export function pushPull(V, conf, W, H, C) {
   const levels = [{ V, conf, w: W, h: H }];
   while (levels.at(-1).w > 1 || levels.at(-1).h > 1) {
     const L = levels.at(-1), w = Math.max(1, Math.ceil(L.w / 2)), h = Math.max(1, Math.ceil(L.h / 2));
@@ -45,7 +45,7 @@ function pushPull(V, conf, W, H, C) {
 }
 
 // a box blur (three passes ≈ Gaussian) of the repainted pixels only; the picture's own pixels stay as they are
-function smoothHoles(V, hole, W, H, C, r) {
+export function smoothHoles(V, hole, W, H, C, r) {
   const tmp = new Float32Array(V.length), src = new Float32Array(V);
   const pass = (from, to, horiz) => {
     const n = horiz ? W : H, lines = horiz ? H : W, acc = new Float64Array(C);

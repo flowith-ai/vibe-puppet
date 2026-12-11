@@ -1,0 +1,438 @@
+// Make the rig at rest match its picture, pixel for pixel.
+// The image model redraws each part instead of copying it: a wing loses a lobe, a lash line moves down 10 px, a halo
+// is painted whole in front of the hair it went behind, eye make-up turns into plain skin. Aligning the parts
+// (fit.mjs) cannot fix a redraw. These two steps take what shows at rest from the picture itself, and keep the
+// model's painting only where nothing shows until the rig moves (under the hair, under an eyelid, behind a wing).
+//
+//  facesFromPicture: the eyes, brows and mouth cut out of the picture. The eye opening is measured on the picture
+//    (white of the eye and iris, convex like an almond); lashes, brows and lips are the picture minus a clean plate
+//    (the skin around them filled in), so a blink or a brow lift shows skin and make-up under them, not a copy.
+//  lockRest: for every pixel where the rig at rest still differs from the picture, give the pixel to the part the
+//    picture shows there (the top part, or a lower one whose colour matches where an upper one covers it by
+//    mistake), clear the parts above it, and take its colour from the picture; pixels no part covers (a wing lobe
+//    the model left out) go to the part around them whose colour they share.
+import { pushPull, smoothHoles } from '../site/ldi.mjs';
+
+// ---------- masks on a W×H grid (Uint8Array 0/1) ----------
+// chamfer distance (3-4) to the nearest set pixel, in pixels ×3
+function dist(mask, W, H) {
+  const INF = 1e9, d = new Float32Array(W * H);
+  for (let p = 0; p < W * H; p++) d[p] = mask[p] ? 0 : INF;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x; let v = d[p]; if (!v) continue;
+    if (x > 0) v = Math.min(v, d[p - 1] + 3);
+    if (y > 0) { v = Math.min(v, d[p - W] + 3); if (x > 0) v = Math.min(v, d[p - W - 1] + 4); if (x < W - 1) v = Math.min(v, d[p - W + 1] + 4); }
+    d[p] = v;
+  }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+    const p = y * W + x; let v = d[p]; if (!v) continue;
+    if (x < W - 1) v = Math.min(v, d[p + 1] + 3);
+    if (y < H - 1) { v = Math.min(v, d[p + W] + 3); if (x < W - 1) v = Math.min(v, d[p + W + 1] + 4); if (x > 0) v = Math.min(v, d[p + W - 1] + 4); }
+    d[p] = v;
+  }
+  return d;
+}
+export const grow = (m, W, H, r) => { if (r <= 0) return m.slice(); const d = dist(m, W, H), o = new Uint8Array(W * H); for (let p = 0; p < W * H; p++) o[p] = d[p] <= 3 * r ? 1 : 0; return o; };
+export const shrink = (m, W, H, r) => { const inv = new Uint8Array(W * H); for (let p = 0; p < W * H; p++) inv[p] = m[p] ? 0 : 1; const g = grow(inv, W, H, r); for (let p = 0; p < W * H; p++) inv[p] = g[p] ? 0 : 1; return inv; };
+// connected components (8-neighbour) of a mask: labels (0 = none) and the pixel lists
+function components(m, W, H) {
+  const lab = new Int32Array(W * H), comps = [];
+  for (let s = 0; s < W * H; s++) {
+    if (!m[s] || lab[s]) continue;
+    const id = comps.length + 1, px = [s]; lab[s] = id;
+    for (let k = 0; k < px.length; k++) {
+      const p = px[k], x = p % W, y = (p / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+        const q = Y * W + X; if (m[q] && !lab[q]) { lab[q] = id; px.push(q); }
+      }
+    }
+    comps.push(px);
+  }
+  return { lab, comps };
+}
+// convex hull (monotone chain) of points, filled into a mask
+function fillHull(pts, W, H, out) {
+  if (pts.length < 3) return;
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length >= 2 && cr(lo.at(-2), lo.at(-1), p) <= 0) lo.pop(); lo.push(p); }
+  for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up.at(-2), up.at(-1), p) <= 0) up.pop(); up.push(p); }
+  const hull = lo.slice(0, -1).concat(up.slice(0, -1));
+  let y0 = H, y1 = 0; for (const [, y] of hull) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(H - 1, Math.ceil(y1)); y++) {
+    let a = Infinity, b = -Infinity;
+    for (let i = 0; i < hull.length; i++) {
+      const [x1, ya] = hull[i], [x2, yb] = hull[(i + 1) % hull.length];
+      if ((ya <= y && yb >= y) || (yb <= y && ya >= y)) {
+        if (ya === yb) { a = Math.min(a, x1, x2); b = Math.max(b, x1, x2); } else { const x = x1 + (y - ya) * (x2 - x1) / (yb - ya); a = Math.min(a, x); b = Math.max(b, x); }
+      }
+    }
+    for (let x = Math.max(0, Math.ceil(a)); x <= Math.min(W - 1, Math.floor(b)); x++) out[y * W + x] = 1;
+  }
+}
+
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const hueSat = (r, g, b) => {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), c = mx - mn;
+  let h = 0; if (c) h = mx === r ? ((g - b) / c) % 6 : mx === g ? (b - r) / c + 2 : (r - g) / c + 4;
+  return [(h * 60 + 360) % 360, mx ? c / mx : 0, mx];
+};
+
+// ---------- the face features, from the picture ----------
+// raw: { name: RGBA Buffer (full canvas) }, m: the picture as RGBA, both W×H. Changes raw in place.
+export function facesFromPicture(raw, m, W, H, midX, log = console.error) {
+  const need = ['face_base', 'eye_whites', 'irises', 'lashes'];
+  if (need.some(n => !raw[n])) return null;
+  // work in a window around the face
+  let bx0 = W, by0 = H, bx1 = 0, by1 = 0;
+  const fb = raw.face_base;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (fb[(y * W + x) * 4 + 3] > 128) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+  const pad = 40; bx0 = Math.max(0, bx0 - pad); by0 = Math.max(0, by0 - pad); bx1 = Math.min(W - 1, bx1 + pad); by1 = Math.min(H - 1, by1 + pad);
+  const w = bx1 - bx0 + 1, h = by1 - by0 + 1, N = w * h, G = p => ((by0 + ((p / w) | 0)) * W + bx0 + (p % w));
+  const A = (n, t = 64) => { const o = new Uint8Array(N); const d = raw[n]; if (!d) return o; for (let p = 0; p < N; p++) o[p] = d[G(p) * 4 + 3] > t ? 1 : 0; return o; };
+  const M = new Float32Array(N * 3); for (let p = 0; p < N; p++) { const i = G(p) * 4; M[p * 3] = m[i]; M[p * 3 + 1] = m[i + 1]; M[p * 3 + 2] = m[i + 2]; }
+  const ew = A('eye_whites'), ir = A('irises', 128), la = A('lashes'), br = A('brows'), mx = A('mouth_X'), fh = A('front_hair', 128);
+  const midL = midX - bx0;
+
+  // the eye opening: an almond (convex) around the model's eye white and what the picture surely shows inside the
+  // eye (the iris, the lit white of the eye). The white in shadow under the lid is as dark as the lash line, so
+  // colour alone cannot find the opening; the lash part drawn over its rim covers the difference.
+  const seed = grow(Uint8Array.from(ew, (v, p) => v | ir[p]), w, h, 8), irGate = grow(ir, w, h, 4);
+  const cand = new Uint8Array(N);
+  for (let p = 0; p < N; p++) {
+    if (!seed[p]) continue;
+    const [hu, s, v] = hueSat(M[p * 3], M[p * 3 + 1], M[p * 3 + 2]);
+    if ((v > 150 && s < 0.12) || (irGate[p] && hu > 26 && hu < 75 && s > 0.3 && v > 60)) cand[p] = 1;
+  }
+  const core = shrink(cand, w, h, 1);   // thin strands of hair across the eye are not the eye
+  const ewIn = A('eye_whites', 128);
+  const O = new Uint8Array(N);
+  for (const side of ['l', 'r']) {
+    const pts = [];
+    for (let p = 0; p < N; p++) {
+      const x = p % w, y = (p / w) | 0; if ((side === 'l') !== (x < midL)) continue;
+      if (ewIn[p] || core[p]) pts.push([x - 0.5, y - 0.5], [x + 0.5, y + 0.5]);
+    }
+    if (pts.length < 40) { log(`  eyes: no opening found on side ${side}`); continue; }
+    fillHull(pts, w, h, O);
+  }
+  const nO = O.reduce((s, v) => s + v, 0);
+  if (nO < 200) { log('  eyes: opening too small, leaving the eyes as cut'); return null; }
+
+  // strands of hair across and around the eyes: the front hair's (on top at rest), so not part of any feature, of
+  // the white of the eye or of the skin the plate is filled from
+  const nearO = grow(Uint8Array.from(O, (v, p) => v | br[p] | mx[p]), w, h, 50), strand0 = new Uint8Array(N);
+  for (let p = 0; p < N; p++) {
+    if (!nearO[p] || (O[p] && !fh[p])) continue;   // inside the eye, grey-white is the white of the eye
+    const [, s2, v] = hueSat(M[p * 3], M[p * 3 + 1], M[p * 3 + 2]);
+    if ((fh[p] && s2 < 0.16 && v > 150) || (s2 < 0.12 && v > 168)) strand0[p] = 1;
+  }
+  const strand = grow(strand0, w, h, 1);
+  // the lash lines and eyeliner: dark pixels connected to the opening's rim (under the front hair's mask too, close
+  // to the opening: the model's hair mask is wider than its strands)
+  const near = grow(O, w, h, 30), near8 = grow(O, w, h, 8), dark = new Uint8Array(N), lash = new Uint8Array(N);
+  for (let p = 0; p < N; p++) if (near[p] && (!fh[p] || near8[p]) && !strand[p] && Math.max(M[p * 3], M[p * 3 + 1], M[p * 3 + 2]) < 110) dark[p] = 1;
+  const rim = grow(O, w, h, 3), st = [];
+  for (let p = 0; p < N; p++) if (rim[p] && dark[p]) { lash[p] = 1; st.push(p); }
+  while (st.length) { const p = st.pop(), x = p % w, y = (p / w) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const q = Y * w + X; if (dark[q] && !lash[q]) { lash[q] = 1; st.push(q); } } }
+  const Oin = shrink(O, w, h, 2);
+  const Rl = grow(lash, w, h, 1), Rb = grow(br, w, h, 7), Rm = grow(mx, w, h, 6);
+  for (let p = 0; p < N; p++) { if (Oin[p] || strand[p]) Rl[p] = 0; if (strand[p]) { Rb[p] = 0; Rm[p] = 0; } }
+  // the clean plate: the picture with the eyes, lashes, brows, lips and the strands over them filled in from the skin
+  const hole = new Uint8Array(N); for (let p = 0; p < N; p++) hole[p] = O[p] | Rl[p] | Rb[p] | Rm[p] | strand[p];
+  const S = Float32Array.from(M), conf = new Float32Array(N); for (let p = 0; p < N; p++) conf[p] = hole[p] ? 0 : 1;
+  pushPull(S, conf, w, h, 3); smoothHoles(S, hole, w, h, 3, 4);
+
+  // a feature over the clean plate: alpha from how far the picture is from the skin, colour so that it composes back
+  // (lines, dark: how much darker than the skin, so the eye shadow around a lash line stays on the face)
+  const lum = (A3, p) => 0.3 * A3[p * 3] + 0.59 * A3[p * 3 + 1] + 0.11 * A3[p * 3 + 2];
+  const feature = (name, R, D, dark) => {
+    const d = raw[name] = Buffer.alloc(W * H * 4); let n = 0;
+    for (let p = 0; p < N; p++) {
+      if (!R[p]) continue;
+      let e = 0; if (dark) e = lum(S, p) - lum(M, p) - 4; else for (let c = 0; c < 3; c++) e = Math.max(e, Math.abs(M[p * 3 + c] - S[p * 3 + c]));
+      const a = clamp((e - 6) / D, 0, 1); if (a < 0.02) continue;
+      const i = G(p) * 4;
+      for (let c = 0; c < 3; c++) d[i + c] = clamp(Math.round(S[p * 3 + c] + (M[p * 3 + c] - S[p * 3 + c]) / a), 0, 255);
+      d[i + 3] = Math.round(a * 255); n++;
+    }
+    return n;
+  };
+  // the lash lines split at the middle of the opening: the upper lid comes down to blink, the lower one stays
+  const midY = new Float32Array(w).fill(NaN);
+  for (let x = 0; x < w; x++) { let a = -1, b = -1; for (let y = 0; y < h; y++) if (O[y * w + x]) { if (a < 0) a = y; b = y; } if (a >= 0) midY[x] = (a + b) / 2; }
+  for (const side of [0, 1]) {   // past the corners, the middle of the nearest column of the opening
+    const xs = []; for (let x = 0; x < w; x++) if (!isNaN(midY[x]) && ((x < midL) === (side === 0))) xs.push(x);
+    if (!xs.length) continue; const x0 = xs[0], x1 = xs.at(-1);
+    const lo = side === 0 ? 0 : midL, hi = side === 0 ? midL : w;
+    for (let x = lo; x < hi; x++) if (isNaN(midY[x])) midY[x] = x < x0 ? midY[x0] : midY[x1];
+  }
+  const RlU = new Uint8Array(N), RlD = new Uint8Array(N);
+  for (let p = 0; p < N; p++) if (Rl[p]) { const x = p % w, y = (p / w) | 0; if (!isNaN(midY[x]) && y > midY[x]) RlD[p] = 1; else RlU[p] = 1; }
+  feature('lashes_lower', RlD, 40, true);
+  const nl = feature('lashes', RlU, 40, true), nb = raw.brows ? feature('brows', Rb, 34) : 0, nm = raw.mouth_X ? feature('mouth_X', Rm, 34) : 0;
+
+  // the iris: the picture's where it shows, the model's painting where the lids hide it (for looking around)
+  const irA = new Uint8Array(N);
+  for (let p = 0; p < N; p++) {
+    if (!O[p]) continue;
+    const [hu, s, v] = hueSat(M[p * 3], M[p * 3 + 1], M[p * 3 + 2]);
+    if (irGate[p] && !Rl[p] && !strand[p] && !(v > 150 && s < 0.12)) irA[p] = 1;   // in the model's iris circle, not white of the eye, lash or hair
+    void hu;
+  }
+  const iri = raw.irises = Buffer.from(raw.irises);
+  for (let p = 0; p < N; p++) if (irA[p]) { const i = G(p) * 4; for (let c = 0; c < 3; c++) iri[i + c] = M[p * 3 + c]; iri[i + 3] = 255; }
+  // the white of the eye: exactly the opening (it also clips the iris), the picture's white with the iris filled in
+  const Wc = Float32Array.from(M), wconf = new Float32Array(N); for (let p = 0; p < N; p++) wconf[p] = O[p] && !irA[p] && !Rl[p] && !strand[p] ? 1 : 0;
+  pushPull(Wc, wconf, w, h, 3);
+  const ewd = raw.eye_whites = Buffer.alloc(W * H * 4);
+  for (let p = 0; p < N; p++) { if (!O[p]) continue; const i = G(p) * 4; for (let c = 0; c < 3; c++) ewd[i + c] = clamp(Math.round(Wc[p * 3 + c]), 0, 255); ewd[i + 3] = 255; }
+  // the face under them: the clean plate
+  const f = raw.face_base = Buffer.from(raw.face_base);
+  for (let p = 0; p < N; p++) if (hole[p]) { const i = G(p) * 4; if (f[i + 3] < 8) continue; for (let c = 0; c < 3; c++) f[i + c] = clamp(Math.round(S[p * 3 + c]), 0, 255); }
+  log(`  face from the picture: eye openings ${nO} px, lashes ${nl}, brows ${nb}, lips ${nm}`);
+  return { O, box: [bx0, by0, w, h] };
+}
+
+// ---------- the rig at rest = the picture ----------
+// order: names bottom → top of the parts that show at rest. The iris is clipped by the white of the eye.
+// fixed: parts already made from the picture (facesFromPicture): they are never recoloured, extended or forced
+export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fixed = [] } = {}) {
+  const N = W * H, L = order.length, P = order.map(n => raw[n] = Buffer.from(raw[n]));
+  const iIr = order.indexOf('irises'), iEw = order.indexOf('eye_whites');
+  const kind = order.map(n => /hair/.test(n) ? 'hair' : '');
+  const fix = order.map(n => fixed.includes(n));
+  // how far off a part's own drawing may be and still claim a pixel: a halo is redrawn with its rails a few px
+  // elsewhere (without this its pieces end up painted on the hair and travel with it)
+  const PATCH = [0, -2, 2, -2 * W, 2 * W];
+  const reach = order.map(n => /halo|wing/.test(n) && !/head/.test(n) ? 10 : n === 'front_hair' ? 6 : 3);
+  // the background: the picture's border colour
+  const bs = [[], [], []];
+  for (let x = 0; x < W; x += 7) for (const y of [2, 3]) { const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) bs[c].push(m[i + c]); }
+  for (let y = 0; y < H; y += 7) for (const x of [2, W - 3]) { const i = (y * W + x) * 4; for (let c = 0; c < 3; c++) bs[c].push(m[i + c]); }
+  const bg = bs.map(a => a.sort((x, y) => x - y)[a.length >> 1]);
+  const effA = (k, p) => k === iIr && iEw >= 0 ? P[k][p * 4 + 3] * P[iEw][p * 4 + 3] / 65025 : P[k][p * 4 + 3] / 255;
+  const comp = (p, upto, out) => { out[0] = bg[0]; out[1] = bg[1]; out[2] = bg[2]; for (let k = 0; k < upto; k++) { const a = effA(k, p); if (a <= 0) continue; const i = p * 4; for (let c = 0; c < 3; c++) out[c] = out[c] * (1 - a) + P[k][i + c] * a; } return out; };
+  const figure = new Uint8Array(N), bgPix = new Uint8Array(N);
+  for (let p = 0; p < N; p++) { const i = p * 4; const e = Math.max(Math.abs(m[i] - bg[0]), Math.abs(m[i + 1] - bg[1]), Math.abs(m[i + 2] - bg[2])); if (e > 10) figure[p] = 1; else if (e <= 6) bgPix[p] = 1; }
+  const C = [0, 0, 0], B = [0, 0, 0];
+  const poor = new Uint8Array(N), poorTop = new Int8Array(N).fill(-1);
+  const stats = { checked: 0, bg: 0, top: 0, buried: 0, extended: 0, redrawn: 0, uncovered: 0 }, owner = new Int8Array(N).fill(-1), unc = new Uint8Array(N);
+  const buriedBy = new Array(L).fill(0);
+  for (let p = 0; p < N; p++) {
+    comp(p, L, C); const i = p * 4;
+    const D = (Math.abs(C[0] - m[i]) + Math.abs(C[1] - m[i + 1]) + Math.abs(C[2] - m[i + 2])) / 3;
+    if (D <= tau) continue;
+    stats.checked++;
+    if (bgPix[p]) { for (let k = 0; k < L; k++) P[k][i + 3] = 0; stats.bg++; continue; }
+    // candidates top → bottom: parts covering this pixel or within 3 px of it (a silhouette the model drew a little
+    // off), scored by the closest colour they have within 3 px (a 1-3 px misfit is not a mismatch)
+    const x = p % W, y = (p / W) | 0;
+    let top = -1; const ds = new Float32Array(L).fill(Infinity);
+    for (let k = L - 1; k >= 0; k--) {
+      const covers = effA(k, p) > 0.5, r = reach[k];
+      if (covers && top < 0) top = k;
+      if (fix[k] && !covers) continue;
+      // a small patch (the pixel and four at 2 px), not one colour: a dark hair line must not pass for a gold rail
+      let d = Infinity;
+      for (let dy = -r; dy <= r; dy++) { const Y = y + dy; if (Y < 2 || Y >= H - 2) continue; for (let dx = -r; dx <= r; dx++) {
+        const X = x + dx; if (X < 2 || X >= W - 2) continue; const q = Y * W + X;
+        if (P[k][q * 4 + 3] < 128) continue;
+        let e = 0;
+        for (const o of PATCH) { const j = (q + o) * 4, jm = (p + o) * 4; e += P[k][j + 3] < 128 ? 80 : (Math.abs(P[k][j] - m[jm]) + Math.abs(P[k][j + 1] - m[jm + 1]) + Math.abs(P[k][j + 2] - m[jm + 2])) / 3; if (e >= d * 5) break; }
+        e /= 5; if (e < d) d = e;
+      } }
+      if (d === Infinity) continue;
+      ds[k] = d + (covers ? 0 : 4);
+    }
+    // the top-most part whose drawing matches nearly as well as the best one does
+    let bestD = Infinity; for (let k = 0; k < L; k++) if (ds[k] < bestD) bestD = ds[k];
+    if (bestD === Infinity) { if (figure[p]) unc[p] = 1; continue; }
+    let best = -1; for (let k = L - 1; k >= 0; k--) if (ds[k] <= bestD + 8) { best = k; break; }
+    const bestS = bestD;
+    if (bestS > 26) { poor[p] = 1; poorTop[p] = top; continue; }   // nothing is drawn like it here: decided per patch below
+    // hair over hair: recolour the upper lock, never punch a hole in it (a hole slides over the hair under it)
+    if (top >= 0 && best < top && kind[best] && kind[best] === kind[top]) best = top;
+    if (best === iIr && effA(iIr, p) <= 0.5) best = iEw >= 0 ? iEw : best;
+    owner[p] = best;
+    if (best === top) { if (bestS > 32) stats.redrawn++; else stats.top++; } else if (top >= 0 && best < top) { stats.buried++; buriedBy[top]++; } else stats.extended++;
+  }
+  // pixels no part's drawing matches (the model put a halo rail 12 px higher): each patch goes to the part near it
+  // that has its colours (a gold rail's highlights are in the halo, not in the hair whose dark lines look alike)
+  {
+    const { comps } = components(poor, W, H), R2 = 14;
+    for (const c of comps) {
+      const step = Math.max(1, Math.floor(c.length / 1500)), hits = new Float64Array(L); let n = 0;
+      for (let s2 = 0; s2 < c.length; s2 += step) {
+        const p = c[s2], x = p % W, y = (p / W) | 0, i = p * 4; n++;
+        for (let k = 0; k < L; k++) {
+          let ok = false;
+          for (let dy = -R2; dy <= R2 && !ok; dy += 2) { const Y = y + dy; if (Y < 0 || Y >= H) continue; for (let dx = -R2; dx <= R2; dx += 2) { const X = x + dx; if (X < 0 || X >= W) continue; const j = (Y * W + X) * 4; if (P[k][j + 3] < 128) continue; if (Math.abs(P[k][j] - m[i]) + Math.abs(P[k][j + 1] - m[i + 1]) + Math.abs(P[k][j + 2] - m[i + 2]) < 36) { ok = true; break; } } }
+          if (ok) hits[k]++;
+        }
+      }
+      let mx = 0; for (let k = 0; k < L; k++) mx = Math.max(mx, hits[k] / n);
+      for (let k = 0; k < L; k++) if (fix[k]) hits[k] = 0;
+      let o = -1; if (mx >= 0.3) for (let k = L - 1; k >= 0; k--) if (hits[k] / n >= mx - 0.08) { o = k; break; }
+      for (const p of c) {
+        const t = poorTop[p], k = o >= 0 ? o : t;
+        if (k < 0) { if (figure[p]) unc[p] = 1; continue; }
+        owner[p] = k;
+        if (k === t) stats.redrawn++; else if (t >= 0 && k < t) { stats.buried++; buriedBy[t]++; } else stats.extended++;
+      }
+    }
+  }
+  // a part buried under another only in specks is noise: keep the top there
+  {
+    const bur = new Uint8Array(N);
+    for (let p = 0; p < N; p++) if (owner[p] >= 0) { for (let k = L - 1; k > owner[p]; k--) if (effA(k, p) > 0.5) { bur[p] = 1; break; } }
+    // ...and so is one in thin lines (a wing's veins redrawn elsewhere, matched by dark strands of the hair under
+    // it): a hole only where a lower part shows over an area, at least 7 px across
+    const opened = grow(shrink(bur, W, H, 3), W, H, 3);
+    for (let p = 0; p < N; p++) opened[p] &= bur[p];
+    const { comps } = components(opened, W, H), keepHole = new Uint8Array(N);
+    for (const c of comps) if (c.length >= 200) for (const p of c) keepHole[p] = 1;
+    const bh = grow(keepHole, W, H, 3);   // with the thin rim around a kept hole
+    let reverted = 0;
+    for (let p = 0; p < N; p++) if (bur[p] && !bh[p]) { let t = -1; for (let k = L - 1; k >= 0; k--) if (effA(k, p) > 0.5) { t = k; break; } if (t >= 0 && !fix[t]) { owner[p] = t; reverted++; } }
+    log(`  rest lock: ${reverted} px of specks and thin lines kept on the part over them`);
+  }
+  const write = (p, o, a) => {
+    const i = p * 4;
+    if (fix[o]) { for (let k = o + 1; k < L; k++) if (!fix[k] && !(k === iEw && o === iIr)) P[k][i + 3] = 0; return; }
+    for (let k = o + 1; k < L; k++) if (!(k === iEw && o === iIr)) P[k][i + 3] = 0;
+    comp(p, o, B);
+    let ok = a > 0.02;
+    if (ok) { const c3 = [0, 1, 2].map(c => (m[i + c] - (1 - a) * B[c]) / a); if (c3.some(v => v < -4 || v > 259)) ok = false; else for (let c = 0; c < 3; c++) P[o][i + c] = clamp(Math.round(c3[c]), 0, 255); }
+    if (!ok) { for (let c = 0; c < 3; c++) P[o][i + c] = m[i + c]; P[o][i + 3] = 255; if (o === iIr && iEw >= 0) P[iEw][i + 3] = 255; }
+  };
+  for (let p = 0; p < N; p++) if (owner[p] >= 0) { const o = owner[p], a = effA(o, p); if (a > 0.5 || fix[o]) write(p, o, a); else { P[o][p * 4 + 3] = 255; if (o === iIr && iEw >= 0) P[iEw][p * 4 + 3] = 255; write(p, o, 1); } }
+  // a halo's gold left on the hair (its rails drawn elsewhere by the model, so the hair claimed them): saturated
+  // gold within reach of the halo goes back to the halo, with the dark outline along it; the hair there is cleared
+  for (const [h, name] of order.entries()) {
+    if (!/halo/.test(name)) continue;
+    const near = grow(Uint8Array.from({ length: N }, (_, p) => P[h][p * 4 + 3] > 64 ? 1 : 0), W, H, 24), gold = new Uint8Array(N);
+    for (let p = 0; p < N; p++) {
+      if (!near[p] || bgPix[p]) continue;
+      let on = -1; for (let k = L - 1; k > h; k--) if (P[k][p * 4 + 3] > 128) { on = k; break; }
+      if (on < 0 || !kind[on]) continue;   // only what sits on the hair
+      const i = p * 4, [hu, sat, v] = hueSat(m[i], m[i + 1], m[i + 2]);
+      if (hu > 18 && hu < 55 && sat > 0.42 && v > 70) gold[p] = 1;
+    }
+    const g2 = grow(gold, W, H, 3); let n = 0;
+    for (let p = 0; p < N; p++) {
+      if (!g2[p]) continue; const i = p * 4;
+      if (!gold[p] && Math.max(m[i], m[i + 1], m[i + 2]) > 90) continue;   // only the dark outline next to the gold
+      let on = -1; for (let k = L - 1; k > h; k--) if (P[k][i + 3] > 128) { on = k; break; }
+      if (on < 0 || !kind[on]) continue;
+      for (let k = h + 1; k < L; k++) P[k][i + 3] = 0;
+      P[h][i] = m[i]; P[h][i + 1] = m[i + 1]; P[h][i + 2] = m[i + 2]; P[h][i + 3] = 255; n++;
+    }
+    log(`  rest lock: ${n} px of ${name} taken back from the hair`);
+  }
+  // pixels no part covers: cut into patches along colour edges (a wing lobe and the dress hem it touches are told
+  // apart), each big patch goes to the part around it whose colour it shares, small and thin ones (a wing's veins)
+  // to what their neighbours went to
+  const dBg = dist(bgPix, W, H), added = [];
+  const lab = new Int32Array(N), comps = [];
+  for (let s0 = 0; s0 < N; s0++) {
+    if (!unc[s0] || lab[s0]) continue;
+    const id = comps.length + 1, px = [s0]; lab[s0] = id;
+    for (let t = 0; t < px.length; t++) {
+      const p = px[t], x = p % W, i = p * 4;
+      for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
+        if (q < 0 || q >= N || !unc[q] || lab[q]) continue;
+        const j = q * 4; if (Math.abs(m[i] - m[j]) + Math.abs(m[i + 1] - m[j + 1]) + Math.abs(m[i + 2] - m[j + 2]) >= 28) continue;
+        lab[q] = id; px.push(q);
+      }
+    }
+    comps.push(px);
+  }
+  const segOwner = new Int32Array(comps.length + 1).fill(-1);
+  const thin = c => { if (c.length < 300) return true; let bx0 = W, by0 = H, bx1 = 0, by1 = 0; for (const p of c) { const x = p % W, y = (p / W) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; } return c.length / Math.max(1, Math.min(bx1 - bx0 + 1, by1 - by0 + 1)) < 4 || c.length < 0.12 * (bx1 - bx0 + 1) * (by1 - by0 + 1) && Math.min(bx1 - bx0, by1 - by0) < 12; };
+  let lost = 0;
+  for (const [j, c] of comps.entries()) {
+    if (thin(c)) continue;
+    const j0 = j;
+    let mr = 0, mg = 0, mb = 0; for (const p of c) { mr += m[p * 4]; mg += m[p * 4 + 1]; mb += m[p * 4 + 2]; } mr /= c.length; mg /= c.length; mb /= c.length;
+    const votes = new Float64Array(L);
+    for (const p of c) {
+      const x = p % W, y = (p / W) | 0;
+      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+        const q = Y * W + X; if (lab[q]) continue;
+        for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { const e = (Math.abs(m[q * 4] - mr) + Math.abs(m[q * 4 + 1] - mg) + Math.abs(m[q * 4 + 2] - mb)) / 3; votes[k === iIr ? iEw : k] += 1 / (1 + e / 18); break; }
+      }
+    }
+    const vs = votes.reduce((a2, b2) => a2 + b2, 0) || 1;
+    let bx0 = W, by0 = H, bx1 = 0, by1 = 0; for (const p of c) { const x = p % W, y = (p / W) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+    const E = 150; bx0 = Math.max(0, bx0 - E); by0 = Math.max(0, by0 - E); bx1 = Math.min(W - 1, bx1 + E); by1 = Math.min(H - 1, by1 + E);
+    const st = Math.max(4, Math.round(Math.sqrt((bx1 - bx0) * (by1 - by0) / 4000)));
+    let o = -1, v = 0;
+    for (let k = 0; k < L; k++) {
+      if (fix[k]) continue;
+      // parts it touches, or that are close (a lobe may touch only the dress and the other lobe's patches)
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let y = by0; y <= by1; y += st) for (let x = bx0; x <= bx1; x += st) { const q = y * W + x; if (lab[q] || P[k][q * 4 + 3] < 200) continue; r += P[k][q * 4]; g += P[k][q * 4 + 1]; b += P[k][q * 4 + 2]; n++; }
+      if (n < 20) continue;
+      const dcol = (Math.abs(r / n - mr) + Math.abs(g / n - mg) + Math.abs(b / n - mb)) / 3;
+      const sc = (0.3 + votes[k] / vs) / (1 + dcol / 25);
+      if (sc > v) { v = sc; o = k; }
+    }
+    segOwner[j + 1] = o;
+  }
+  // small and thin patches: the owner most of their border goes to (their neighbours' patches or the parts there)
+  for (let pass = 0; pass < 6; pass++) {
+    let changed = 0;
+    for (const [j, c] of comps.entries()) {
+      if (segOwner[j + 1] >= 0) continue;
+      const cnt = new Float64Array(L);
+      for (const p of c) {
+        const x = p % W;
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
+          if (q < 0 || q >= N || lab[q] === j + 1) continue;
+          if (lab[q]) { const so = segOwner[lab[q]]; if (so >= 0) cnt[so]++; }
+          else for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { if (!fix[k]) cnt[k === iIr ? iEw : k] += 0.5; break; }
+        }
+      }
+      let o = -1, v = 0; for (let k = 0; k < L; k++) if (cnt[k] > v) { v = cnt[k]; o = k; }
+      if (o >= 0) { segOwner[j + 1] = o; changed++; }
+    }
+    if (!changed) break;
+  }
+  for (const [j, c] of comps.entries()) {
+    const o = segOwner[j + 1];
+    if (o < 0) { lost += c.length; continue; }
+    for (const p of c) { const a = dBg[p] > 6 ? 1 : clamp(Math.max(Math.abs(m[p * 4] - bg[0]), Math.abs(m[p * 4 + 1] - bg[1]), Math.abs(m[p * 4 + 2] - bg[2])) / 40, 0.05, 1); if (P[o][p * 4 + 3] / 255 > a) continue; P[o][p * 4 + 3] = Math.round(a * 255); write(p, o, a); }
+    stats.uncovered += c.length;
+    (added[o] ||= []).push(c);
+  }
+  // what was added from the picture has nothing behind the parts over it (a wing lobe the model left out ends at
+  // the dress): carry it on under them for a margin, so a wing beat or a sway opens no gap
+  const BLEED = 40;
+  for (const [o, cs] of added.entries()) {
+    if (!cs) continue;
+    const U = new Uint8Array(N); let n0 = 0; for (const c of cs) for (const p of c) { U[p] = 1; n0++; }
+    if (n0 < 200) continue;
+    const near = grow(U, W, H, BLEED), band = new Uint8Array(N);
+    let x0 = W, y0 = H, x1 = 0, y1 = 0, nb = 0;
+    for (let p = 0; p < N; p++) {
+      if (!near[p] || P[o][p * 4 + 3] >= 128) continue;
+      let hid = false; for (let k = o + 1; k < L; k++) if (effA(k, p) > 0.9) { hid = true; break; }
+      if (!hid) continue;
+      band[p] = 1; nb++; const x = p % W, y = (p / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    if (!nb) continue;
+    x0 = Math.max(0, x0 - BLEED); y0 = Math.max(0, y0 - BLEED); x1 = Math.min(W - 1, x1 + BLEED); y1 = Math.min(H - 1, y1 + BLEED);
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, V = new Float32Array(w * h * 3), cf = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = (y0 + y) * W + x0 + x, j = y * w + x; if (P[o][q * 4 + 3] >= 200 && !band[q]) { cf[j] = 1; for (let c = 0; c < 3; c++) V[j * 3 + c] = P[o][q * 4 + c]; } }
+    pushPull(V, cf, w, h, 3);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = (y0 + y) * W + x0 + x; if (!band[q]) continue; const j = y * w + x; for (let c = 0; c < 3; c++) P[o][q * 4 + c] = clamp(Math.round(V[j * 3 + c]), 0, 255); P[o][q * 4 + 3] = 255; }
+    log(`  rest lock: ${order[o]} carried on ${nb} px under the parts over it`);
+  }
+  log(`  rest lock: ${stats.checked} px differed (bg ${stats.bg}, top part recoloured ${stats.top}, redrawn ${stats.redrawn}, a lower part shows ${stats.buried}, a part extended ${stats.extended}, uncovered ${stats.uncovered}${lost ? `, ${lost} left` : ''})`);
+  log(`  rest lock: cleared over a lower part: ${order.map((n, k) => buriedBy[k] ? `${n} ${buriedBy[k]}` : '').filter(Boolean).join(', ')}`);
+  return { bg, stats };
+}

@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
 import { mouthCorners } from './mouth-corners.mjs';
+import { facesFromPicture, lockRest } from './lock.mjs';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: build-rig.mjs <puppetDir>'); process.exit(1); }
@@ -14,11 +15,11 @@ fs.mkdirSync(outDir, { recursive: true });
 
 // Draw order and roles. A part file may be "brows" (both sides) or "brow_l"/"brow_r".
 const ORDER = [
-  ['wings', 'wings'], ['back_hair', 'hair'], ['body', 'body'], ['face_base', 'face'],
+  ['wings', 'wings'], ['back_hair', 'hair'], ['body', 'body'], ['face_base', 'face'], ['head_wing', 'headWing'],
   ['eye_white', 'eyeWhite'], ['iris', 'iris'], ['lash', 'lash'], ['eyes_closed', 'eyesClosed'], ['eyes_happy', 'eyesHappy'],
   ['brow', 'brow'], ['mouth', 'mouth'], ['front_hair', 'hair'], ['halo', 'halo'], ['accessory', 'accessory'],
 ];
-const SPLIT = { eye_whites: 'eye_white', irises: 'iris', lashes: 'lash', brows: 'brow', eyes_closed: 'eyes_closed', eyes_happy: 'eyes_happy' };
+const SPLIT = { eye_whites: 'eye_white', irises: 'iris', lashes: 'lash', lashes_lower: 'lash_lo', brows: 'brow', eyes_closed: 'eyes_closed', eyes_happy: 'eyes_happy' };
 
 async function alphaBounds(buf, w, h, x0 = 0, x1 = w) {
   let minX = w, minY = h, maxX = -1, maxY = -1;
@@ -64,11 +65,15 @@ if (raw.face_base && raw.brows) {
       for (let x = 0; x < W; x++) { const p = y0 * W + x; if (f[p * 4 + 3] > 200 && fh[p * 4 + 3] < 60) { conn[p] = 1; st.push(p); } }
       while (st.length) { const p = st.pop(), x = p % W, y = (p / W) | 0; for (const q of [p - 1, p + 1, p - W]) { if (q < 0 || conn[q] || (q % W) !== x + (q - p === 1 ? 1 : q - p === -1 ? -1 : 0)) continue; if (keep[q]) { conn[q] = 1; st.push(q); } } void y; }
       for (let p = 0; p < W * H; p++) keep[p] = keep[p] && conn[p] ? 1 : 0;
-      // grow by a few pixels so the kept skin meets the hair edge without a seam
-      for (let r = 0; r < 4; r++) { const k2 = keep.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (!keep[p] && (keep[p - 1] || keep[p + 1] || keep[p - W] || keep[p + W])) k2[p] = 1; } keep = k2; }
+      // grow well under the hair so the kept skin meets the hair edge without a seam, and a fringe lifting on a
+      // nod shows more forehead, not the back hair
+      for (let r = 0; r < 26; r++) { const k2 = keep.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (!keep[p] && (keep[p - 1] || keep[p + 1] || keep[p - W] || keep[p + W])) k2[p] = 1; } keep = k2; }
       void info;
     }
-    for (let y = 0; y < Math.min(H, cut + fe); y++) { const k = Math.max(0, Math.min(1, (y - cut) / fe)); if (k >= 1) continue; for (let x = 0; x < W; x++) { if (keep && keep[y * W + x]) continue; const i = (y * W + x) * 4 + 3; f[i] = Math.round(f[i] * k); } }
+    // a soft edge on the kept skin: a hard one shows as a jagged rim when the hair moves off it
+    let soft = null;
+    if (keep) { soft = new Float32Array(W * H); const y1 = Math.min(H, Math.ceil(cut + fe) + 8); for (let y = 0; y < y1; y++) for (let x = 0; x < W; x++) soft[y * W + x] = keep[y * W + x]; for (let pass = 0; pass < 2; pass++) { const t = soft.slice(); for (let y = 3; y < y1 - 3; y++) for (let x = 3; x < W - 3; x++) { let a = 0; for (let d = -3; d <= 3; d++) a += t[y * W + x + d]; soft[y * W + x] = a / 7; } const t2 = soft.slice(); for (let y = 3; y < y1 - 3; y++) for (let x = 3; x < W - 3; x++) { let a = 0; for (let d = -3; d <= 3; d++) a += t2[(y + d) * W + x]; soft[y * W + x] = a / 7; } } }
+    for (let y = 0; y < Math.min(H, cut + fe); y++) { const k = Math.max(0, Math.min(1, (y - cut) / fe)); if (k >= 1) continue; for (let x = 0; x < W; x++) { const kk = soft ? Math.max(k, soft[y * W + x]) : k; const i = (y * W + x) * 4 + 3; f[i] = Math.round(f[i] * kk); } }
   }
 }
 
@@ -101,9 +106,22 @@ if (raw.face_base && fs.existsSync(path.join(dir, 'master.png'))) {
   console.error(`  face: ${(n / Math.max(1, [...Array(W * H).keys()].filter(p => f[p * 4 + 3] > 230).length) * 100).toFixed(0)}% of the visible face taken from the picture`);
 }
 
-// The iris is clipped by its eye white so it can look around without leaving the eye. Models paint the white
-// smaller than the iris (the lashes hide the overlap), which would crop the iris; grow the white to cover it.
-if (raw.eye_whites && raw.irises) {
+// --lock: the eyes, brows and lips cut from the picture itself, then every pixel that shows at rest made the
+// picture's (cut/lock.mjs). Without it the parts are the model's drawings, which differ from the picture.
+const LOCK = process.argv.includes('--lock');
+const layersPath = path.join(dir, 'layers.json');
+const Z = fs.existsSync(layersPath) ? JSON.parse(fs.readFileSync(layersPath, 'utf8')).z || {} : {};
+if (LOCK && fs.existsSync(path.join(dir, 'master.png'))) {
+  const { data: m } = await sharp(path.join(dir, 'master.png')).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+  const faces = facesFromPicture(raw, m, W, H, midX);
+  const restShown = n => !n.includes('@') && n !== 'eyes_closed' && n !== 'eyes_happy' && !(n.startsWith('mouth_') && n !== 'mouth_X');
+  const zOf = n => Z[n] ?? roleOf(n).z + (n === 'irises' ? 0.1 : 0);
+  const order = Object.keys(raw).filter(restShown).sort((a, b) => zOf(a) - zOf(b));
+  console.error(`  rest order: ${order.join(' < ')}`);
+  lockRest(raw, m, W, H, order, { fixed: faces ? ['eye_whites', 'irises', 'lashes', 'lashes_lower', 'brows', 'mouth_X'] : [] });
+} else if (raw.eye_whites && raw.irises) {
+  // The iris is clipped by its eye white so it can look around without leaving the eye. Models paint the white
+  // smaller than the iris (the lashes hide the overlap), which would crop the iris; grow the white to cover it.
   const w = raw.eye_whites = Buffer.from(raw.eye_whites), ir = raw.irises;
   const rs = [], gs = [], bs = [];
   for (let i = 0; i < w.length; i += 4) if (w[i + 3] > 250 && ir[i + 3] < 10) { rs.push(w[i]); gs.push(w[i + 1]); bs.push(w[i + 2]); }
@@ -172,6 +190,8 @@ function roleOf(id) {
   for (const [prefix, role] of ORDER) if (id === prefix || id.startsWith(prefix + '_') || id.startsWith(prefix)) return { role, z: ORDER.findIndex(o => o[0] === prefix) };
   return { role: 'accessory', z: ORDER.length };
 }
+// layers.json { "z": { "wings": 1.5 } } (read above): a character whose parts stack differently from the default
+// (wings draped over the back hair like a shawl) says where; z is the default order's index, fractions go between
 // outfits: a part cut from the same picture in other clothes is "<slot>@<outfit>" (body@wax); the part it replaces
 // belongs to the outfit "base", and the runtime shows one outfit at a time (P.outfit)
 const alt = new Set(parts.filter(p => p.id.includes('@')).map(p => p.id.split('@')[0]));
@@ -185,13 +205,18 @@ for (const p of parts) {
   p.role = role; p.z = z;
   p.src = `rig/${p.id}.${EXT}`;
   p.group = role === 'body' || role === 'wings' ? 'body' : 'head';
+  if (Z[p.id] !== undefined) p.z = Z[p.id];
   if (p.id.startsWith('mouth_')) p.viseme = p.id.slice(6);
+  // eyes cut from the picture have their lash lines split: the upper lid comes down to blink, the lower one stays
+  if (role === 'lash' && raw.lashes_lower) p.eyelid = p.id.startsWith('lash_lo') ? 'lower' : 'upper';
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
   // depth: how much a part moves when the head turns (outline 0, features forward, back hair backward)
-  p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05 }[role] ?? 0;
+  p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05, headWing: 0.05 }[role] ?? 0;
   if (role === 'hair') p.physics = { pin: sid === 'back_hair' ? 0.3 : 0.22, stiffness: sid === 'back_hair' ? 7 : 10, damping: 0.86, wind: sid === 'back_hair' ? 5 : 3.5 };
 }
 parts.sort((a, b) => a.z - b.z);
+// how far an upper lid comes down: most of the height of its eye's opening
+for (const p of parts) if (p.eyelid === 'upper') { const wh = parts.find(q => q.id === `eye_white_${p.side}`); if (wh) p.drop = Math.round(wh.h * 0.8); }
 
 // choose the one open mouth the runtime stretches for lip-sync: a real open mouth (dark inside), about as wide as
 // the closed one, without a patch of skin around it and not a teeth-bared grin
@@ -232,6 +257,9 @@ const rig = {
     faceRadius: faceP.w / 2,
   },
   eyes: { l: center(eyeL), r: center(eyeR), size: eyeL ? Math.max(eyeL.w, eyeL.h) : 60 },
+  // a face cut from the picture keeps its make-up around the eyes: its middle turns with the features
+  ...(LOCK ? { faceDepth: 0.3, hangHair: true } : {}),
+  ...(raw.lashes_lower ? { lids: true } : {}),
   ...(mouthChoice ? { mouth: mouthChoice } : {}),
   ...(alt.size ? { outfits: ['base', ...new Set(parts.filter(p => p.outfit && p.outfit !== 'base').map(p => p.outfit))] } : {}),
   parts,

@@ -19,6 +19,7 @@ import { fit as fitBubble, phrases } from '../comic/wrap.js';
 import { seamScore } from '../world/seam.mjs';
 import { cornerY } from '../cut/mouth-corners.mjs';
 import { backLayers } from '../site/ldi.mjs';
+import { lockRest } from '../cut/lock.mjs';
 
 let failed = 0;
 const ok = (cond, what, detail = '') => { console.log(`${cond ? '✓' : '✗'} ${what}${detail ? ' — ' + detail : ''}`); if (!cond) failed++; };
@@ -217,6 +218,38 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   }
   ok(inBlock / nb / 3 < 12, 'behind the block, the layer shows the wall (repainted from around it)', `mean error ${(inBlock / nb / 3).toFixed(1)} of 255`);
   ok(onFloor / nf / 3 < 4 && nearer === 0, 'a receding floor is no depth edge: kept as it is; nothing in the layer is nearer than the picture', `floor error ${(onFloor / nf / 3).toFixed(1)}, nearer pixels ${nearer}`);
+}
+
+// 10. the rig at rest = the picture (cut/lock.mjs) ------------------------------------------------------
+{
+  // the picture: a cream wing with a second lobe, a black dress over it, a gold rail behind a lock of hair
+  const W = 220, H = 180, N = W * H, bg = [34, 34, 34];
+  const wing = (x, y) => ((x - 70) / 45) ** 2 + ((y - 70) / 30) ** 2 < 1, lobe = (x, y) => ((x - 60) / 30) ** 2 + ((y - 125) / 25) ** 2 < 1;
+  const dress = (x, y) => x >= 90 && x < 150 && y >= 40, hair = (x, y) => x >= 150 && x < 190 && y >= 10 && y < 90, rail = (x, y) => y >= 30 && y < 36 && x >= 120 && x < 215;
+  const cream = [222, 208, 190], black = [12, 10, 10], gold = [214, 160, 60], grey = [200, 196, 192];
+  const pic = Buffer.alloc(N * 4), part = () => Buffer.alloc(N * 4), put = (b, p, c) => { b[p * 4] = c[0]; b[p * 4 + 1] = c[1]; b[p * 4 + 2] = c[2]; b[p * 4 + 3] = 255; };
+  const halo = part(), wings = part(), body = part(), hairP = part();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x;
+    put(pic, p, hair(x, y) ? grey : dress(x, y) ? black : rail(x, y) ? gold : wing(x, y) || lobe(x, y) ? cream : bg);
+    if (rail(x, y)) put(halo, p, gold);                                        // the whole rail, as cut
+    if (wing(x - 4, y + 2)) put(wings, p, [232, 214, 200]);                   // redrawn: 4 px off, a little lighter, no lobe
+    if (dress(x, y)) put(body, p, black);
+    if (x >= 140 && x < 190 && y >= 10 && y < 90) put(hairP, p, grey);        // drawn 10 px wider, over the rail
+  }
+  const raw = { halo, wings, body, front_hair: hairP };
+  lockRest(raw, pic, W, H, ['halo', 'wings', 'body', 'front_hair'], { log: () => {} });
+  let err = 0, lobeW = 0, lobeN = 0, railH = 0, railN = 0;
+  for (let p = 0; p < N; p++) {
+    let c = [...bg]; for (const n of ['halo', 'wings', 'body', 'front_hair']) { const a = raw[n][p * 4 + 3] / 255; c = c.map((v, k) => v * (1 - a) + raw[n][p * 4 + k] * a); }
+    err += (Math.abs(c[0] - pic[p * 4]) + Math.abs(c[1] - pic[p * 4 + 1]) + Math.abs(c[2] - pic[p * 4 + 2])) / 3;
+    const x = p % W, y = (p / W) | 0;
+    if (lobe(x, y) && !wing(x, y) && !dress(x, y)) { lobeN++; if (raw.wings[p * 4 + 3] > 128) lobeW++; }
+    if (rail(x, y) && x >= 142 && x < 148) { railN++; if (raw.halo[p * 4 + 3] > 128 && raw.front_hair[p * 4 + 3] < 128) railH++; }
+  }
+  ok(err / N < 1.5, 'at rest the rig is the picture, whatever the parts were drawn like', `mean error ${(err / N).toFixed(2)} of 255`);
+  ok(lobeW / lobeN > 0.9, 'a wing lobe no part has goes to the wing, not to the dress it touches', `${lobeW}/${lobeN} px`);
+  ok(railH / railN > 0.9, 'hair drawn too wide is trimmed where the picture shows the rail behind it', `${railH}/${railN} px`);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
