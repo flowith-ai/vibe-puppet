@@ -54,6 +54,13 @@
    "look": "Style: official Live2D VTuber model illustration, modern clean anime character design like a top premade VTuber model sheet: crisp thin line art, flat cel shading with hard-edged shadows, clean graphic highlights, matte materials, sharp readable details, every ornament a distinct designed object. Dramatic but clean lighting: a warm candle-gold key light from the halo above, cool violet-grey cel shadows, a crisp warm rim light, strong black-and-ivory value contrast like a fashion poster; glow only on the candle flames, the eyes and the ember hair tips. Limited palette: ivory, matte black and gold, small accents of flame orange, a pop of pink on the little moth, holographic rainbow only on the wing edges and the stained glass. One clear focal point: her face and gold eyes under the candle halo. Not painterly: no blur, no haze, no bloom, no heavy glow, no glossy or oily rendering, no over-rendered texture.",
    "bg": "Plain flat dark charcoal grey background",
    "outfit": "base (Vespers)"
+  },
+  {
+   "card": "b021b590",
+   "credits": 55.964,
+   "model": "gpt-image-2",
+   "prompt": "Candela, an original VTuber character design, in her everyday form. A breathtaking, bewitching adult woman in her late twenties, glamorous and a little dangerous, drawn with elongated high-fashion illustration proportions: about eight and a half heads tall, a small head, a long swan neck, sharp collarbones, broad graceful bare shoulders, a long torso, a tightly cinched very narrow waist, full hips, long slender arms and a pronounced hourglass silhouette, a tall model's posture with the shoulders back; her body turned very slightly, one shoulder toward the viewer, while her head faces the viewer straight on and level. Face: mature and sharp, high cheekbones, almond eyes under heavy half-lowered lids with a slow, seductive, knowing look at the viewer, smoky gold eyeshadow with a sharp crimson winged liner, long lashes, crimson lips in a faint closed smile, a small beauty mark under her left eye, and a thin vertical gold line in the middle of her forehead like a closed third eye. Eyes: gold irises with a vertical pupil shaped like a candle flame. Hair: very long platinum-white hair in sleek, clean locks, the tips glowing ember orange; side bangs that leave both eyes visible; one thin braid on her left side braided in black and gold like a candle wick, its tip a small red ember; two dried drops of white candle wax on her hair, dripped from the halo above. Small white moth wings behind her ears, resting. Halo: a thin gold dial ring with tick marks and seven small white candles standing on it; only one candle is lit, the other six are snuffed out, each with a thin thread of smoke; a tiny fluffy pink and butter-yellow moth sleeps curled up on the ring. Earrings: on her left a tiny gold birdcage lantern with a moth shut inside, on her right a single crimson wax drop. Wings: her large ivory moth wings are folded and draped low around her arms like a soft shawl slipping off her shoulders, crisp black veins and holographic rainbow edges, the big eye-spots on them closed, drawn as sleeping eyelids with lashes. Outfit: a black velvet gown with a high halter collar and bare shoulders, tightly fitted to her waist and hips, laced down the front with a black-and-gold cord like a candle wick, its loose end singed; a belt of small white silk cocoons strung like a rosary around her waist, one cocoon split open and empty; a slender gold candle snuffer (a small cone on a long handle) hanging as a pendant; a crimson wax seal stamped with an eye pinned at the collar. Style: official Live2D VTuber model illustration, a top premade VTuber design: crisp thin line art, flat cel shading with hard-edged shadows, clean graphic highlights, matte materials, sharp readable details, every ornament a distinct designed object. Lighting: dramatic but clean, a warm candle-gold key light from above, cool violet-grey cel shadows, a crisp warm rim light on her shoulders and waist, strong black-and-ivory contrast like a fashion poster; glow only on the candle flame, her eyes and the ember tips. Palette: black, ivory and gold with crimson accents (lips, liner, wax) and holographic rainbow only on the wing edges. Not painterly: no blur, no haze, no bloom, no glossy or oily rendering, no over-rendered texture. Three-quarter-length portrait from the top of the halo down to mid-thigh, so her whole figure and proportions read, for a Live2D-style rig: head upright and level, facing the viewer straight on, eyes open looking at the viewer, mouth closed, arms relaxed down along her sides with hands out of frame, the whole head, halo and hair visible with a little space above, centred. Plain flat dark charcoal grey background. No props in her hands, no text, no logo, no frame.",
+   "form": "everyday"
   }
  ],
  "explore": [
@@ -104,6 +111,30 @@
    "credits": 55.964,
    "model": "gpt-image-2",
    "variant": "A4"
+  },
+  {
+   "card": "22e07d15",
+   "credits": 55.964,
+   "model": "gpt-image-2",
+   "variant": "D5a"
+  },
+  {
+   "card": "42a41532",
+   "credits": 55.964,
+   "model": "gpt-image-2",
+   "variant": "D5b"
+  },
+  {
+   "card": "747e06d8",
+   "credits": 55.964,
+   "model": "gpt-image-2",
+   "variant": "D6b"
+  },
+  {
+   "card": "810a6309",
+   "credits": 69.593,
+   "model": "gpt-image-2",
+   "variant": "X6b"
   }
  ],
  "outfitSketches": {
@@ -121,6 +152,16 @@
    "model": "gpt-image-2",
    "from": "becf290d",
    "prompt": "Change only her outfit. Keep everything else exactly the same: her face and expression, her hair and the wick braid, the head wings, the candle halo with the little moth, the earrings, the back wings, the pose, the framing, the line style, the lighting, the colours and the background. New outfit \"Nocturne\": a high-necked fitted gown of opaque matte black with panels patterned like moth wings in gold thread; a short cape made of two folded black moth wings wrapped over her shoulders like a shawl, a gold eye-spot on each shoulder; a fluffy white fur collar like the furry thorax of a moth; a black lace veil falling from behind the halo down past her shoulders, its edges singed with tiny glowing ember holes; small gold eye-spot buttons down the front.",
+   "candidate": 9
+  }
+ },
+ "forms": {
+  "climax": {
+   "card": "75069105",
+   "credits": 69.593,
+   "model": "gpt-image-2",
+   "from": "b021b590",
+   "prompt": "Transform her into her climax form, \"Seraph Blaze\": a divine visual spectacle. Keep her face, her head's position, size and angle, her eyes, her makeup and her closed mouth exactly the same, and keep the framing, the line style and the clean cel shading. Change the rest: her moth wings unfurl and spread wide behind her together with a second pair, six wings locking together into one giant circular stained-glass rose window that fills the background, every pane a moth-wing scale in blazing jewel colours and holographic rainbow, with a ring of large eye-spots around it, all wide open and glowing gold. The dial halo grows into a large gothic crown of dozens of candles, all burning. Her platinum hair lifts upward and turns into living flame from the shoulders down, ember orange to white gold. The thin gold line on her forehead opens into a vertical glowing third eye. Fine gold kintsugi cracks glowing with inner fire run across her shoulders and collarbones. The small moth wings behind her ears stand up and spread. The little moth on the halo is awake and glowing. The birdcage earring's door hangs open and the cage is empty. Her black velvet gown stays fitted to her figure but its hem and the cocoon belt burn away into embers and hundreds of tiny glowing moths spiralling upward. Background pitch black behind the rose window. Glow only on the flames, the eyes and the cracks; everything else stays crisp and matte.",
    "candidate": 9
   }
  }
