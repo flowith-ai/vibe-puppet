@@ -1,0 +1,12 @@
+{
+ "puppet": "puppet",
+ "art": [{ "src": "scene/far.webp", "depth": 0.2, "scale": 1.25 }, { "src": "scene/room.webp", "depth": 0.35, "scale": 1.2 }],
+ "name": "沈既白",
+ "title": "凌晨一点 · 雨夜电台",
+ "no": "No.002",
+ "rarity": 5,
+ "badge": "SSR",
+ "theme": { "gold": "#ffb45a", "accent": "#7fb6ff", "plate": "#0b0d14" },
+ "place": { "x": 0.5, "y": 1.06, "scale": 1.15 },
+ "w": 750, "h": 1050, "foil": 1, "glitter": 1, "glare": 1, "pattern": 0.6
+}

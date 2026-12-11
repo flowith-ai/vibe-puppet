@@ -1,0 +1,217 @@
+{
+ "name": "沈既白",
+ "no": "N°002",
+ "role": "LATE-NIGHT RADIO · 深夜电台",
+ "tagline": "凌晨一点，\n雨还没停",
+ "live": "每晚 01:00 · 雨夜电台 FM 101.3",
+ "ctaLive": "收听今晚的电台",
+ "puppet": "puppet",
+ "theme": {
+  "gold": "#ffb45a",
+  "cyan": "#7fb6ff"
+ },
+ "rim": [
+  {
+   "from": [
+    -0.9,
+    -0.45
+   ],
+   "color": "#7fb6ff",
+   "width": 9,
+   "strength": 0.8
+  },
+  {
+   "from": [
+    1,
+    0.15
+   ],
+   "color": "#ffb45a",
+   "width": 7,
+   "strength": 0.6
+  }
+ ],
+ "scene": {
+  "layers": [
+   {
+    "src": "far.webp",
+    "depth": 0.05
+   },
+   {
+    "src": "room.webp",
+    "depth": 0.35
+   },
+   {
+    "src": "near.webp",
+    "depth": 0.9
+   }
+  ],
+  "depth": "scene/depth.webp",
+  "wide": "scene/wide.webp",
+  "wideDepth": "scene/wide-depth.webp",
+  "plate": "scene/plate.webp",
+  "back": [
+   "scene/back-0",
+   "scene/back-1",
+   "scene/back-2"
+  ],
+  "wideBack": [
+   "scene/wide-back-0",
+   "scene/wide-back-1",
+   "scene/wide-back-2"
+  ]
+ },
+ "hero": {
+  "title": "沈既白",
+  "titleFont": "900 {px}px \"Noto Serif SC\"",
+  "titleColor": "#f4f1ea",
+  "portrait": {
+   "puppet": {
+    "x": 0.5,
+    "top": 0.2,
+    "height": 0.86,
+    "depth": 0.74
+   },
+   "title": {
+    "y": 0.17,
+    "width": 0.74,
+    "depth": 0.06
+   },
+   "behindTitle": 0.1,
+   "front": {
+    "from": 0.62,
+    "mask": "scene/near.webp"
+   },
+   "survey": [
+    {
+     "at": [
+      0.35,
+      0.66
+     ],
+     "name": "MIC"
+    },
+    {
+     "at": [
+      0.94,
+      0.33
+     ],
+     "name": "ON AIR"
+    },
+    {
+     "at": [
+      0.36,
+      0.47
+     ],
+     "name": "CITY"
+    }
+   ]
+  },
+  "wide": {
+   "puppet": {
+    "x": 0.5,
+    "top": 0.1,
+    "height": 1.16,
+    "depth": 0.72
+   },
+   "title": {
+    "y": 0.3,
+    "width": 0.56,
+    "depth": 0.2
+   },
+   "behindTitle": 0.27,
+   "front": {
+    "from": 0.86,
+    "edge": [
+     0.24,
+     0.3
+    ]
+   },
+   "survey": [
+    {
+     "at": [
+      0.4,
+      0.58
+     ],
+     "name": "MIC"
+    },
+    {
+     "at": [
+      0.74,
+      0.33
+     ],
+     "name": "ON AIR"
+    },
+    {
+     "at": [
+      0.71,
+      0.51
+     ],
+     "name": "DESK LAMP"
+    },
+    {
+     "at": [
+      0.5,
+      0.47
+     ],
+     "name": "CITY"
+    }
+   ]
+  },
+  "particles": {
+   "kind": "rain",
+   "count": 520,
+   "colors": [
+    "#cfe0ff",
+    "#7fb6ff",
+    "#ffffff"
+   ],
+   "vel": [
+    -0.15,
+    -3.2,
+    0
+   ],
+   "size": 46
+  },
+  "lightColor": "#ffc58a",
+  "world": "WORLD 01 · RADIO BOOTH · 深夜电台"
+ },
+ "profile": [
+  [
+   "身份",
+   "凌晨一点电台的主播"
+  ],
+  [
+   "频率",
+   "FM 101.3 · 只在下雨的夜里"
+  ],
+  [
+   "喜欢",
+   "黑胶、热咖啡、听你说睡不着的理由"
+  ],
+  [
+   "不喜欢",
+   "天亮，还有说晚安"
+  ],
+  [
+   "直播",
+   "每晚 01:00，雨夜电台"
+  ]
+ ],
+ "profileTitle": "关于他",
+ "quote": "「陪我听完这首歌，再说晚安。」",
+ "card": "card.json",
+ "ctaCard": "收藏他的卡",
+ "marquee": [
+  "ONE PICTURE",
+  "NANO BANANA 3",
+  "DEPTH MAP → 2.5D",
+  "PARTS → MESH → SPRINGS",
+  "LIP-SYNC FROM THE VOICE",
+  "HOLO CARD",
+  "FM 101.3",
+  "VIBE-PUPPET"
+ ],
+ "cta": {
+  "flowith": "https://flowith.io",
+  "github": "https://github.com/flowith-ai/vibe-puppet"
+ }
+}

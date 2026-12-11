@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "canvas": {
+  "w": 1664,
+  "h": 2496
+ },
+ "pivots": {
+  "head": [
+   831.5,
+   627.5
+  ],
+  "neck": [
+   831.5,
+   954.6800000000001
+  ],
+  "waist": [
+   832,
+   2414.8
+  ],
+  "faceRadius": 283.5
+ },
+ "eyes": {
+  "l": [
+   700.5,
+   681
+  ],
+  "r": [
+   943.5,
+   668.5
+  ],
+  "size": 113
+ },
+ "mouth": {
+  "open": "mouth_A",
+  "candidates": [
+   {
+    "id": "mouth_A",
+    "score": -0.009,
+    "white": 0.17,
+    "dark": 0.42,
+    "skin": 0.02,
+    "wide": 1.07,
+    "aspect": 2.18
+   },
+   {
+    "id": "mouth_O",
+    "score": 0.667,
+    "white": 0.07,
+    "dark": 0.38,
+    "skin": 0.08,
+    "wide": 0.72,
+    "aspect": 0.92
+   }
+  ]
+ },
+ "parts": [
+  {
+   "id": "back_hair",
+   "x": 410,
+   "y": 150,
+   "w": 820,
+   "h": 917,
+   "role": "hair",
+   "z": 0,
+   "src": "rig/back_hair.png",
+   "group": "head",
+   "depth": -0.1,
+   "physics": {
+    "pin": 0.3,
+    "stiffness": 7,
+    "damping": 0.86,
+    "wind": 5
+   }
+  },
+  {
+   "id": "body",
+   "x": 0,
+   "y": 872,
+   "w": 1664,
+   "h": 1624,
+   "role": "body",
+   "z": 1,
+   "src": "rig/body.png",
+   "group": "body",
+   "depth": 0
+  },
+  {
+   "id": "face_base",
+   "x": 546,
+   "y": 455,
+   "w": 571,
+   "h": 564,
+   "role": "face",
+   "z": 2,
+   "src": "rig/face_base.png",
+   "group": "head",
+   "depth": 0
+  },
+  {
+   "id": "eye_white_l",
+   "x": 644,
+   "y": 657,
+   "w": 113,
+   "h": 48,
+   "role": "eyeWhite",
+   "z": 3,
+   "src": "rig/eye_white_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.3
+  },
+  {
+   "id": "eye_white_r",
+   "x": 887,
+   "y": 644,
+   "w": 113,
+   "h": 49,
+   "role": "eyeWhite",
+   "z": 3,
+   "src": "rig/eye_white_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.3
+  },
+  {
+   "id": "iris_l",
+   "x": 673,
+   "y": 657,
+   "w": 63,
+   "h": 47,
+   "role": "iris",
+   "z": 4,
+   "src": "rig/iris_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.34
+  },
+  {
+   "id": "iris_r",
+   "x": 909,
+   "y": 644,
+   "w": 63,
+   "h": 49,
+   "role": "iris",
+   "z": 4,
+   "src": "rig/iris_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.34
+  },
+  {
+   "id": "lash_l",
+   "x": 611,
+   "y": 645,
+   "w": 153,
+   "h": 68,
+   "role": "lash",
+   "z": 5,
+   "src": "rig/lash_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.32
+  },
+  {
+   "id": "lash_r",
+   "x": 874,
+   "y": 632,
+   "w": 158,
+   "h": 66,
+   "role": "lash",
+   "z": 5,
+   "src": "rig/lash_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.32
+  },
+  {
+   "id": "eyes_closed_l",
+   "x": 625,
+   "y": 659,
+   "w": 138,
+   "h": 39,
+   "role": "eyesClosed",
+   "z": 6,
+   "src": "rig/eyes_closed_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.32
+  },
+  {
+   "id": "eyes_closed_r",
+   "x": 880,
+   "y": 647,
+   "w": 139,
+   "h": 38,
+   "role": "eyesClosed",
+   "z": 6,
+   "src": "rig/eyes_closed_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.32
+  },
+  {
+   "id": "eyes_happy_l",
+   "x": 619,
+   "y": 655,
+   "w": 144,
+   "h": 48,
+   "role": "eyesHappy",
+   "z": 7,
+   "src": "rig/eyes_happy_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.32
+  },
+  {
+   "id": "eyes_happy_r",
+   "x": 879,
+   "y": 643,
+   "w": 147,
+   "h": 51,
+   "role": "eyesHappy",
+   "z": 7,
+   "src": "rig/eyes_happy_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.32
+  },
+  {
+   "id": "brow_l",
+   "x": 602,
+   "y": 612,
+   "w": 171,
+   "h": 33,
+   "role": "brow",
+   "z": 8,
+   "src": "rig/brow_l.png",
+   "group": "head",
+   "side": "l",
+   "depth": 0.36
+  },
+  {
+   "id": "brow_r",
+   "x": 856,
+   "y": 595,
+   "w": 178,
+   "h": 45,
+   "role": "brow",
+   "z": 8,
+   "src": "rig/brow_r.png",
+   "group": "head",
+   "side": "r",
+   "depth": 0.36
+  },
+  {
+   "id": "mouth_A",
+   "x": 748,
+   "y": 866,
+   "w": 170,
+   "h": 78,
+   "role": "mouth",
+   "z": 9,
+   "src": "rig/mouth_A.png",
+   "group": "head",
+   "viseme": "A",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_O",
+   "x": 777,
+   "y": 848,
+   "w": 114,
+   "h": 124,
+   "role": "mouth",
+   "z": 9,
+   "src": "rig/mouth_O.png",
+   "group": "head",
+   "viseme": "O",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_X",
+   "x": 754,
+   "y": 873,
+   "w": 159,
+   "h": 61,
+   "role": "mouth",
+   "z": 9,
+   "src": "rig/mouth_X.png",
+   "group": "head",
+   "viseme": "X",
+   "depth": 0.28
+  },
+  {
+   "id": "mouth_inner",
+   "x": 757,
+   "y": 877,
+   "w": 151,
+   "h": 6,
+   "role": "mouth",
+   "z": 9,
+   "src": "rig/mouth_inner.png",
+   "group": "head",
+   "depth": 0.28,
+   "lip": "inner"
+  },
+  {
+   "id": "mouth_lower",
+   "x": 754,
+   "y": 873,
+   "w": 159,
+   "h": 61,
+   "role": "mouth",
+   "z": 9,
+   "src": "rig/mouth_lower.png",
+   "group": "head",
+   "depth": 0.28,
+   "lip": "lower"
+  },
+  {
+   "id": "mouth_upper",
+   "x": 754,
+   "y": 873,
+   "w": 159,
+   "h": 61,
+   "role": "mouth",
+   "z": 9,
+   "src": "rig/mouth_upper.png",
+   "group": "head",
+   "depth": 0.28,
+   "lip": "upper"
+  },
+  {
+   "id": "front_hair",
+   "x": 472,
+   "y": 253,
+   "w": 683,
+   "h": 755,
+   "role": "hair",
+   "z": 10,
+   "src": "rig/front_hair.png",
+   "group": "head",
+   "depth": 0.3,
+   "physics": {
+    "pin": 0.22,
+    "stiffness": 10,
+    "damping": 0.86,
+    "wind": 3.5
+   }
+  }
+ ],
+ "lips": {
+  "line": [
+   [
+    757,
+    887
+   ],
+   [
+    763.3,
+    888
+   ],
+   [
+    769.6,
+    890
+   ],
+   [
+    775.9,
+    891
+   ],
+   [
+    782.2,
+    891
+   ],
+   [
+    788.5,
+    891
+   ],
+   [
+    794.8,
+    891
+   ],
+   [
+    801,
+    891
+   ],
+   [
+    807.3,
+    891
+   ],
+   [
+    813.6,
+    891
+   ],
+   [
+    819.9,
+    892
+   ],
+   [
+    826.2,
+    892
+   ],
+   [
+    832.5,
+    891
+   ],
+   [
+    838.8,
+    891
+   ],
+   [
+    845.1,
+    890
+   ],
+   [
+    851.4,
+    889
+   ],
+   [
+    857.7,
+    888
+   ],
+   [
+    864,
+    888
+   ],
+   [
+    870.3,
+    888
+   ],
+   [
+    876.5,
+    887
+   ],
+   [
+    882.8,
+    886
+   ],
+   [
+    889.1,
+    885
+   ],
+   [
+    895.4,
+    883
+   ],
+   [
+    901.7,
+    880
+   ],
+   [
+    908,
+    880
+   ]
+  ],
+  "thick": 3,
+  "open": 30.2,
+  "teeth": 5.3,
+  "colors": {
+   "teeth": [
+    252,
+    242,
+    235
+   ],
+   "dark": [
+    102,
+    48,
+    44
+   ],
+   "tongue": [
+    207,
+    123,
+    109
+   ]
+  }
+ }
+}

@@ -1,0 +1,214 @@
+{
+ "name": "VELA",
+ "no": "N°001",
+ "role": "VIRTUAL IDOL · 星海偶像",
+ "tagline": "夜空之声，\n只为你开播",
+ "live": "每晚 23:00 · 星空天文台",
+ "puppet": "puppet",
+ "rim": [
+  {
+   "from": [
+    0.9,
+    -0.5
+   ],
+   "color": "#8fe3ff",
+   "width": 9,
+   "strength": 0.7
+  },
+  {
+   "from": [
+    -0.8,
+    -0.7
+   ],
+   "color": "#ffd58a",
+   "width": 6,
+   "strength": 0.45
+  }
+ ],
+ "scene": {
+  "layers": [
+   {
+    "src": "far.webp",
+    "depth": 0.05
+   },
+   {
+    "src": "room.webp",
+    "depth": 0.35
+   },
+   {
+    "src": "near.webp",
+    "depth": 0.9
+   }
+  ],
+  "depth": "scene/depth.webp",
+  "wide": "scene/wide.webp",
+  "wideDepth": "scene/wide-depth.webp",
+  "plate": "scene/plate.webp",
+  "back": [
+   "scene/back-0",
+   "scene/back-1",
+   "scene/back-2"
+  ],
+  "wideBack": [
+   "scene/wide-back-0",
+   "scene/wide-back-1",
+   "scene/wide-back-2"
+  ]
+ },
+ "hero": {
+  "title": "VELA",
+  "titleFont": "900 {px}px Unbounded",
+  "portrait": {
+   "puppet": {
+    "x": 0.5,
+    "top": 0.2,
+    "height": 0.86,
+    "depth": 0.72
+   },
+   "title": {
+    "y": 0.175,
+    "width": 0.9,
+    "depth": 0.06
+   },
+   "behindTitle": 0.1,
+   "front": {
+    "from": 0.62,
+    "mask": "scene/near.webp"
+   },
+   "survey": [
+    {
+     "at": [
+      0.27,
+      0.24
+     ],
+     "name": "MOON"
+    },
+    {
+     "at": [
+      0.3,
+      0.56
+     ],
+     "name": "TELESCOPE"
+    },
+    {
+     "at": [
+      0.87,
+      0.64
+     ],
+     "name": "STAR CHART"
+    }
+   ]
+  },
+  "wide": {
+   "puppet": {
+    "x": 0.5,
+    "top": 0.1,
+    "height": 1.16,
+    "depth": 0.7
+   },
+   "title": {
+    "y": 0.28,
+    "width": 0.8,
+    "depth": 0.05
+   },
+   "behindTitle": 0.1,
+   "front": {
+    "from": 0.84,
+    "edge": [
+     0.27,
+     0.33
+    ]
+   },
+   "survey": [
+    {
+     "at": [
+      0.408,
+      0.222
+     ],
+     "name": "MOON"
+    },
+    {
+     "at": [
+      0.317,
+      0.548
+     ],
+     "name": "TELESCOPE"
+    },
+    {
+     "at": [
+      0.733,
+      0.585
+     ],
+     "name": "STAR CHART"
+    },
+    {
+     "at": [
+      0.5,
+      0.035
+     ],
+     "name": "DOME"
+    }
+   ]
+  },
+  "particles": {
+   "kind": "sparkle",
+   "count": 280,
+   "colors": [
+    "#ffffff",
+    "#f2d08a",
+    "#9fdcff",
+    "#ffb3d9"
+   ],
+   "vel": [
+    0.04,
+    0.2,
+    0
+   ],
+   "size": 30
+  },
+  "world": "WORLD 01 · OBSERVATORY · 星空天文台"
+ },
+ "profile": [
+  [
+   "身份",
+   "深夜开播的虚拟偶像"
+  ],
+  [
+   "生日",
+   "8 月 12 日 · 英仙座流星雨最盛的那一晚"
+  ],
+  [
+   "喜欢",
+   "星星、热可可、听你讲今天发生的事"
+  ],
+  [
+   "不喜欢",
+   "阴天，还有早起"
+  ],
+  [
+   "直播",
+   "每晚 23:00，星空天文台"
+  ]
+ ],
+ "quote": "「都想？好贪心哦。」",
+ "card": "card.json",
+ "world": "world/pano.webp",
+ "worldYaw": -40,
+ "comic": "comic/page-text.webp",
+ "comicData": "comic/comic.json",
+ "stickers": [
+  "stickers/hi.webp",
+  "stickers/yay.webp",
+  "stickers/wink.webp",
+  "stickers/huh.webp",
+  "stickers/hmph.webp",
+  "stickers/nod.webp",
+  "stickers/no.webp",
+  "stickers/night.webp"
+ ],
+ "cta": {
+  "flowith": "https://flowith.io",
+  "github": "https://github.com/flowith-ai/vibe-puppet"
+ },
+ "comicTitle": "第一话\n流星"
+}

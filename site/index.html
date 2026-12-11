@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>官网 · vibe-puppet</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../node_modules/@fontsource/unbounded/300.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/unbounded/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/unbounded/900.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/jetbrains-mono/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/jetbrains-mono/700.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/noto-sans-sc/400.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/noto-sans-sc/700.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/noto-sans-sc/900.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-sc/600.css">
+<link rel="stylesheet" href="../node_modules/@fontsource/noto-serif-sc/900.css">
+<link rel="stylesheet" href="./site.css">
+<script type="importmap">
+{ "imports": {
+  "three": "../node_modules/three/build/three.module.js",
+  "gsap": "../node_modules/gsap/index.js",
+  "gsap/": "../node_modules/gsap/",
+  "lenis": "../node_modules/lenis/dist/lenis.mjs"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- fixed HUD: brackets, section index, rails, readouts, marquee, crosshair, callouts -->
+<div id="hud" aria-hidden="true">
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+  <header class="bar top">
+    <div class="brand"><b class="mark">VP</b><span class="brand-name" id="brandName"></span><span class="brand-sub">OFFICIAL&nbsp;SITE</span></div>
+    <div class="secidx"><span class="no" id="secNo">01</span><span class="of">/</span><span class="tot" id="secTot">08</span><span class="nm" id="secName">HERO</span></div>
+  </header>
+  <div class="rail" id="rail"><div class="ticks" id="ticks"></div><div class="mark" id="railMark"><span id="railPct">000</span></div></div>
+  <div class="readout" id="readout">
+    <div><span>CAM.X</span><b id="rX">+0.000</b></div>
+    <div><span>CAM.Y</span><b id="rY">+0.000</b></div>
+    <div><span>CAM.Z</span><b id="rZ">−0.000</b></div>
+    <div><span>DEPTH</span><b id="rD">2.5D</b></div>
+    <div><span>FRAME</span><b id="rF">000000</b></div>
+  </div>
+  <footer class="bar bottom">
+    <div class="marquee"><div class="track" id="marquee"></div></div>
+    <svg class="barcode" id="barcode" viewBox="0 0 120 18" preserveAspectRatio="none"></svg>
+  </footer>
+  <div id="cross"><i></i><span id="crossTxt"></span></div>
+  <svg id="leaders"></svg>
+  <div id="labels"></div>
+  <div id="survey"><svg id="surveyLines"></svg><div id="surveyTags"></div><div class="world" id="surveyWorld"></div></div>
+  <div id="compass"><div class="strip" id="compassStrip"></div><i class="needle"></i><span id="compassDeg">000°</span></div>
+</div>
+
+<main id="page">
+  <section class="sec" id="hero" data-h="230" data-name="HERO">
+    <div class="pin">
+      <div class="hero-kicker mono"><span id="heroNo">N°001</span><i></i><span id="heroRole">VIRTUAL IDOL</span></div>
+      <div class="hero-foot">
+        <div class="hero-tag" id="heroTag"></div>
+        <div class="hero-live mono"><i class="dot"></i><span>LIVE</span><span id="heroLive"></span></div>
+        <div class="cta-row"><a class="btn solid" id="ctaLive"><span>进入直播间</span><b>→</b></a><a class="btn line" id="ctaCard"><span>收藏她的卡</span><b>↓</b></a></div>
+      </div>
+      <div class="scrollcue mono"><span>SCROLL</span><i></i></div>
+    </div>
+  </section>
+
+  <section class="sec" id="making" data-h="320" data-name="HOW SHE'S MADE">
+    <div class="pin">
+      <div class="block left">
+        <div class="kicker mono"><span class="k-no"></span>HOW SHE'S MADE · 拆件 → 网格 → 物理</div>
+        <h2 class="split cjk">她是怎么<br>被拆开的</h2>
+        <p class="lede">一张图，被 Nano Banana 3 拆成 <b id="mkParts">13</b> 个透明零件，被挡住的地方也补画完整。代码把它们对回原位，铺上网格，接上头发的弹簧。</p>
+      </div>
+      <div class="stats mono" id="mkStats"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="profile" data-h="220" data-name="PROFILE">
+    <div class="pin">
+      <div class="block right">
+        <div class="kicker mono"><span class="k-no"></span>PROFILE · 档案</div>
+        <h2 class="split cjk" id="pfTitle">关于她</h2>
+        <div class="panel" id="pfRows"></div>
+        <blockquote class="quote" id="pfQuote"></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="card" data-h="220" data-name="COLLECTION">
+    <div class="pin">
+      <div class="block top">
+        <div class="kicker mono"><span class="k-no"></span>COLLECTION · 收藏卡</div>
+        <h2 class="split cjk">会动的<br>收藏卡</h2>
+      </div>
+      <div class="spec mono" id="cardSpec"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="world" data-h="260" data-name="HER WORLD 360°">
+    <div class="pin">
+      <div class="block top">
+        <div class="kicker mono"><span class="k-no"></span>HER WORLD · 360°</div>
+        <h2 class="split cjk" id="worldTitle">她的世界</h2>
+        <p class="lede small" id="worldHint">拖动，看四周 · DRAG TO LOOK AROUND</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="comic" data-h="320" data-name="EPISODE 01">
+    <div class="pin">
+      <div class="block top">
+        <div class="kicker mono"><span class="k-no"></span>MOTION COMIC · 动态漫画</div>
+        <h2 class="split cjk" id="comicTitle">第一话 · 流星</h2>
+      </div>
+      <div class="panelno mono"><span>PANEL</span><b id="panelNo">01</b><span>/</span><span id="panelTot">04</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="stickers" data-h="220" data-name="STICKERS">
+    <div class="pin">
+      <div class="block bottom">
+        <div class="kicker mono"><span class="k-no"></span>STICKERS · 表情包</div>
+        <h2 class="split cjk"><span id="stkCount">8</span> 个会动的<br>表情包</h2>
+        <div class="tags mono" id="stkNames"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="outro" data-h="170" data-name="ONE PICTURE">
+    <div class="pin">
+      <div class="outro">
+        <div class="kicker mono"><span class="k-no"></span>ONE PICTURE → ONE IP</div>
+        <h2 class="split cjk big">这整个网站，<br>来自一张图。</h2>
+        <p class="lede">角色 · 场景 · 深度 · 拆件 · 卡牌 · 全景 · 漫画 · 表情包<br><span class="mono">NANO BANANA 3 × VIBE-PUPPET</span></p>
+        <div class="cta-row"><a class="btn solid" id="ctaFlowith" target="_blank" rel="noopener"><span>在 Flowith 做同款</span><b>→</b></a><a class="btn line" id="ctaGit" target="_blank" rel="noopener"><span>★ GitHub · flowith-ai/vibe-puppet</span></a></div>
+        <div class="credits mono" id="credits"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<svg id="cursor" viewBox="0 0 24 24"><path d="M3 2l17 9-7 2-3 8z" fill="#f4f1ea" stroke="#05060d" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div id="loader" class="mono"><span>LOADING</span><b id="loadPct">000</b></div>
+<script type="module" src="./site.js"></script>
+</body>
+</html>
