@@ -47,7 +47,7 @@ cases/     vela/film.json（直播间）、shen/film.json（电台）
 ## 3. 重新渲染示例
 
 ```sh
-npm install && npm test                    # 32 项离线检查
+npm install && npm test                    # 36 项离线检查
 node film/render.mjs cases/vela/film.json film.mp4
 node film/render.mjs cases/shen/film.json
 ```

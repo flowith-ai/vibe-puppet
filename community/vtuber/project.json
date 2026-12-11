@@ -397,7 +397,7 @@
    {
     "id": "selftest",
     "check": "The pipeline's own checks pass",
-    "how": "npm test (32 checks): timing maths, alignment, mouth shapes and the continuous mouth, the lips rig (line found, lossless split, lower lip drops, the inside fills the gap), bubble wrapping, seam score, beat tracking, pixel-identical re-renders."
+    "how": "npm test (36 checks): timing maths, alignment, mouth shapes and the continuous mouth, the mouth corners, the lips rig (line found, lossless split, lower lip drops, the inside fills the gap), bubble wrapping, seam score, beat tracking, pixel-identical re-renders."
    }
   ],
   "useWhen": [

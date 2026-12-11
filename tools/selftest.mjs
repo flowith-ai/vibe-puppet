@@ -6,6 +6,8 @@
 //   5. continuous mouth: jaw opening follows the vowel (A wide open, I/U less), lip form follows F2 (I wide, U round)
 //   6. tools: comic bubble wrapping keeps phrases whole, the loop-seam score, the beat tracker on a click track
 //   7. lips rig: the lip line is found on a drawn mouth, the split is lossless, the lower lip drops and the inside fills the gap
+//   8. mouth corners: the corners of a drawn smile are measured where they are (the open mouth hangs from them)
+//   9. 2.5D layers: a near thing is taken out of the layer behind and repainted from what is around it; a receding floor is kept
 // Usage: npm test   (needs Chrome and ffmpeg)
 import fs from 'fs';
 import path from 'path';
@@ -15,6 +17,8 @@ import { resolveCues, timeMap } from '../film/cues.js';
 import { analyse, mouthTrack } from '../voice/visemes.mjs';
 import { fit as fitBubble, phrases } from '../comic/wrap.js';
 import { seamScore } from '../world/seam.mjs';
+import { cornerY } from '../cut/mouth-corners.mjs';
+import { backLayers } from '../site/ldi.mjs';
 
 let failed = 0;
 const ok = (cond, what, detail = '') => { console.log(`${cond ? '✓' : '✗'} ${what}${detail ? ' — ' + detail : ''}`); if (!cond) failed++; };
@@ -171,6 +175,48 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   ok(top <= ln - lift + 0.01 && bot >= ln + L.thick / 2 + dropMid, 'the inside fills the gap between the lips', `${top.toFixed(1)} → ${bot.toFixed(1)}`);
   const width = S => at(S, 'lower', xs.at(-1), ln)[0] - at(S, 'lower', xs[0], ln)[0];
   ok(width(pz.lipState({ mouthOpen: 0.6, mouthForm: -1 })) < width(pz.lipState({ mouthOpen: 0.6, mouthForm: 1 })), 'oo draws the corners in, ee spreads them');
+}
+
+// 8. mouth corners --------------------------------------------------------------------------------
+{
+  // a smile: a 3 px dark line y = 20 + 12·((x−100)/90)² across the lips; the corners are its outer columns
+  const W = 200, H = 50, dir = '.work/selftest/corners', buf = Buffer.alloc(W * H * 4);
+  fs.mkdirSync(dir, { recursive: true });
+  const curve = x => 20 + 12 * ((x - 100) / 90) ** 2;
+  for (let y = 0; y < H; y++) for (let x = 10; x <= 190; x++) buf.set(Math.abs(y - curve(x)) <= 1 ? [80, 36, 40, 255] : Math.abs(y - curve(x)) < 9 ? [230, 166, 158, 255] : [0, 0, 0, 0], (y * W + x) * 4);
+  await sharp(buf, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${dir}/smile.png`);
+  const outer = []; for (let x = 10; x <= 190; x++) if (Math.abs(x - W / 2) > W * 0.3) outer.push(Math.round(curve(x)));
+  outer.sort((a, b) => a - b);
+  const got = await cornerY(`${dir}/smile.png`), want = outer[outer.length >> 1];
+  ok(Math.abs(got - want) <= 1, 'the corners of a drawn smile are found where they are', `y ${got} (drawn ${want}; the middle of the line is at ${curve(100)})`);
+}
+
+// 9. 2.5D layers ----------------------------------------------------------------------------------
+{
+  // a far blue wall (depth 0.1), a near red block (0.9) in front of it, and a floor receding into the wall
+  const W = 240, H = 160, dir = '.work/selftest/ldi', pic = Buffer.alloc(W * H * 3), dep = Buffer.alloc(W * H);
+  fs.mkdirSync(dir, { recursive: true });
+  const block = (x, y) => x >= 80 && x < 160 && y >= 40 && y < 100, floor = y => y >= 120;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    const d = block(x, y) ? 0.9 : floor(y) ? 0.1 + 0.4 * (y - 120) / 40 : 0.1;
+    dep[i] = Math.round(d * 255);
+    pic.set(block(x, y) ? [220, 40, 40] : floor(y) ? [120, 100, 80] : [30, 60, 150], i * 3);
+  }
+  await sharp(pic, { raw: { width: W, height: H, channels: 3 } }).png().toFile(`${dir}/pic.png`);
+  await sharp(dep, { raw: { width: W, height: H, channels: 1 } }).png().toFile(`${dir}/depth.png`);
+  const r = await backLayers(`${dir}/pic.png`, `${dir}/depth.png`, `${dir}/back`, { layers: 2 });
+  ok(r.layers.length === 1 && r.layers[0].t > 0.12 && r.layers[0].t < 0.88, 'one layer behind, its threshold between the wall and the block', JSON.stringify(r.layers));
+  const bc = await sharp(`${dir}/back-0.webp`).removeAlpha().raw().toBuffer(), bd = await sharp(`${dir}/back-0-depth.webp`).greyscale().raw().toBuffer();
+  let inBlock = 0, nb = 0, onFloor = 0, nf = 0, nearer = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, diff = k => Math.abs(bc[i * 3 + k] - pic[i * 3 + k]);
+    if (block(x, y) && x > 86 && x < 154 && y > 46 && y < 94) { inBlock += Math.abs(bc[i * 3] - 30) + Math.abs(bc[i * 3 + 1] - 60) + Math.abs(bc[i * 3 + 2] - 150); nb++; }
+    if (floor(y) && y > 124) { onFloor += diff(0) + diff(1) + diff(2); nf++; }
+    if (bd[i] > dep[i] + 3) nearer++;
+  }
+  ok(inBlock / nb / 3 < 12, 'behind the block, the layer shows the wall (repainted from around it)', `mean error ${(inBlock / nb / 3).toFixed(1)} of 255`);
+  ok(onFloor / nf / 3 < 4 && nearer === 0, 'a receding floor is no depth edge: kept as it is; nothing in the layer is nearer than the picture', `floor error ${(onFloor / nf / 3).toFixed(1)}, nearer pixels ${nearer}`);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');

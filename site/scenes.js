@@ -1,7 +1,7 @@
 // The site's WebGL scenes. Each returns { scene, camera, update(t, p, ctx), ... } and is rendered by the composer.
 // Pixi (the puppet, the holo card, the 360° world) renders off-screen into canvases that become Three textures,
 // so every picture on the page goes through the same depth, transitions and finishing.
-import { THREE, depthPlane, flatMaterial, textTexture, particles, loadTex, coverFrame } from './gl.js';
+import { THREE, reliefPlane, reliefPoints, lightGlow, flatMaterial, textTexture, particles, loadTex, coverFrame } from './gl.js';
 import { Application, Assets } from '../vendor/pixi.min.mjs';
 import { loadPuppet, DEFAULT_PARAMS, lifeTrack, lifeAt } from '../runtime/puppet.js';
 import { HoloCard } from '../holo/card.js';
@@ -54,63 +54,60 @@ export class PuppetSource {
 }
 
 // ---------- hero: the 2.5D scene ----------
+// The picture as a surface in depth that tears instead of stretching (gl.js reliefPlane) over the layers behind
+// it (site/ldi.mjs), the title in the sky behind the dome, the live puppet standing in the room, and the pointer
+// as a small light that relights all of it, shadows included (hers too). The camera stays near where the picture
+// was taken, so a tear never opens wider than the layers behind can fill; scrolling pushes in mostly by zoom,
+// toward her face. The intro: the room as a point cloud with a survey of its distances, then the picture,
+// nearest first.
 const PUP_FRAG = `precision highp float;
-uniform sampler2D uMap; uniform float uOpacity; uniform float uReveal; uniform vec3 uScanColor; uniform float uTime; uniform float uBlur;
+uniform sampler2D uMap; uniform float uOpacity; uniform float uReveal; uniform vec3 uScanColor; uniform float uBlur;
+uniform vec3 uLightColor; uniform vec2 uLightDir; uniform float uLightK; uniform float uAmb; uniform vec2 uTexel;
 in vec2 vUv; out vec4 outColor;
 void main() {
   vec4 c = texture(uMap, vUv, uBlur);   // the browser un-premultiplies the Pixi canvas on upload
+  // the pointer's light: a little brighter overall, and a warm rim on the edges of her that face it
+  vec2 e = uTexel * 20.0;
+  vec2 g = vec2(textureLod(uMap, vUv - vec2(e.x, 0.0), 3.0).a - textureLod(uMap, vUv + vec2(e.x, 0.0), 3.0).a,
+                textureLod(uMap, vUv - vec2(0.0, e.y), 3.0).a - textureLod(uMap, vUv + vec2(0.0, e.y), 3.0).a);
+  float rim = max(dot(normalize(g + 1e-5), uLightDir), 0.0) * smoothstep(0.03, 0.35, length(g));
+  vec3 rgb = c.rgb * (uAmb + uLightK * 0.22) + uLightColor * rim * uLightK * 0.5 * c.a;
   float y = vUv.y;
   float shown = smoothstep(uReveal + 0.004, uReveal - 0.004, y);
   float edge = smoothstep(0.005, 0.0, abs(y - uReveal)) * step(0.001, uReveal) * step(uReveal, 0.999);
-  float holo = (1.0 - shown) * c.a * (0.10 + 0.08 * step(0.5, fract(y * 220.0))) ;
-  vec3 col = c.rgb * shown + uScanColor * (holo + edge * 1.6 * c.a);
+  float holo = (1.0 - shown) * c.a * (0.10 + 0.08 * step(0.5, fract(y * 220.0)));
+  vec3 col = rgb * shown + uScanColor * (holo + edge * 1.6 * c.a);
   float a = c.a * shown + (holo + edge * c.a) * 0.9;
   outColor = vec4(col, a * uOpacity);
 }`;
 const PUP_VERT = `out vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
 export async function buildHero(S, base, src, mode) {
-  const H = S.hero || {}, M = H[mode] || {};
+  const H = S.hero || {}, M = H[mode] || {}, SC = S.scene, wide = mode === 'wide';
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 200);
+  const FOV = 30, camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 200);
   const DF = 26, DN = 5, Dof = d => lerp(DF, DN, d);
-  const planes = [];
-  let frameAspect;
-  if (mode === 'wide') {
-    const [map, dep] = await Promise.all([loadTex(`${base}/${M.plate || S.scene.wide}`), loadTex(`${base}/${M.depth || S.scene.wideDepth}`)]);
-    frameAspect = map.image.width / map.image.height;
-    const basePl = depthPlane(map, dep, { near: DN, far: DF, order: 0 });
-    scene.add(basePl); planes.push(basePl);
-    for (const sl of M.slices || []) {
-      const m = depthPlane(map, dep, { near: DN, far: DF, slice: [sl.from, sl.to], edge: sl.edge, order: sl.after === 'puppet' ? 40 : 20 });
-      scene.add(m); planes.push(m);
-    }
-  } else {
-    // portrait: the painted layers (far / room / near), each a relief clamped to the depths it really shows
-    const dep = await loadTex(`${base}/${S.scene.depth}`);
-    const layers = S.scene.layers;
-    const maps = await Promise.all(layers.map(L => loadTex(`${base}/scene/${L.src}`)));
-    frameAspect = maps[0].image.width / maps[0].image.height;
-    const sw = 96, sh = Math.round(96 / frameAspect);
-    const dpx = await pixels(`${base}/${S.scene.depth}`, sw, sh);
-    const apx = await Promise.all(layers.map(L => pixels(`${base}/scene/${L.src}`, sw, sh)));
-    layers.forEach((L, i) => {
-      const vals = [];
-      for (let p = 0; p < sw * sh; p++) {
-        if (apx[i][p * 4 + 3] < 128) continue;
-        if (apx.slice(i + 1).some(a => a[p * 4 + 3] >= 128)) continue; // covered by a nearer layer
-        vals.push(dpx[p * 4] / 255);
-      }
-      vals.sort((a, b) => a - b);
-      const q = f => vals.length ? vals[Math.floor(f * (vals.length - 1))] : L.depth;
-      // the nearest layer stays flat (relief there only stretches its cut-out edges toward the lens)
-      const cl = i === layers.length - 1 && layers.length > 1 ? [q(0.5), q(0.5)] : [q(0.06), q(0.94)];
-      const order = i === 0 ? 0 : i === layers.length - 1 ? 40 : 20;
-      const m = depthPlane(maps[i], dep, { near: DN, far: DF, clamp: cl, order });
-      scene.add(m); planes.push(m);
-    });
-  }
-  // title letters, each its own plane between the far planes and the nearer ones
+  const picUrl = wide ? SC.wide : SC.plate, depUrl = wide ? SC.wideDepth : SC.depth, backs = (wide ? SC.wideBack : SC.back) || [];
+  const [map, dep, ...bk] = await Promise.all([picUrl, depUrl, ...backs.flatMap(b => [`${b}.webp`, `${b}-depth.webp`])].map(u => loadTex(`${base}/${u}`)));
+  const mask = M.front?.mask ? await loadTex(`${base}/${M.front.mask}`) : null;
+  const frameAspect = map.image.width / map.image.height;
+  // the depth map on the CPU (small): where the light may float, and the survey's distances
+  const dw = 256, dh = Math.round(256 / frameAspect), dpx = await pixels(`${base}/${depUrl}`, dw, dh);
+  const depthAt = (x, y) => dpx[(clamp(Math.round(y * (dh - 1)), 0, dh - 1) * dw + clamp(Math.round(x * (dw - 1)), 0, dw - 1)) * 4] / 255;
+
+  const planes = [], lit = [];
+  const add = (m, isLit) => { scene.add(m); planes.push(m); if (isLit) lit.push(m); return m; };
+  const steps = wide ? 20 : 14, o = { near: DN, far: DF, cell: 4, shadow: true, steps, pup: src.tex };
+  // the layers behind, farthest first: they only show through tears, so no shadows there
+  for (let i = 0; i < backs.length; i++) add(reliefPlane(bk[i * 2], bk[i * 2 + 1], { near: DN, far: DF, cell: 6, order: -10 + i }), true);
+  const tT = M.behindTitle ?? 0.1;
+  add(reliefPlane(map, dep, { ...o, slice: [0, tT], order: 0 }), true);         // the sky, behind the title
+  add(reliefPlane(map, dep, { ...o, slice: [tT, 1], order: 20 }), true);        // the room, in front of it
+  if (M.front) add(reliefPlane(map, dep, { ...o, slice: [M.front.from, 1], edge: M.front.edge, mask, order: 40 }), true);   // what stands in front of her
+  const pts = reliefPoints(map, dep, { near: DN, far: DF, stride: wide ? 3 : 4, order: 50 }); scene.add(pts);
+  const glow = lightGlow(M.lightColor || H.lightColor || '#ffd9a0'); glow.renderOrder = 46; scene.add(glow);
+
+  // title letters, each its own plane in the sky
   const T = M.title || {}, word = H.title || S.name;
   const font = (H.titleFont || '900 {px}px Unbounded');
   await document.fonts.load(font.replace('{px}', 260), word);
@@ -126,7 +123,8 @@ export async function buildHero(S, base, src, mode) {
   }
   // the puppet
   const pmat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: PUP_VERT, fragmentShader: PUP_FRAG, transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { uMap: { value: src.tex }, uOpacity: { value: 1 }, uReveal: { value: 1 }, uScanColor: { value: new THREE.Color(S.theme?.cyan || '#9fdcff') }, uTime: { value: 0 }, uBlur: { value: 0 } } });
+    uniforms: { uMap: { value: src.tex }, uOpacity: { value: 1 }, uReveal: { value: 1 }, uScanColor: { value: new THREE.Color(S.theme?.cyan || '#9fdcff') }, uBlur: { value: 0 },
+      uLightColor: { value: new THREE.Color(M.lightColor || H.lightColor || '#ffd9a0') }, uLightDir: { value: new THREE.Vector2(0, 1) }, uLightK: { value: 0 }, uAmb: { value: 1 }, uTexel: { value: new THREE.Vector2(1 / src.w, 1 / src.h) } } });
   const pmesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), pmat); pmesh.renderOrder = 30; pmesh.frustumCulled = false; scene.add(pmesh);
   // particles: behind her and in front of her
   const PS = H.particles || {};
@@ -136,17 +134,25 @@ export async function buildHero(S, base, src, mode) {
   front.position.set(0, 0, -3.2); front.renderOrder = 45; scene.add(front);
 
   const P = M.puppet || { x: 0.5, top: 0.17, height: 0.9, depth: 0.72 };
-  const Dp = Dof(P.depth ?? 0.72), Dt = Dof(T.depth ?? 0.1);
-  let F = null;
+  const Dp = Dof(P.depth ?? 0.72), Dt = Dof(T.depth ?? 0.06);
+  // her face (for the push-in): the face part's centre, as a fraction of her canvas
+  const faceP = src.pup.data.parts.find(q => q.role === 'face');
+  const faceFrac = faceP ? (faceP.y + faceP.h * 0.5) / src.c.h : 0.33;
+  let F = null, faceY = 0;
+  const survey = (M.survey || []).map(s => {
+    let d = 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) d = Math.max(d, depthAt(s.at[0] + dx / dw, s.at[1] + dy / dh));
+    return { ...s, d };
+  });
   function layout(W, Hh) {
-    camera.aspect = W / Hh; camera.updateProjectionMatrix();
+    camera.aspect = W / Hh; camera.fov = FOV; camera.updateProjectionMatrix();
     F = coverFrame(camera, frameAspect, M.focusY ?? 0.5);
-    for (const m of planes) { m.material.uniforms.uFrame.value.set(F.fw, F.fh); m.material.uniforms.uOffset.value.set(0, F.oy); }
+    for (const m of [...planes, pts]) { m.material.uniforms.uFrame.value.set(F.fw, F.fh); m.material.uniforms.uOffset.value.set(0, F.oy); }
     // puppet: its canvas (with margin) placed by the top of the drawing and its height, in frame fractions
     const fullH = P.height * F.fh, fullW = fullH * (src.c.w / src.c.h);
     const cx = (P.x - 0.5) * F.fw, top = (0.5 - P.top) * F.fh + F.oy;
     pmesh.userData.rest = { x: cx * Dp, y: (top - fullH / 2) * Dp, w: fullW * (1 + 2 * src.m) * Dp, h: fullH * (1 + 2 * src.m) * Dp };
     pmesh.scale.set(pmesh.userData.rest.w, pmesh.userData.rest.h, 1); pmesh.position.set(pmesh.userData.rest.x, pmesh.userData.rest.y, -Dp);
+    faceY = (top - faceFrac * fullH) * Dp;
     // title: total width T.width of the frame, centred on T.y
     const tw = (T.width ?? 0.86) * F.fw;
     for (const L of letters) {
@@ -154,42 +160,86 @@ export async function buildHero(S, base, src, mode) {
       L.rest = { x: ((T.x ?? 0.5) - 0.5) * F.fw + (L.cx - 0.5) * tw, y: (0.5 - (T.y ?? 0.2)) * F.fh + F.oy, w, h };
     }
   }
-  const S0 = { reveal: 0 };
+  // her silhouette (small, from the first rendered frame): the light comes to her when the pointer is on her
+  const paw = 48, pah = Math.round(48 / src.aspect), pa = await pixels(src.app.canvas, paw, pah);
+  const onHer = (u, v) => u > 0 && u < 1 && v > 0 && v < 1 && pa[(Math.floor(v * pah) * paw + Math.floor(u * paw)) * 4 + 3] > 128;
+  const light = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const ambRest = M.ambient ?? H.ambient ?? 0.54;
+  const state = { light, intro: 0, survey: 0 };
   function update(t, p, c) {
     // intro (seconds since the page opened) and scroll (p: 0 at rest … 1 pushed in)
     const it = c.intro ?? 99;
-    const bright = lerp(0.18, 1, ss(0.1, 1.3, it)) * (c.outro ? lerp(1, 0.55, c.outro) : 1);
-    const scan = it < 2.2 ? lerp(1.05, -0.05, ss(0.15, 1.9, it)) : -1;
-    const dolly = eio(clamp(p, 0, 1)) * (Dp - 4.2);
-    const [px, py] = c.pointer;
-    const idle = [Math.sin(t * 0.31) * 0.06, Math.sin(t * 0.23 + 1) * 0.04];
     const ok = c.outro ? eio(c.outro) : 0;
-    camera.position.set(px * 0.32 + idle[0], -py * 0.22 + idle[1], -dolly + ok * 1.2);
-    camera.lookAt(0, 0, -Dp);
-    const focus = Dp - dolly + ok * 1.2;
+    const e = eio(clamp(p, 0, 1));
+    // camera: the intro glides in from aside (while the room is still points), then rests; the pointer leans it a
+    // little; scrolling zooms toward her face
+    const k0 = eio(clamp(it / 1.4, 0, 1)), [px, py] = c.pointer;
+    const idle = [Math.sin(t * 0.31) * 0.035, Math.sin(t * 0.23 + 1) * 0.025];
+    const zoom = 1 + 0.8 * e;
+    camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) / zoom)); camera.updateProjectionMatrix();
+    const io = wide ? [1.3, 0.5, 2.4, 0.6] : [0.55, 0.35, 1.5, 0.25];   // where the intro starts (aside, above, back) and looks
+    camera.position.set(px * 0.12 + idle[0] - (1 - k0) * io[0], -py * 0.08 + idle[1] + (1 - k0) * io[1], -0.6 * e + (1 - k0) * io[2] + ok * 0.35);
+    camera.lookAt((1 - k0) * io[3], faceY * e, -Dp);
+    const pxu = c.Hpx / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    // the light: on the pointer's line of sight, at most DL away, and always a little in front of what is there
+    const lx = (c.pointer[0] + 1) / 2, ly = (c.pointer[1] + 1) / 2;
+    const fx = F ? (lx - 0.5) * F.vw : 0, fy = F ? -(ly - 0.5) * F.vh : 0;
+    const ux = F ? fx / F.fw + 0.5 : 0.5, uy = F ? 0.5 - (fy - F.oy) / F.fh : 0.5;
+    // it floats a little in front of whatever is under the pointer (her, or the room), so it pools on it
+    const r0 = pmesh.userData.rest, hu = F ? (fx * Dp - r0.x) / r0.w + 0.5 : -1, hv = F ? 0.5 - (fy * Dp - r0.y) / r0.h : -1;
+    const surf = onHer(hu, hv) ? Dp : Dof(depthAt(ux, uy));
+    const DL = clamp(surf - (M.lightGap ?? 1.6), 6.2, 22);
+    light.set(fx * DL, fy * DL, -DL);
+    const introLight = ss(0.2, 1.0, it), amb = lerp(0.1, ambRest, ss(0.95, 2.3, it));
+    const reveal = lerp(1.02, -0.03, ss(0.9, 1.95, it));
+    const bright = (c.outro ? lerp(1, 0.55, c.outro) : 1);
     for (const m of planes) {
       const u = m.material.uniforms;
-      u.uFocus.value = focus; u.uDof.value = Math.min(1.9, 0.35 + p * 1.6) + ok * 3.2; u.uBright.value = bright * (1 - ok * 0.35); u.uScan.value = scan; u.uNearFade.value = 2.2;
-      u.uSat.value = c.outro ? lerp(1, 0.7, c.outro) : 1;
+      u.uPxPerUnit.value = pxu; u.uReveal.value = reveal; u.uCam.value.copy(camera.position);
+      u.uFocus.value = Dp - camera.position.z; u.uDof.value = 0.12 + e * 1.0 + ok * 2.6;
+      u.uBright.value = bright * (1 - ok * 0.35); u.uSat.value = c.outro ? lerp(1, 0.7, c.outro) : 1;
+      u.uAmbient.value = amb; u.uLightK.value = (M.lightK ?? 2.0) * introLight * (1 - ok); u.uLightR.value = M.lightR ?? 2.8; u.uSpec.value = 1.0; u.uLightPos.value.copy(light);
+      u.uPupRect.value.set(pmesh.position.x, pmesh.position.y, pmesh.scale.x, pmesh.scale.y); u.uPupZ.value = Dp; u.uPupShadow.value = 0.8 * ss(1.4, 2.2, it);
     }
+    const pu = pts.material.uniforms;
+    pu.uPxPerUnit.value = pxu; pu.uReveal.value = reveal; pu.uAppear.value = ss(0.0, 0.75, it); pts.visible = it < 2.1;
+    // the light you can see
+    glow.position.copy(light); glow.scale.setScalar(0.5 * DL / 7.5); glow.quaternion.copy(camera.quaternion);
+    glow.material.uniforms.uOpacity.value = introLight * (1 - ok) * (1 - e * 0.7); glow.material.uniforms.uTime.value = t;
     // puppet
     const r = pmesh.userData.rest;
-    S0.reveal = ss(0.55, 1.6, it);
-    pmat.uniforms.uReveal.value = S0.reveal; pmat.uniforms.uBlur.value = 0;
-    pmat.uniforms.uOpacity.value = 1;
-    pmesh.position.set(r.x + (mode === 'wide' ? ok * F.fw * 0.2 * Dp : 0), r.y - (mode === 'wide' ? 0 : ok * F.fh * 0.08 * Dp), -Dp);
+    pmat.uniforms.uReveal.value = ss(1.35, 2.2, it); pmat.uniforms.uBlur.value = 0; pmat.uniforms.uOpacity.value = 1;
+    pmesh.position.set(r.x + (wide ? ok * F.fw * 0.2 * Dp : 0), r.y - (wide ? 0 : ok * F.fh * 0.08 * Dp), -Dp);
+    tmp.set(light.x - pmesh.position.x, light.y - (pmesh.position.y + r.h * 0.2), 0);
+    const dl = tmp.length(); pmat.uniforms.uLightDir.value.set(tmp.x / (dl || 1), tmp.y / (dl || 1));
+    pmat.uniforms.uLightK.value = (M.lightK ?? 2.0) * 0.6 * introLight * (1 - ok) / (1 + Math.pow(Math.hypot(dl, Dp - DL) / ((M.lightR ?? 2.8) * 1.5), 2));
+    pmat.uniforms.uAmb.value = lerp(0.85, 0.94, amb / ambRest);
     // title: letters rise in, then drift apart and away as the camera pushes in
     letters.forEach((L, i) => {
-      const k = eout((it - 0.75 - i * 0.09) / 0.7), out = ss(0.05, 0.75, p);
+      const k = eout((it - 1.55 - i * 0.09) / 0.7), out = ss(0.05, 0.75, p);
       const spread = 1 + out * 0.6, D = Dt;
       L.mesh.position.set((L.rest.x * spread) * D, (L.rest.y - (1 - k) * L.rest.h * 0.6 + out * L.rest.h * (0.25 + 0.12 * i)) * D, -D + out * (i - (letters.length - 1) / 2) * 0.8);
       L.mesh.scale.set(L.rest.w * D, L.rest.h * D, 1);
       L.mesh.material.uniforms.uOpacity.value = clamp(k, 0, 1) * (1 - out * 0.9) * (1 - ok * 0.75);
       L.mesh.material.uniforms.uBlur.value = (1 - k) * 4 + out * 3;
+      L.mesh.material.uniforms.uTint.value.setScalar(lerp(1, 0.82, ss(1.8, 2.6, it)));   // in the sky, dimmed with the room
     });
-    for (const pts of [back, front]) { pts.material.uniforms.uTime.value = t; pts.material.uniforms.uScale.value = c.Hpx / 1080 * 1.1; pts.material.uniforms.uOpacity.value = ss(0.3, 1.5, it); }
+    for (const q of [back, front]) { q.material.uniforms.uTime.value = t; q.material.uniforms.uScale.value = c.Hpx / 1080 * 1.1; q.material.uniforms.uOpacity.value = ss(1.2, 2.2, it); }
+    state.intro = it; state.survey = ss(0.25, 0.6, it) * (1 - ss(1.9, 2.4, it)) * (1 - ss(0.02, 0.1, p));
   }
-  return { scene, camera, layout, update, mode, Dp, planes, pmesh, letters, get frame() { return F; } };
+  // the survey tags (XR-style): screen position and distance from the camera of a few named spots
+  const v = new THREE.Vector3();
+  function surveyAt(W, Hh) {
+    if (!F) return [];
+    return survey.map(s => {
+      const D = Dof(s.d), f = [(s.at[0] - 0.5) * F.fw, (0.5 - s.at[1]) * F.fh + F.oy];
+      v.set(f[0] * D, f[1] * D, -D); const dist = v.distanceTo(camera.position); v.project(camera);
+      return { name: s.name, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * Hh, dist: s.d < 0.03 ? Infinity : dist };
+    });
+  }
+  // slow machines: the marched shadows are the expensive part; drop them and keep the light
+  const lowPower = () => { for (const m of planes) m.material.uniforms.uShadow.value = 0; };
+  return { scene, camera, layout, update, mode, Dp, planes, pmesh, letters, state, surveyAt, lowPower, points: pts.userData.count, get frame() { return F; } };
 }
 
 // ---------- how she's made: the parts in a 3D stack ----------

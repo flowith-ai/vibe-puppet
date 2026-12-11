@@ -32,7 +32,7 @@
 | **360° 世界** | 一句话生成等距全景图，测量并修好左右接缝；小星球 → 走进去的镜头 | `world/pano.mjs`、`world/view.js` | ≈ 50–100 |
 | **动态漫画** | 一页漫画：自动找分格和对话框，台词随配音逐字打进气泡，镜头按格阅读，AI 视频镜头从漫画自己的那一帧接进来、再接回去 | `comic/detect.mjs`、`comic/wrap.js`、`stunt/stunt.mjs` | 漫画 50 · 视频 ≈ 86/秒 |
 | **小游戏** | 星光跑酷：她骑着彗星云飞过无缝循环的星空云海；精灵图也是 NB3 画的；确定性、可录制 | `play/assets.mjs`、`play/runner.html` | ≈ 100–150 |
-| **角色官网** | 2.5D 官网：NB3 深度图把场景变成真的立体浮雕，标题夹在穹顶和夜空之间，滚动时镜头推进；零件在 3D 里炸开、点云肖像、闪卡、360° 世界、纵深漫画、表情包墙，段落之间用 gl-transitions 切换（Three.js · GSAP · Lenis） | `site/scene25d.mjs`、`site/index.html`、`site/record.mjs`、`tools/build-pages.mjs`（在线示例） | 深度图 + 宽屏版 ≈ 150 |
+| **角色官网** | 2.5D 官网：NB3 深度图把场景变成有纵深的空间，深度断层处撕开、露出背后补画好的层，推镜不拉伸变形；鼠标是一盏灯，实时给场景打光、带投影（她也投影）；开场先是带实时测距的点云，再由近及远变成画面；滚动时镜头推向她；零件在 3D 里炸开、点云肖像、闪卡、360° 世界、纵深漫画、表情包墙，段落之间用 gl-transitions 切换（Three.js · GSAP · Lenis） | `site/scene25d.mjs`、`site/ldi.mjs`、`site/index.html`、`site/record.mjs`、`tools/build-pages.mjs`（在线示例） | 深度图 + 宽屏版 ≈ 150 |
 | **表情包** | 8 个 2 秒循环表情，带字，透明 GIF 和动态 WebP，外加一张总览图 | `stickers/make.mjs` | 免费 |
 | **预告片** | 47 秒的代码视频：图被青色抖动网点扫描读出 → 13 个部件在 3D 里炸开、带引线标注 → 穿进去、她在自己的世界里活过来 → 一整面所有形态的墙 → 168 张小片组成的银河绕着她的星球转，最后全部落回她身上。Three.js 场景、gl-transitions 转场、GSAP 卡点的字体和 HUD，音效按配乐的拍子用代码合成 | `showcase/` · `tools/music.mjs`、`tools/beats.mjs` | 配乐 ≈ 4/秒 |
 
@@ -58,7 +58,7 @@ Vela 上面这一整套：约 2,300 Flowith 积分，大头是角色、场景和
 ```sh
 git clone https://github.com/flowith-ai/vibe-puppet && cd vibe-puppet
 npm install                         # 需要本机有 Chrome 和 ffmpeg
-npm test                            # 32 项离线检查
+npm test                            # 36 项离线检查
 npm run serve                       # 打开 http://127.0.0.1:5177/site/index.html（或 holo/、play/vtuber.html、play/runner.html?game=cases/vela/game）
 node film/render.mjs cases/vela/film.json            # → cases/vela/out/film.mp4
 npm run trailer-prep && npm run showcase             # 47 秒预告片（showcase/，见 docs/TRAILER.md）

@@ -1,5 +1,5 @@
-// WebGL pieces of the official site (Three.js): depth-relief image planes (Nano Banana 3 depth maps turned into
-// real 3D surfaces), particles at many depths, text planes, and the full-screen composite that runs a
+// WebGL pieces of the official site (Three.js): the picture as a surface in depth that tears instead of stretching,
+// lit by the pointer (Nano Banana 3 depth maps), its point cloud, particles at many depths, text planes, and the composite that runs a
 // gl-transition between two scenes and finishes the frame (chromatic aberration on fast scroll, grain, scanlines).
 import * as THREE from 'three';
 
@@ -7,68 +7,175 @@ export { THREE };
 const loader = new THREE.TextureLoader();
 export const loadTex = url => new Promise((res, rej) => loader.load(url, t => { t.anisotropy = 8; res(t); }, undefined, rej));
 
-// ---------- an image plane whose surface follows a depth map ----------
-// The picture is laid out on a "frame" defined at unit distance from the camera (uFrame: size, uOffset: centre).
-// Every vertex sits at the distance its depth asks for (white = uDNear, black = uDFar) and is scaled by that
-// distance, so with the camera at rest the picture lands exactly where it would as a flat image; as soon as
-// the camera moves, near things move more than far things — per pixel, not per layer.
-const DEPTH_VERT = `
-uniform sampler2D uDepth; uniform float uUseDepth; uniform vec2 uClamp; uniform float uDNear; uniform float uDFar;
-uniform vec2 uFrame; uniform vec2 uOffset; uniform vec4 uRect;
-out vec2 vUv; out float vDist; out float vDepth;
+// ---------- the picture as a surface in depth ----------
+// The picture is laid out on a "frame" at unit distance from the camera (uFrame: size, uOffset: centre). Every
+// vertex sits at the distance its depth asks for (white = uDNear, black = uDFar) and is scaled by it, so from the
+// camera's rest position the picture lands exactly where it would as a flat image; when the camera moves, near
+// things move more than far ones, per pixel.
+// Where the depth jumps, a surface would stretch across the gap (the rubbery look of cheap 2.5D). It tears there
+// instead: a triangle that covers much more of the screen than it did at rest fades out, and the layers behind
+// show through (site/ldi.mjs: the same picture with its near things repainted from what was behind them).
+// Light: a point light (the pointer) shades the picture with normals from the depth map and glints, and its
+// shadows are marched through the depth map from each pixel to the light; the puppet's cut-out casts one too.
+// Reveal: nearest first, the picture appears from near to far behind a glowing contour (uReveal 1 → 0).
+const RELIEF_VERT = `
+uniform sampler2D uDepth; uniform float uDNear; uniform float uDFar; uniform vec2 uFrame; uniform vec2 uOffset;
+out vec2 vUv; out vec2 vRest; out vec3 vPos;
 void main() {
-  vec2 uv = uRect.xy + uv * uRect.zw;          // a sub-rectangle of the picture (comic panels), else the whole
   vUv = uv;
-  float d = uUseDepth > 0.5 ? clamp(texture(uDepth, uv).r, uClamp.x, uClamp.y) : uClamp.x;
-  vDepth = d;
-  float D = mix(uDFar, uDNear, d);
+  float D = mix(uDFar, uDNear, textureLod(uDepth, uv, 0.0).r);
   vec2 f = (uv - 0.5) * uFrame + uOffset;
+  vRest = f;
   vec4 wp = modelMatrix * vec4(f * D, -D, 1.0);
-  vec4 mv = viewMatrix * wp;
-  vDist = -mv.z;
-  gl_Position = projectionMatrix * mv;
+  vPos = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
-const DEPTH_FRAG = `
+const RELIEF_FRAG = `
 precision highp float;
-uniform sampler2D uMap; uniform sampler2D uDepth; uniform float uOpacity; uniform float uFocus; uniform float uDof;
-uniform vec2 uSlice; uniform float uNearFade; uniform vec3 uTint; uniform float uBright; uniform float uSat;
-uniform vec2 uEdge; uniform float uScan; uniform vec3 uScanColor;
-in vec2 vUv; in float vDist; in float vDepth;
-out vec4 outColor;
+uniform sampler2D uMap; uniform sampler2D uDepth; uniform vec2 uTexel; uniform float uDNear; uniform float uDFar; uniform vec2 uFrame; uniform vec2 uOffset;
+uniform float uOpacity; uniform float uFocus; uniform float uDof; uniform vec3 uTint; uniform float uBright; uniform float uSat;
+uniform vec2 uSlice; uniform vec2 uEdge; uniform sampler2D uMask; uniform float uUseMask;
+uniform float uTear; uniform float uPxPerUnit; uniform float uReveal; uniform vec3 uScanColor;
+uniform vec3 uLightPos; uniform vec3 uLightColor; uniform float uLightK; uniform float uLightR; uniform float uAmbient; uniform float uSpec; uniform vec3 uCam;
+uniform float uShadow; uniform sampler2D uPup; uniform vec4 uPupRect; uniform float uPupZ; uniform float uPupShadow;
+in vec2 vUv; in vec2 vRest; in vec3 vPos; out vec4 outColor;
+float dAt(vec2 uv, float lod) { return textureLod(uDepth, uv, lod).r; }
+float distOf(float d) { return mix(uDFar, uDNear, d); }
+vec3 posAt(vec2 uv, float lod) { float D = distOf(dAt(uv, lod)); return vec3(((uv - 0.5) * uFrame + uOffset) * D, -D); }
+float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 void main() {
-  // depth of field: farther from the focus distance, blurrier (a mip bias — cheap and smooth)
-  float bias = uDof * abs(vDist - uFocus) / max(uFocus, 0.001);
-  vec4 c = texture(uMap, vUv, min(bias, 5.0));
-  float dd = texture(uDepth, vUv).r;
-  if (uSlice.y > 0.0) c.a *= smoothstep(uSlice.x, uSlice.y, dd);
-  if (uEdge.y > 0.0) c.a *= smoothstep(uEdge.x, uEdge.y, abs(vUv.x - 0.5));   // a slice kept only toward the sides
-  // things that come close to the lens fade out instead of filling the screen
-  c.a *= smoothstep(uNearFade * 0.35, uNearFade, vDist);
-  float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-  c.rgb = mix(vec3(l), c.rgb, uSat) * uTint * uBright;
-  // depth scan: a contour of light sweeping from near to far through the depth map (LiDAR-style)
-  if (uScan > -0.5) {
-    float w = abs(dd - uScan);
-    c.rgb = mix(c.rgb, uScanColor, smoothstep(0.014, 0.0, w) * 0.85 * c.a); c.rgb += uScanColor * smoothstep(0.14, 0.0, w) * 0.22 * step(uScan, dd) * c.a;
+  float d = dAt(vUv, 0.0);
+  float a = 1.0;
+  if (uSlice.x > 0.0) a *= smoothstep(uSlice.x - 0.008, uSlice.x + 0.008, d);
+  if (uSlice.y < 1.0) a *= 1.0 - smoothstep(uSlice.y - 0.008, uSlice.y + 0.008, d);
+  if (uEdge.y > 0.0) a *= smoothstep(uEdge.x, uEdge.y, abs(vUv.x - 0.5));
+  if (uUseMask > 0.5) a *= texture(uMask, vUv).a;
+  a *= smoothstep(uReveal - 0.012, uReveal + 0.012, d);               // nearest first
+  if (uTear > 0.5) {
+    // how much of the picture (at rest) one screen pixel covers: 1 where nothing stretches, ≪ 1 across a gap
+    vec2 ex = dFdx(vRest) * uPxPerUnit, ey = dFdy(vRest) * uPxPerUnit;
+    a *= smoothstep(0.12, 0.32, abs(ex.x * ey.y - ex.y * ey.x));
   }
-  outColor = vec4(c.rgb, c.a * uOpacity);
+  if (a < 0.004) discard;
+  // depth of field: farther from the focus distance, blurrier (a mip bias)
+  float bias = uDof * abs(distOf(d) - uFocus) / max(uFocus, 0.001);
+  vec3 albedo = texture(uMap, vUv, min(bias, 4.0)).rgb;
+  vec3 col = albedo * uAmbient;
+  if (uLightK > 0.0) {
+    vec3 P = posAt(vUv, 0.0);
+    // normals from a softened depth map, so edges catch the light as a rim instead of a seam
+    vec2 e = uTexel * 5.0;
+    vec3 dx = posAt(vUv + vec2(e.x, 0.0), 2.5) - posAt(vUv - vec2(e.x, 0.0), 2.5);
+    vec3 dy = posAt(vUv + vec2(0.0, e.y), 2.5) - posAt(vUv - vec2(0.0, e.y), 2.5);
+    vec3 N = normalize(mix(normalize(cross(dx, dy)), vec3(0.0, 0.0, 1.0), 0.2));
+    vec3 L = uLightPos - P; float dist = length(L); vec3 l = L / dist;
+    float diff = max((dot(N, l) + 0.25) / 1.25, 0.0);
+    float att = 1.0 / (1.0 + (dist / uLightR) * (dist / uLightR));
+    vec3 V = normalize(uCam - P), Hh = normalize(l + V);
+    float lum = dot(albedo, vec3(0.299, 0.587, 0.114));
+    float spec = pow(max(dot(N, Hh), 0.0), 28.0) * smoothstep(0.4, 0.9, lum);
+    float occ = 0.0;
+    if (uShadow > 0.5) {
+      // from a little off the surface (no self-shadowing), with a fixed offset (noise reads as grain on lit things)
+      vec3 P0 = P + N * 0.18;
+      for (int i = 0; i < SHADOW_STEPS; i++) {
+        float s = (float(i) + 0.5) / float(SHADOW_STEPS);
+        vec3 Q = mix(P0, uLightPos, 0.03 + s * 0.94);
+        float dq = -Q.z;
+        vec2 quv = (Q.xy / dq - uOffset) / uFrame + 0.5;
+        if (quv.x < 0.0 || quv.x > 1.0 || quv.y < 0.0 || quv.y > 1.0) break;
+        float g = dq - distOf(dAt(quv, 0.0));   // > 0: something nearer stands between this point and the light
+        occ = max(occ, smoothstep(0.12, 0.5, g) * (1.0 - smoothstep(1.6, 3.2, g)));
+      }
+      if (uPupShadow > 0.0) {                    // her cut-out, where the ray crosses her plane
+        float k = (-uPupZ - P.z) / (uLightPos.z - P.z);
+        if (k > 0.0 && k < 1.0) {
+          vec2 X = mix(P, uLightPos, k).xy, puv = (X - uPupRect.xy) / uPupRect.zw + 0.5;
+          if (puv.x > 0.0 && puv.x < 1.0 && puv.y > 0.0 && puv.y < 1.0) occ = max(occ, textureLod(uPup, puv, 3.0).a * uPupShadow);
+        }
+      }
+    }
+    float sh = 1.0 - occ * 0.88;
+    col += albedo * uLightColor * (uLightK * diff * att * sh) + uLightColor * (uSpec * spec * att * sh);
+  }
+  float l2 = dot(col, vec3(0.299, 0.587, 0.114));
+  col = mix(vec3(l2), col, uSat) * uTint * uBright;
+  // the reveal's contour of light
+  col += uScanColor * smoothstep(0.009, 0.0, abs(d - uReveal)) * step(0.001, uReveal) * step(uReveal, 0.999) * 0.75;
+  outColor = vec4(col, a * uOpacity);
 }`;
-export function depthPlane(map, depth, o = {}) {
-  const seg = o.seg || [160, 240];
-  const geo = new THREE.PlaneGeometry(1, 1, seg[0], seg[1]);
+export function reliefPlane(map, depth, o = {}) {
+  const img = map.image, cell = o.cell || 4;
+  const geo = new THREE.PlaneGeometry(1, 1, Math.round(img.width / cell), Math.round(img.height / cell));
   const mat = new THREE.ShaderMaterial({
-    glslVersion: THREE.GLSL3, vertexShader: DEPTH_VERT, fragmentShader: DEPTH_FRAG, transparent: true, depthTest: false, depthWrite: false,
+    glslVersion: THREE.GLSL3, vertexShader: RELIEF_VERT, fragmentShader: RELIEF_FRAG.replace(/SHADOW_STEPS/g, String(o.steps || 20)),
+    transparent: true, depthTest: false, depthWrite: false,
     uniforms: {
-      uMap: { value: map }, uDepth: { value: depth || map }, uUseDepth: { value: depth ? 1 : 0 }, uClamp: { value: new THREE.Vector2(...(o.clamp || [0, 1])) },
-      uDNear: { value: o.near ?? 4 }, uDFar: { value: o.far ?? 14 }, uFrame: { value: new THREE.Vector2(1, 1) }, uOffset: { value: new THREE.Vector2(0, 0) },
-      uRect: { value: new THREE.Vector4(...(o.rect || [0, 0, 1, 1])) }, uOpacity: { value: 1 }, uFocus: { value: 8 }, uDof: { value: 0 },
-      uSlice: { value: new THREE.Vector2(...(o.slice || [0, 0])) }, uNearFade: { value: 0.6 }, uTint: { value: new THREE.Color(1, 1, 1) }, uBright: { value: 1 }, uSat: { value: 1 },
-      uEdge: { value: new THREE.Vector2(...(o.edge || [0, 0])) }, uScan: { value: -1 }, uScanColor: { value: new THREE.Color('#9fdcff') },
+      uMap: { value: map }, uDepth: { value: depth }, uTexel: { value: new THREE.Vector2(1 / img.width, 1 / img.height) },
+      uDNear: { value: o.near ?? 5 }, uDFar: { value: o.far ?? 26 }, uFrame: { value: new THREE.Vector2(1, 1) }, uOffset: { value: new THREE.Vector2(0, 0) },
+      uOpacity: { value: 1 }, uFocus: { value: 8 }, uDof: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) }, uBright: { value: 1 }, uSat: { value: 1 },
+      uSlice: { value: new THREE.Vector2(...(o.slice || [0, 1])) }, uEdge: { value: new THREE.Vector2(...(o.edge || [0, 0])) },
+      uMask: { value: o.mask || map }, uUseMask: { value: o.mask ? 1 : 0 },
+      uTear: { value: o.tear === false ? 0 : 1 }, uPxPerUnit: { value: 1000 }, uReveal: { value: 0 }, uScanColor: { value: new THREE.Color('#9fdcff') },
+      uLightPos: { value: new THREE.Vector3(0, 0, -6) }, uLightColor: { value: new THREE.Color('#ffd9a0') }, uLightK: { value: 0 }, uLightR: { value: 5 }, uAmbient: { value: 1 }, uSpec: { value: 0.6 }, uCam: { value: new THREE.Vector3() },
+      uShadow: { value: o.shadow ? 1 : 0 }, uPup: { value: o.pup || map }, uPupRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uPupZ: { value: 10 }, uPupShadow: { value: 0 },
     },
   });
   const m = new THREE.Mesh(geo, mat);
   m.frustumCulled = false; m.renderOrder = o.order ?? 0;
   return m;
+}
+
+// the same picture as a cloud of points (the intro): each point at its pixel's depth, drifting in from scattered
+// positions, gone wherever the picture itself has been revealed
+const PTS_VERT = `
+uniform sampler2D uDepth; uniform sampler2D uMap; uniform float uDNear; uniform float uDFar; uniform vec2 uFrame; uniform vec2 uOffset;
+uniform float uCell; uniform vec2 uCellUv; uniform float uPxPerUnit; uniform float uReveal; uniform float uAppear;
+in vec2 aUv; in float aSeed;
+out vec3 vCol; out float vA;
+void main() {
+  vec2 uv = aUv + (vec2(fract(aSeed * 13.7), fract(aSeed * 29.3)) - 0.5) * uCellUv;   // jittered: no screen-door grid
+  float d = textureLod(uDepth, uv, 0.0).r, D = mix(uDFar, uDNear, d);
+  vec3 p = vec3(((uv - 0.5) * uFrame + uOffset) * D, -D);
+  float k = clamp((uAppear - aSeed * 0.55) / 0.45, 0.0, 1.0); k = k * k * (3.0 - 2.0 * k);
+  p += (1.0 - k) * vec3(sin(aSeed * 91.7), cos(aSeed * 53.3) * 0.6, -3.0 * fract(aSeed * 7.13)) * (0.4 + 0.08 * D);
+  vec4 mv = viewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = max(1.0, uCell * D / -mv.z * uPxPerUnit * 0.95);
+  vCol = textureLod(uMap, uv, 1.0).rgb;
+  vA = k * (1.0 - smoothstep(uReveal - 0.012, uReveal + 0.012, d));
+}`;
+const PTS_FRAG = `precision highp float; uniform float uOpacity; in vec3 vCol; in float vA; out vec4 outColor;
+void main() { vec2 q = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.32, max(abs(q.x), abs(q.y))); if (a * vA < 0.01) discard; outColor = vec4(min(vec3(1.0), vCol * 1.15 + 0.03), a * vA * uOpacity); }`;
+export function reliefPoints(map, depth, o = {}) {
+  const img = map.image, cols = Math.round(img.width / (o.stride || 4)), rows = Math.round(img.height / (o.stride || 4));
+  const uv = new Float32Array(cols * rows * 2), seed = new Float32Array(cols * rows);
+  let s = 7; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) { uv[i * 2] = (x + 0.5) / cols; uv[i * 2 + 1] = 1 - (y + 0.5) / rows; seed[i] = r(); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cols * rows * 3), 3));
+  geo.setAttribute('aUv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const mat = new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3, vertexShader: PTS_VERT, fragmentShader: PTS_FRAG, transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { uMap: { value: map }, uDepth: { value: depth }, uDNear: { value: o.near ?? 5 }, uDFar: { value: o.far ?? 26 }, uFrame: { value: new THREE.Vector2(1, 1) }, uOffset: { value: new THREE.Vector2() },
+      uCell: { value: 1 / cols }, uCellUv: { value: new THREE.Vector2(1 / cols, 1 / rows) }, uPxPerUnit: { value: 1000 }, uReveal: { value: 1.05 }, uAppear: { value: 0 }, uOpacity: { value: 1 } },
+  });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = o.order ?? 5;
+  pts.userData.count = cols * rows;
+  return pts;
+}
+
+// a small light you can see: a soft glow and a four-point glint (additive), standing where the light is
+const GLOW_FRAG = `precision highp float; uniform vec3 uColor; uniform float uOpacity; uniform float uTime; in vec2 vUv; out vec4 outColor;
+void main() { vec2 q = vUv - 0.5; float r = length(q);
+  float g = exp(-r * r * 160.0) * 0.75 + exp(-r * r * 16.0) * 0.2;
+  float rot = uTime * 0.4; vec2 qr = mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * q;
+  g += (smoothstep(0.008, 0.0, abs(qr.x)) * smoothstep(0.45, 0.0, abs(qr.y)) + smoothstep(0.008, 0.0, abs(qr.y)) * smoothstep(0.45, 0.0, abs(qr.x))) * 0.4;
+  outColor = vec4(uColor * g * uOpacity, 1.0); }`;
+export function lightGlow(color = '#ffd9a0') {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: `out vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`, fragmentShader: GLOW_FRAG,
+    transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: 1 }, uTime: { value: 0 } } }));
+  m.frustumCulled = false; return m;
 }
 
 // a flat textured quad standing at distance D on the frame (puppet, title letters): rect = [x, y, w, h] in frame units

@@ -1,5 +1,6 @@
 // One picture → the character's official site, in 2.5D.
-// A fixed WebGL canvas (Three.js) renders one scene per section — the depth-relief hero (Nano Banana 3 depth maps),
+// A fixed WebGL canvas (Three.js) renders one scene per section — the hero in 2.5D (Nano Banana 3 depth maps: a surface
+// that tears instead of stretching over layers repainted behind it, lit by the pointer, assembled from a point cloud),
 // the parts exploding into a 3D stack, her portrait as a point cloud, the holo card, the 360° world, the comic
 // in depth, the floating sticker pack — and crosses between them with gl-transitions as you scroll. The DOM on top
 // is only type and HUD. Smooth scroll: Lenis. Kinetic type: GSAP + SplitText, scrubbed by scroll.
@@ -110,10 +111,10 @@ for (const h of document.querySelectorAll('h2.split')) {
 }
 const tagSplit = new SplitText($('heroTag'), { type: 'chars', charsClass: 'ch' });
 const heroTL = gsap.timeline({ paused: true })
-  .from('.hero-kicker', { opacity: 0, x: -30, duration: 0.6, ease: 'expo.out' }, 1.05)
-  .from(tagSplit.chars, { opacity: 0, yPercent: 60, filter: 'blur(8px)', duration: 0.6, stagger: 0.05, ease: 'expo.out' }, 1.25)
-  .from('.hero-live', { opacity: 0, y: 16, duration: 0.5, ease: 'expo.out' }, 1.6)
-  .from('.hero-foot .btn', { opacity: 0, y: 20, duration: 0.5, stagger: 0.08, ease: 'expo.out' }, 1.7)
+  .from('.hero-kicker', { opacity: 0, x: -30, duration: 0.6, ease: 'expo.out' }, 1.85)
+  .from(tagSplit.chars, { opacity: 0, yPercent: 60, filter: 'blur(8px)', duration: 0.6, stagger: 0.05, ease: 'expo.out' }, 2.05)
+  .from('.hero-live', { opacity: 0, y: 16, duration: 0.5, ease: 'expo.out' }, 2.4)
+  .from('.hero-foot .btn', { opacity: 0, y: 20, duration: 0.5, stagger: 0.08, ease: 'expo.out' }, 2.5)
   .from('.bar, .corner, .rail, .readout', { opacity: 0, duration: 0.6, stagger: 0.05 }, 0.15);
 const blockTL = new Map();
 for (const el of secEls) {
@@ -227,7 +228,29 @@ function hud(t, y, st) {
   $('compass').style.opacity = cv;
   if (cv > 0.01) { const yaw = ((scenes.world.state.yaw % 360) + 360) % 360; $('compassStrip').style.transform = `translateX(${$('compass').offsetWidth / 2 - (yaw + 360) * 4}px)`; $('compassDeg').textContent = String(Math.round(yaw)).padStart(3, '0') + '°'; }
   if (comic) $('panelNo').textContent = String(comic.panel + 1).padStart(2, '0');
+  // the hero's survey (named spots, live distances) while the room assembles
+  const sv = st.a === hi ? hero.state.survey * (1 - st.tr) : 0;
+  $('survey').style.opacity = sv;
+  if (sv > 0.01) surveyTags();
   if (card && $('tiltTxt')) $('tiltTxt').textContent = `${fmt(card.tilt[0]).slice(0, 5)} / ${fmt(card.tilt[1]).slice(0, 5)}`;
+}
+let tagNodes = null;
+function surveyTags() {
+  const A = hero.surveyAt(W, H);
+  if (!tagNodes) {
+    tagNodes = A.map(a => { const d = document.createElement('div'); d.className = 'tg'; d.innerHTML = `<b>${a.name}</b><i></i>`; $('surveyTags').appendChild(d); return d; });
+    $('surveyWorld').innerHTML = `${S.hero?.world || 'WORLD 01'}<br><span>${hero.points.toLocaleString('en')} POINTS · DEPTH NB3 · ${String(Math.round(now * FPS)).padStart(3, '0')}</span>`;
+  }
+  $('surveyWorld').querySelector('span').textContent = `${hero.points.toLocaleString('en')} POINTS · DEPTH NB3 · FRAME ${String(Math.round(now * FPS)).padStart(3, '0')}`;
+  let svg = '';
+  A.forEach((a, i) => {
+    const el = tagNodes[i], left = a.x > W * 0.72, up = a.y > H * 0.2;
+    const ex = a.x + (left ? -1 : 1) * 26, ey = a.y + (up ? -26 : 26), lx = ex + (left ? -1 : 1) * 16;
+    el.querySelector('i').textContent = Number.isFinite(a.dist) ? `${a.dist.toFixed(2)} m` : '∞';
+    el.style.left = left ? '' : (lx + 6) + 'px'; el.style.right = left ? (W - lx + 6) + 'px' : ''; el.style.top = (ey - 9) + 'px';
+    svg += `<rect x="${(a.x - 4).toFixed(1)}" y="${(a.y - 4).toFixed(1)}" width="8" height="8"/><path d="M${a.x.toFixed(1)} ${(a.y + (up ? -4 : 4)).toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)} L${lx.toFixed(1)} ${ey.toFixed(1)}"/>`;
+  });
+  $('surveyLines').innerHTML = svg;
 }
 function callouts() {
   const A = making.anchors(W, H);
@@ -268,7 +291,7 @@ if (demo) {
   const at = (dt, y) => { T += dt; key.push([T, y]); };
   const marks = {};
   const DUR = { making: 2.3, profile: 1.7, card: 1.9, world: 2.5, comic: 2.8, stickers: 1.7, outro: 1.5 };
-  at(2.7, 0); marks.heroEnd = T; at(1.9, tops[0] + hs[0] - vh);
+  at(4.4, 0); marks.heroEnd = T; at(1.9, tops[0] + hs[0] - vh);
   for (let i = 1; i < secEls.length; i++) { const id = ids[i]; at(0.8, tops[i]); marks[id] = T; at(DUR[id] || 1.8, tops[i] + hs[i] - vh); marks[id + 'End'] = T; }
   at(1.2, tops[secEls.length - 1] + hs[secEls.length - 1] - vh);
   window.__duration = T;
@@ -282,21 +305,28 @@ if (demo) {
     window.scrollTo(0, y);
     // pointer: wanders over the hero, clicks her, then tilts the card, drags the world
     let px = W * 0.5, py = H * 0.45;
-    if (t < marks.heroEnd) { px = W * (0.5 + 0.32 * Math.sin(t * 1.7)); py = H * (0.42 + 0.16 * Math.sin(t * 1.1 + 1)); if (t > 1.9) { const k = eio(clamp((t - 1.9) / 0.35, 0, 1)); px = px + (W * 0.5 - px) * k; py = py + (H * (W > H ? 0.36 : 0.34) - py) * k; } }
+    // over the hero the pointer is a light: it sweeps the room (its shadows swing), then comes to click her
+    if (t < marks.heroEnd) { px = W * (0.5 + 0.36 * Math.sin(t * 1.25 - 0.6)); py = H * (0.5 + 0.2 * Math.sin(t * 0.9 + 0.4)); if (t > 3.5) { const k = eio(clamp((t - 3.5) / 0.4, 0, 1)); px = px + (W * 0.5 - px) * k; py = py + (H * (W > H ? 0.36 : 0.34) - py) * k; } }
     else { px = W * (0.5 + 0.28 * Math.sin(t * 0.9)); py = H * (0.5 + 0.12 * Math.sin(t * 0.7)); }
     cardTiltDemo = null;
     if (marks.card && t > marks.card - 0.8 && t < marks.cardEnd + 0.4) { const k = (t - marks.card + 0.8) / (marks.cardEnd - marks.card + 1.2) * Math.PI * 2; px = W * (0.5 + 0.34 * Math.sin(k)); py = H * (0.5 + 0.22 * Math.sin(k * 2)); cardTiltDemo = [Math.sin(k) * 1.0, Math.sin(k * 2) * 0.8]; }
     if (marks.world && t > marks.world) worldDrag = -eio(clamp((t - marks.world - 0.6) / 1.6, 0, 1)) * 70;
     ptr.px = [px, py]; ptr.raw = [px / W * 2 - 1, py / H * 2 - 1];
-    if (t >= 2.25 && react < 0) react = 2.25;
+    if (t >= 3.95 && react < 0) react = 3.95;
     if (f <= last) { ptr.s = [...ptr.raw]; }
-    cursor.style.transform = `translate(${px}px, ${py}px) scale(${t > 2.2 && t < 2.4 ? 0.82 : 1})`;
+    cursor.style.transform = `translate(${px}px, ${py}px) scale(${t > 3.9 && t < 4.1 ? 0.82 : 1})`; cursor.style.opacity = t < 3.45 ? 0 : 1;
     frame(t, 1 / FPS, y); last = f;
   };
   window.seek(0);
 } else {
   lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
   const t0 = performance.now(); let prev = t0;
-  const tick = ms => { lenis.raf(ms); const dt = Math.min(0.05, (ms - prev) / 1000); prev = ms; frame((ms - t0) / 1000, dt || 1 / 60, lenis.scroll); requestAnimationFrame(tick); };
+  // if frames stay slow after the intro (under ~35 fps for 2 s), the hero drops its marched shadows
+  let slow = 0, low = false;
+  const tick = ms => {
+    lenis.raf(ms); const dt = Math.min(0.05, (ms - prev) / 1000); prev = ms;
+    if (!low && ms - t0 > 3500) { slow = dt > 1 / 35 ? slow + dt : Math.max(0, slow - dt); if (slow > 2) { low = true; for (const h of Object.values(heroes)) h.lowPower(); } }
+    frame((ms - t0) / 1000, dt || 1 / 60, lenis.scroll); requestAnimationFrame(tick);
+  };
   requestAnimationFrame(tick);
 }

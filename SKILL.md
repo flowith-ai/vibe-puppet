@@ -54,8 +54,8 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
   (mean |Δ| of `first.png` / `last.png` against the film's frame under 8) before adding it to `inserts`.
 - **Mini game**: `node play/assets.mjs cases/<n>` (sky that loops + sprites) → `play/runner.html?puppet=cases/<n>/puppet&game=cases/<n>/game`;
   record: `node play/record.mjs "play/runner.html?demo=1&puppet=…&game=…" out.mp4 --seconds 12 --w 1920 --h 1080`.
-- **Official site (2.5D)**: `node site/scene25d.mjs cases/<n>/scene` (NB3 depth map of the plate + a 16:9 wide plate and its depth, ≈ 150, aligned automatically) →
-  copy `cases/vela/site.json` (hero title, puppet placement and depth slices per `portrait` / `wide`; sections without data are dropped) →
+- **Official site (2.5D)**: `node site/scene25d.mjs cases/<n>/scene` (NB3 depth map of the plate + a 16:9 wide plate and its depth, ≈ 150, aligned automatically; then, free, the layers behind each picture that the site's tears show, `site/ldi.mjs`) →
+  copy `cases/vela/site.json` (hero title, puppet placement, `behindTitle` depth, what stands in `front` of the puppet, `survey` spots and the light per `portrait` / `wide`; sections without data are dropped) →
   `site/index.html?site=cases/<n>/site.json`. Record: `node site/record.mjs cases/<n>/site.json out.mp4 --w 540 --h 960 --dpr 2` (phone) or `--w 1600 --h 900 --dpr 1.2` (desktop);
   a `.jpg` output with `--at 2.6,9` takes stills. Look at the stills: the title should read between the depth planes, nothing important under the copy.
 - **Stickers**: `node stickers/make.mjs cases/<n>` → 8 GIF + WebP + `sheet.png`.

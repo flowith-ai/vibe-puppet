@@ -79,6 +79,16 @@ h2 .ln { display: block; overflow: hidden; padding-bottom: .06em; }
 #leaders path { fill: none; stroke: var(--cyan); stroke-width: 1; }
 #leaders circle { fill: var(--ink); stroke: var(--cyan); stroke-width: 1.2; }
 #labels { position: absolute; inset: 0; }
+/* the hero's survey: named spots with their live distance from the camera, while the room is a point cloud */
+#survey { position: absolute; inset: 0; opacity: 0; }
+#survey svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#survey path { fill: none; stroke: var(--paper); stroke-width: 1; opacity: .8; }
+#survey rect { fill: none; stroke: var(--paper); stroke-width: 1.2; }
+#survey .tg { position: absolute; font-family: var(--mono); font-size: calc(var(--fs-mono) * .95); letter-spacing: .1em; color: var(--paper); white-space: nowrap; text-shadow: 0 0 6px rgba(0,0,0,.9); }
+#survey .tg b { font-weight: 700; margin-right: .8em; }
+#survey .tg i { font-style: normal; font-variant-numeric: tabular-nums; color: var(--gold); }
+#survey .world { position: absolute; left: calc(var(--m) + 30px); bottom: calc(var(--m) + 54px); font-family: var(--mono); font-size: var(--fs-mono); letter-spacing: .12em; line-height: 1.6; color: var(--paper); text-shadow: 0 0 6px rgba(0,0,0,.9); }
+#survey .world span { color: var(--dim); }
 #labels .lb { position: absolute; font-family: var(--mono); font-size: calc(var(--fs-mono) * .95); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; line-height: 1.45; }
 #labels .lb b { color: var(--paper); font-weight: 700; }
 #labels .lb em { font-style: normal; font-family: var(--cjk); letter-spacing: .04em; color: var(--gold); margin-left: .6em; text-transform: none; }

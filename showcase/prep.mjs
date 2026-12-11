@@ -15,7 +15,7 @@ const TR = JSON.parse(fs.readFileSync(tp, 'utf8'));
 const clipsDir = path.join(dir, 'trailer', 'clips');
 
 for (const [name, c] of Object.entries(TR.clips)) {
-  if (only && !only.includes(name)) continue;
+  if ((only && !only.includes(name)) || c.generated) continue;   // sticker loops are made below
   const out = path.join(clipsDir, name); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const src = path.join(dir, c.src);
   if (!fs.existsSync(src)) throw new Error(`${name}: no ${src} (render that format first)`);

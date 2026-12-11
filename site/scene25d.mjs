@@ -1,12 +1,15 @@
 // 2.5D scene for the official site: Nano Banana 3 paints a depth map of the scene (white = near), and a wide 16:9
 // version of the same place (+ its depth map) for desktop screens. Each depth map is aligned to its picture
 // (NB3 can shift or rescale a few pixels) by searching the best scale + offset of depth edges on picture edges.
+// Then, free: the layers behind each picture (site/ldi.mjs: near things taken out and repainted, for the site's
+// tears to show), and WebP copies the site loads.
 // Usage: node site/scene25d.mjs cases/<n>/scene [--canvas <canvas>] [--no-wide] [--wide-prompt "…"]
 // Cost: 50 credits per picture (2K): depth 50, wide 50, wide depth 50.
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 import { cw } from '../cut/cw.mjs';
+import { backLayers } from './ldi.mjs';
 
 const argv = process.argv.slice(2);
 const dir = argv[0];
@@ -105,4 +108,12 @@ if (!argv.includes('--no-wide')) jobs.push((async () => {
   await depthFor('wideDepth', meta.wide, wide, path.join(dir, 'wide-depth.png'), '16:9');
 })());
 await Promise.all(jobs);
+// the layers behind (free) and the plate as WebP
+const plateWebp = path.join(dir, 'plate.webp');
+if (!fs.existsSync(plateWebp)) await sharp(plate).webp({ quality: 90, effort: 5 }).toFile(plateWebp);
+for (const [pic, dep, out] of [[plate, 'depth.png', 'back'], ...(argv.includes('--no-wide') ? [] : [[path.join(dir, 'wide.png'), 'wide-depth.png', 'wide-back']])]) {
+  const r = await backLayers(pic, path.join(dir, dep), path.join(dir, out));
+  meta[out] = r.layers; saveMeta();
+  console.error(`  ${out}: ${r.layers.map(l => `t ${l.t} (${Math.round(l.repainted * 100)} % repainted)`).join(', ')}`);
+}
 console.log(JSON.stringify({ depth: meta.depth, wide: meta.wide, wideDepth: meta.wideDepth, align: [meta.depthAlign, meta.wideDepthAlign] }));

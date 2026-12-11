@@ -47,7 +47,18 @@
   ],
   "depth": "scene/depth.webp",
   "wide": "scene/wide.webp",
-  "wideDepth": "scene/wide-depth.webp"
+  "wideDepth": "scene/wide-depth.webp",
+  "plate": "scene/plate.webp",
+  "back": [
+   "scene/back-0",
+   "scene/back-1",
+   "scene/back-2"
+  ],
+  "wideBack": [
+   "scene/wide-back-0",
+   "scene/wide-back-1",
+   "scene/wide-back-2"
+  ]
  },
  "hero": {
   "title": "沈既白",
@@ -64,7 +75,35 @@
     "y": 0.17,
     "width": 0.74,
     "depth": 0.06
-   }
+   },
+   "behindTitle": 0.1,
+   "front": {
+    "from": 0.62,
+    "mask": "scene/near.webp"
+   },
+   "survey": [
+    {
+     "at": [
+      0.35,
+      0.66
+     ],
+     "name": "MIC"
+    },
+    {
+     "at": [
+      0.94,
+      0.33
+     ],
+     "name": "ON AIR"
+    },
+    {
+     "at": [
+      0.36,
+      0.47
+     ],
+     "name": "CITY"
+    }
+   ]
   },
   "wide": {
    "puppet": {
@@ -78,20 +117,42 @@
     "width": 0.56,
     "depth": 0.2
    },
-   "slices": [
+   "behindTitle": 0.27,
+   "front": {
+    "from": 0.86,
+    "edge": [
+     0.24,
+     0.3
+    ]
+   },
+   "survey": [
     {
-     "from": 0.27,
-     "to": 0.33,
-     "after": "title"
+     "at": [
+      0.4,
+      0.58
+     ],
+     "name": "MIC"
     },
     {
-     "from": 0.86,
-     "to": 0.92,
-     "edge": [
-      0.24,
-      0.3
+     "at": [
+      0.74,
+      0.33
      ],
-     "after": "puppet"
+     "name": "ON AIR"
+    },
+    {
+     "at": [
+      0.71,
+      0.51
+     ],
+     "name": "DESK LAMP"
+    },
+    {
+     "at": [
+      0.5,
+      0.47
+     ],
+     "name": "CITY"
     }
    ]
   },
@@ -109,7 +170,9 @@
     0
    ],
    "size": 46
-  }
+  },
+  "lightColor": "#ffc58a",
+  "world": "WORLD 01 · RADIO BOOTH · 深夜电台"
  },
  "profile": [
   [

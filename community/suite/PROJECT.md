@@ -37,7 +37,7 @@ holo/      闪卡（card.js），index.html 可交互
 world/     pano.mjs（360° 全景 + 接缝修复）、view.js（小星球 ↔ 室内）、seam.mjs
 comic/     page.mjs（漫画页）、detect.mjs（找分格和气泡）、wrap.js（气泡里按词组换行）、bake.mjs
 play/      runner（小游戏）、assets.mjs（游戏美术）、vtuber（摄像头面捕）、record.mjs（录屏）
-site/      2.5D 角色官网：scene25d.mjs（NB3 深度图 + 宽屏版）、index.html / site.js / gl.js / scenes.js（Three.js · GSAP · Lenis）、record.mjs（逐帧录屏）
+site/      2.5D 角色官网：scene25d.mjs（NB3 深度图 + 宽屏版）、ldi.mjs（背后的补画层）、index.html / site.js / gl.js / scenes.js（Three.js · GSAP · Lenis）、record.mjs（逐帧录屏）
 stickers/  make.mjs（8 个动态表情）、wall.mjs（表情墙片段）
 stunt/     stunt.mjs：首尾帧锁定的视频模型镜头
 showcase/  预告片引擎：prep.mjs（切素材）、main.js（镜头和剪辑表）、hud.js / hud.css（字和界面）、engine.js（渲染器、转场、后期）、
@@ -92,7 +92,7 @@ docs/      TRAILER.md（预告片怎么做的）
    录制：`node play/record.mjs "play/runner.html?demo=1&puppet=…&game=…" out.mp4 --seconds 12 --w 1920 --h 1080`。
 10. **2.5D 官网**（约 150 积分）：`node site/scene25d.mjs cases/<名字>/scene` 让 NB3 画场景的深度图（白近黑远），再画 16:9 宽屏版和它的深度图，
     每张深度图自动对齐到原画。复制 `cases/vela/site.json`（或 `cases/shen/site.json`）改名字、文案、配色，
-    `site/index.html?site=cases/<名字>/site.json` 打开：场景变成真的立体浮雕，标题夹在前景和远景之间，滚动时镜头推进。
+    同时（免费）生成每张图背后的补画层（`site/ldi.mjs`）。`site/index.html?site=cases/<名字>/site.json` 打开：场景有纵深，深度断层处撕开、露出背后补好的层，推镜不变形；鼠标是一盏灯，实时打光、带投影；开场是点云，由近及远变成画面。
     录屏：`node site/record.mjs cases/<名字>/site.json site.mp4 --w 540 --h 960 --dpr 2`（手机）或 `--w 1600 --h 900 --dpr 1.2`（桌面）。
 11. **表情包**（免费）：`node stickers/make.mjs cases/<名字>`。
 12. **预告片**（配乐约 400 积分 + 几句配音）：
@@ -109,7 +109,7 @@ docs/      TRAILER.md（预告片怎么做的）
 ## 3. 重新渲染示例
 
 ```sh
-npm install && npm test                                               # 32 项离线检查
+npm install && npm test                                               # 36 项离线检查
 npm run trailer-prep && npm run showcase                              # 预告片（先渲染各模块的成片）
 node film/render.mjs cases/vela/film.json                             # 直播间；shen/film.json 电台；vela/comic-film.json 漫画
 node site/record.mjs cases/vela/site.json site.mp4 --w 540 --h 960 --dpr 2   # 官网录屏

@@ -32,7 +32,7 @@ Two original characters: **Vela** (a star-gazing idol, everything above) and **S
 | **360° world** | Equirectangular panorama from one prompt, seam measured and repaired; tiny-planet → inside flight | `world/pano.mjs`, `world/view.js` | ≈ 50–100 |
 | **Motion comic** | One comic page; panels and bubbles found automatically, lines typed into the bubbles in sync with the voice, a camera that reads panel by panel, and a video-model shot spliced in on the comic's own frame | `comic/detect.mjs`, `comic/wrap.js`, `stunt/stunt.mjs` | page 50 · shot ≈ 86/s |
 | **Mini game** | Star Run: she rides a comet cloud over a looping sky; painted sprites; deterministic, recordable | `play/assets.mjs`, `play/runner.html` | ≈ 100–150 |
-| **Official site** | A 2.5D site: NB3 depth maps turn the scene into real relief, the title sits between the dome and the sky, scrolling pushes the camera in; parts exploding in 3D, a point-cloud portrait, the holo card, the 360° world, the comic in depth, a sticker wall, gl-transitions between sections (Three.js · GSAP · Lenis) | `site/scene25d.mjs`, `site/index.html`, `site/record.mjs`, `tools/build-pages.mjs` (the live demo) | depth + wide ≈ 150 |
+| **Official site** | A 2.5D site: NB3 depth maps turn the scene into a space that tears at its depth edges instead of stretching, over layers repainted behind it; the pointer is a light that relights the room with cast shadows (hers too); it opens as a point cloud with live distances and turns into the picture nearest first; scrolling pushes in toward her; parts exploding in 3D, a point-cloud portrait, the holo card, the 360° world, the comic in depth, a sticker wall, gl-transitions between sections (Three.js · GSAP · Lenis) | `site/scene25d.mjs`, `site/ldi.mjs`, `site/index.html`, `site/record.mjs`, `tools/build-pages.mjs` (the live demo) | depth + wide ≈ 150 |
 | **Sticker pack** | Eight 2-second loops with captions, transparent GIF and animated WebP, plus a sheet | `stickers/make.mjs` | free |
 | **Trailer** | 47 s of code: a cyan dither read-out of the picture, its 13 layers exploding in 3D with callouts, a fly-in to her alive in her world, a wall of every format, a galaxy of 168 tiles around her planet. Three.js scenes, gl-transitions cuts, GSAP-timed type and HUD, a sound-design track synthesised on the score's beat grid | `showcase/` · `tools/music.mjs`, `tools/beats.mjs` | music ≈ 4/s |
 
@@ -58,7 +58,7 @@ Vela, everything above: about 2,300 Flowith credits (≈ $2.3), most of it the c
 ```sh
 git clone https://github.com/flowith-ai/vibe-puppet && cd vibe-puppet
 npm install                         # pixi.js, puppeteer-core, sharp, mediapipe (needs Chrome + ffmpeg on the machine)
-npm test                            # 32 offline checks
+npm test                            # 36 offline checks
 npm run serve                       # then open http://127.0.0.1:5177/site/index.html  (or holo/, play/vtuber.html, play/runner.html?game=cases/vela/game)
 node film/render.mjs cases/vela/film.json            # → cases/vela/out/film.mp4
 npm run trailer-prep && npm run showcase             # the 47-second trailer (showcase/, see docs/TRAILER.md)

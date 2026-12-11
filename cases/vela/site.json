@@ -42,7 +42,18 @@
   ],
   "depth": "scene/depth.webp",
   "wide": "scene/wide.webp",
-  "wideDepth": "scene/wide-depth.webp"
+  "wideDepth": "scene/wide-depth.webp",
+  "plate": "scene/plate.webp",
+  "back": [
+   "scene/back-0",
+   "scene/back-1",
+   "scene/back-2"
+  ],
+  "wideBack": [
+   "scene/wide-back-0",
+   "scene/wide-back-1",
+   "scene/wide-back-2"
+  ]
  },
  "hero": {
   "title": "VELA",
@@ -58,7 +69,35 @@
     "y": 0.175,
     "width": 0.9,
     "depth": 0.06
-   }
+   },
+   "behindTitle": 0.1,
+   "front": {
+    "from": 0.62,
+    "mask": "scene/near.webp"
+   },
+   "survey": [
+    {
+     "at": [
+      0.27,
+      0.24
+     ],
+     "name": "MOON"
+    },
+    {
+     "at": [
+      0.3,
+      0.56
+     ],
+     "name": "TELESCOPE"
+    },
+    {
+     "at": [
+      0.87,
+      0.64
+     ],
+     "name": "STAR CHART"
+    }
+   ]
   },
   "wide": {
    "puppet": {
@@ -72,20 +111,42 @@
     "width": 0.8,
     "depth": 0.05
    },
-   "slices": [
+   "behindTitle": 0.1,
+   "front": {
+    "from": 0.84,
+    "edge": [
+     0.27,
+     0.33
+    ]
+   },
+   "survey": [
     {
-     "from": 0.1,
-     "to": 0.17,
-     "after": "title"
+     "at": [
+      0.408,
+      0.222
+     ],
+     "name": "MOON"
     },
     {
-     "from": 0.84,
-     "to": 0.9,
-     "edge": [
-      0.27,
-      0.33
+     "at": [
+      0.317,
+      0.548
      ],
-     "after": "puppet"
+     "name": "TELESCOPE"
+    },
+    {
+     "at": [
+      0.733,
+      0.585
+     ],
+     "name": "STAR CHART"
+    },
+    {
+     "at": [
+      0.5,
+      0.035
+     ],
+     "name": "DOME"
     }
    ]
   },
@@ -104,7 +165,8 @@
     0
    ],
    "size": 30
-  }
+  },
+  "world": "WORLD 01 · OBSERVATORY · 星空天文台"
  },
  "profile": [
   [
