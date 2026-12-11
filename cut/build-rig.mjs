@@ -1,5 +1,5 @@
 // Build a puppet.json from a folder of full-canvas, pixel-aligned part PNGs.
-// Usage: node cut/build-rig.mjs <puppetDir>   (expects <puppetDir>/parts/*.png, all the same size)
+// Usage: node cut/build-rig.mjs <puppetDir> [--fade-edges] [--webp]   (expects <puppetDir>/parts/*.png, all the same size)
 // Parts are trimmed to their alpha bounds; pivots (neck, head, waist, eyes) are derived from part bounds.
 import sharp from 'sharp';
 import fs from 'fs';
@@ -117,8 +117,25 @@ if (raw.eye_whites && raw.irises) {
   }
 }
 
+// --fade-edges: a part the canvas cuts off (huge wings, a crown above the frame, legs below it) fades out over the last
+// few percent before the edge it touches, so a camera move or a wing beat never shows a straight cut
+const FADE = process.argv.includes('--fade-edges') ? 0.045 : 0;
+// --webp: the rig's pictures as WebP (a 4K rig is ~6× smaller; the browser and sharp read both)
+const WEBP = process.argv.includes('--webp'), EXT = WEBP ? 'webp' : 'png';
+async function fadeEdges(data) {
+  const b = await alphaBounds(data, W, H); if (!b) return data;
+  const F = Math.round(FADE * Math.min(W, H)), L = b.x <= 2, R = b.x + b.w >= W - 2, T = b.y <= 2, B = b.y + b.h >= H - 2;
+  if (!(L || R || T || B)) return data;
+  const d = Buffer.from(data), ss = v => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let k = 1; if (L) k *= ss(x / F); if (R) k *= ss((W - 1 - x) / F); if (T) k *= ss(y / F); if (B) k *= ss((H - 1 - y) / F);
+    if (k < 1) { const i = (y * W + x) * 4 + 3; d[i] = Math.round(d[i] * k); }
+  }
+  return d;
+}
 const parts = [];
 async function emit(id, data, x0 = 0, x1 = W) {
+  if (FADE) data = await fadeEdges(data);
   const b = await alphaBounds(data, W, H, x0, x1);
   if (!b) return null;
   const pad = 2;
@@ -130,7 +147,9 @@ async function emit(id, data, x0 = 0, x1 = W) {
     src = Buffer.from(data);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (x < x0 || x >= x1) src[(y * W + x) * 4 + 3] = 0;
   }
-  await sharp(src, { raw: { width: W, height: H, channels: 4 } }).extract({ left: bx, top: by, width: bw, height: bh }).png().toFile(path.join(outDir, `${id}.png`));
+  const img = sharp(src, { raw: { width: W, height: H, channels: 4 } }).extract({ left: bx, top: by, width: bw, height: bh });
+  for (const e of ['png', 'webp']) fs.rmSync(path.join(outDir, `${id}.${e}`), { force: true });
+  await (WEBP ? img.webp({ quality: 92, alphaQuality: 100, effort: 5 }) : img.png()).toFile(path.join(outDir, `${id}.${EXT}`));
   return { x: bx, y: by, w: bw, h: bh };
 }
 
@@ -164,7 +183,7 @@ for (const p of parts) {
   const { role, z } = roleOf(p.id);
   const sid = p.slot || p.id;
   p.role = role; p.z = z;
-  p.src = `rig/${p.id}.png`;
+  p.src = `rig/${p.id}.${EXT}`;
   p.group = role === 'body' || role === 'wings' ? 'body' : 'head';
   if (p.id.startsWith('mouth_')) p.viseme = p.id.slice(6);
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
@@ -182,7 +201,7 @@ if (mouthX) {
   const skin = raw.face_base ? (() => { const d = raw.face_base; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i + 3] > 250) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; } return n ? [r / n, g / n, b / n] : null; })() : null;
   const scores = [];
   for (const p of parts.filter(q => q.viseme && q.viseme !== 'X')) {
-    const { data } = await sharp(path.join(outDir, `${p.id}.png`)).raw().toBuffer({ resolveWithObject: true });
+    const { data } = await sharp(path.join(outDir, `${p.id}.${EXT}`)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     let n = 0, white = 0, dark = 0, skinN = 0;
     for (let i = 0; i < data.length; i += 4) {
       if (data[i + 3] < 128) continue; n++;

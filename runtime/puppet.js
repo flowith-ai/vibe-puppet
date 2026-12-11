@@ -31,6 +31,8 @@ export const DEFAULT_PARAMS = () => ({
   flap: 0,                            // wings (rigs that have them): -1 folded … 0 slow breathing … 1 spread high
   haloLift: 0,                        // halo (rigs that have one): extra float in face radii (it flares up when she is happy)
   outfit: 'base',                     // rigs with outfits (puppet.json "outfits"): which one she wears
+  outfitFrom: undefined,              // …and during a change, the one she had on: the two cross-fade by outfitMix 0 → 1,
+  outfitMix: 1,                       //    the new wings unfolding from their root as they come in
 });
 
 export class Puppet extends Container {
@@ -200,7 +202,13 @@ export class Puppet extends Container {
         it.s.scale.set(1 - Math.abs(P.yaw) * 0.08, open ? 1 - bl * 0.9 : 1);
         continue;
       }
-      if (p.outfit) { const on = p.outfit === (P.outfit || 'base'); it.m.visible = on; if (!on) continue; }
+      let unfold = 1;
+      if (p.outfit) {
+        const to = P.outfit || 'base', mix = P.outfitFrom && P.outfitFrom !== to ? clamp(P.outfitMix ?? 1, 0, 1) : 1;
+        const a = p.outfit === to ? mix : p.outfit === P.outfitFrom ? 1 - mix : 0;
+        it.m.alpha = a; it.m.visible = a > 0.005; if (!it.m.visible) continue;
+        if (p.outfit === to && p.role === 'wings') unfold = 0.35 + 0.65 * (1 - Math.pow(1 - mix, 3));
+      }
       const M = this.mouth;
       let mo = null; // continuous mouth: [scaleX, scaleY, top] for the open shape
       const LS = p.lip ? this.lipState(P) : null;
@@ -235,7 +243,7 @@ export class Puppet extends Container {
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy + haloDy;
         if (wing) {
-          const dx = x - wing.rx, dy = y - wing.ry, side = Math.sign(dx), t = -side * wing.a * Math.pow(clamp(Math.abs(dx) / wing.half, 0, 1), 0.7);
+          const dx = (x - wing.rx) * unfold, dy = (y - wing.ry) * unfold, side = Math.sign(dx), t = -side * wing.a * Math.pow(clamp(Math.abs(dx) / wing.half, 0, 1), 0.7);
           x = wing.rx + dx * Math.cos(t) - dy * Math.sin(t); y = wing.ry + dx * Math.sin(t) + dy * Math.cos(t);
         }
         if (mo) { x = M.ocx + (x - M.ocx) * mo[0]; y = mo[2] + (y - M.otop) * mo[1]; }

@@ -22,10 +22,13 @@ const vis = { keys: [{ t: 0, v: 'X' }], rate, open, form };
 const K = ['yaw', 'pitch', 'roll', 'brow', 'blink', 'smile', 'wink'];
 const head = poses.flatMap(([, p], i) => [{ t: i + 0.01, ...Object.fromEntries(K.map(k => [k, p[k] || 0])), life: 0, ease: 'linear' }, { t: i + 0.99, ...Object.fromEntries(K.map(k => [k, p[k] || 0])), life: 0 }]);
 const xray = poses.flatMap(([, p], i) => [{ t: i + 0.01, explode: p.explode || 0, wire: p.explode ? 1 : 0, ease: 'linear' }, { t: i + 0.99, explode: p.explode || 0, wire: p.explode ? 1 : 0 }]);
+// frame on the face whatever the canvas: the face as big as Vela's (radius 141 px on a 720×1080 tile), head at (360, 363)
+const rig = JSON.parse(fs.readFileSync(path.join(dir, 'puppet', 'puppet.json'), 'utf8'));
+const sc = 141 / rig.pivots.faceRadius, px = 360 - (rig.pivots.head[0] - rig.canvas.w / 2) * sc, py = 363 - (rig.pivots.head[1] - rig.canvas.h / 2) * sc;
 const film = {
   fps: 30, width: 720, height: 1080, duration: poses.length,
   background: { color: '#20202a', layers },
-  puppet: { src: 'puppet', x: 360, y: 600, scale: 0.47, seed: 1, xray, xrayStyle: { fontSize: 26, spread: 0.55 } },
+  puppet: { src: 'puppet', x: +px.toFixed(1), y: +py.toFixed(1), scale: +sc.toFixed(4), seed: 1, xray, xrayStyle: { fontSize: 26, spread: 0.55 } },
   head, lines: [{ t: 0, text: '', visemes: '.pose-sheet-vis.json', dur: poses.length, hideCaption: true }],
   camera: poses.map((_, i) => ({ t: i + 0.01, zoom: i === poses.length - 1 ? 0.75 : 1, y: i === poses.length - 1 ? 120 : 0, ease: 'linear' })),
 };

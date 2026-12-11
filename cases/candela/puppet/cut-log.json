@@ -1,7 +1,97 @@
 {
  "model": "gemini-nano-banana-3",
- "size": "2K",
- "cards": {},
+ "size": "4K",
+ "cards": {
+  "master": {
+   "card": "746abeb1",
+   "credits": 46,
+   "note": "D6a (b021b590) upscaled to 4K with SeedVR2 (df997d8b), snuffer fixed on a crop with NB3 (b4313e8b) and pasted back"
+  },
+  "back_hair": {
+   "card": "31d81ad7",
+   "credits": 114
+  },
+  "lashes": {
+   "card": "9e1ec322",
+   "credits": 50
+  },
+  "eye_whites": {
+   "card": "6b240fa6",
+   "credits": 50
+  },
+  "eyes_closed": {
+   "card": "5ced9bb4",
+   "credits": 50
+  },
+  "irises": {
+   "card": "68478899",
+   "credits": 50
+  },
+  "face_base": {
+   "card": "f340e43c",
+   "credits": 50
+  },
+  "brows": {
+   "card": "01a63327",
+   "credits": 50
+  },
+  "mouth_X": {
+   "card": "64ea6912",
+   "credits": 50
+  },
+  "mouth_A": {
+   "card": "9191e96e",
+   "credits": 50
+  },
+  "mouth_O": {
+   "card": "71df701b",
+   "credits": 50
+  },
+  "eyes_happy": {
+   "card": "ead87e48",
+   "credits": 50
+  },
+  "halo": {
+   "card": "6917abea",
+   "credits": 114
+  },
+  "body": {
+   "card": "7951c06c",
+   "credits": 114
+  },
+  "wings": {
+   "card": "bd2cc792",
+   "credits": 114
+  },
+  "front_hair": {
+   "card": "911f8210",
+   "credits": 114
+  },
+  "third_eye@climax": {
+   "card": "7a2de1ee",
+   "credits": 50
+  },
+  "back_hair@climax": {
+   "card": "50b66bd7",
+   "credits": 114
+  },
+  "front_hair@climax": {
+   "card": "c2674ae6",
+   "credits": 114
+  },
+  "halo@climax": {
+   "card": "3a69bb8d",
+   "credits": 114
+  },
+  "body@climax": {
+   "card": "e49cc69f",
+   "credits": 114
+  },
+  "wings@climax": {
+   "card": "f0fc50eb",
+   "credits": 114
+  }
+ },
  "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
  "prompt": "Candela, an original virtual streamer character: a divine, statuesque grown woman of about 27, a living candle flame that took the form of a six-winged seraph. Mature adult face, not childlike and not cute-young: defined cheekbones, a slender straight nose, an elegant tapered jaw, a long graceful neck, naturally proportioned almond-shaped eyes under heavy half-lowered lids, a calm knowing gaze, full lips in a faint closed-mouth smile, a small beauty mark under her left eye. Eyes: molten amber-gold irises with a thin vertical pupil shaped like a candle flame, glowing softly. Hair: very long platinum-white hair turning ember gold and glowing orange at the tips, drifting gently upward and outward as if lifted by rising heat, a few strands dissolving into wisps of smoke and tiny embers; a centre-parted fringe that leaves both eyes clear. Halo: above her head floats a gilded openwork lantern cage like a small cathedral lamp of fine gold filigree, with a small living flame burning inside it, the brightest point of the picture. Wings: six large moth wings behind her shoulders (two rising, two spreading, two lowered), made of iridescent stained glass, a mosaic of thousands of tiny moth-wing scales glowing in pearly rainbow colours, with thin gold leading between the panes. Costume: a black and gold nocturne gown: a high-necked fitted bodice of black lace patterned like moth wings, stitched with gold thread, a sheer black veil of moth-wing lace hanging from behind the lantern halo down past her shoulders, a pair of fine feathered moth antennae in gold rising from her temples like a diadem, small gold moth earrings, deep wine-red lips. Mood: eerie, mysterious, beautiful and dangerous, a saint and a predator at once",
  "look": "Premium key-visual quality, like the splash art of a top-tier character game: a mature, semi-realistic anime illustration with refined clean line art and rich painterly rendering, detailed hair strands, fabric, gold filigree and glass. Lighting: chiaroscuro, she is the light source: the warm candle-gold glow of the flame in her halo lights her face, hair and shoulders from above, a thin bright gold rim light outlines her silhouette, the wings glow with iridescent rainbow light from within, soft bloom, tiny embers floating upward. Colour discipline: mostly ivory, gold and deep black with warm amber flame light; rainbow colour appears only in the wings. One clear focal point: her face and eyes under the halo flame.",
@@ -157,12 +247,59 @@
  },
  "forms": {
   "climax": {
-   "card": "75069105",
-   "credits": 69.593,
+   "card": "473a2dda",
+   "from": "b70b8865 (X7b, edit of the 4K everyday picture 746abeb1)",
    "model": "gpt-image-2",
-   "from": "b021b590",
-   "prompt": "Transform her into her climax form, \"Seraph Blaze\": a divine visual spectacle. Keep her face, her head's position, size and angle, her eyes, her makeup and her closed mouth exactly the same, and keep the framing, the line style and the clean cel shading. Change the rest: her moth wings unfurl and spread wide behind her together with a second pair, six wings locking together into one giant circular stained-glass rose window that fills the background, every pane a moth-wing scale in blazing jewel colours and holographic rainbow, with a ring of large eye-spots around it, all wide open and glowing gold. The dial halo grows into a large gothic crown of dozens of candles, all burning. Her platinum hair lifts upward and turns into living flame from the shoulders down, ember orange to white gold. The thin gold line on her forehead opens into a vertical glowing third eye. Fine gold kintsugi cracks glowing with inner fire run across her shoulders and collarbones. The small moth wings behind her ears stand up and spread. The little moth on the halo is awake and glowing. The birdcage earring's door hangs open and the cage is empty. Her black velvet gown stays fitted to her figure but its hem and the cocoon belt burn away into embers and hundreds of tiny glowing moths spiralling upward. Background pitch black behind the rose window. Glow only on the flames, the eyes and the cracks; everything else stays crisp and matte.",
-   "candidate": 9
+   "credits": 406.561,
+   "prompts": [
+    "design/X7.txt",
+    "design/X8.txt"
+   ],
+   "aligned": "master@climax.png: scaled 1.5417 and moved -414,-798 so neck, collar and seal meet the everyday picture (.work/candela/align-face.mjs)",
+   "upload": "e95ed077"
+  }
+ },
+ "extras": [
+  "wings",
+  "halo",
+  "third_eye"
+ ],
+ "creditsTotal": 2165.8199999999997,
+ "crops": {
+  "760,380,1400,1400": {
+   "card": "3517f10b",
+   "box": [
+    760,
+    380,
+    1400,
+    1400
+   ]
+  },
+  "climax760,380,1400,1400": {
+   "card": "4652c60c",
+   "box": [
+    760,
+    380,
+    1400,
+    1400
+   ]
+  }
+ },
+ "outfits": {
+  "climax": {
+   "card": "e95ed077"
+  }
+ },
+ "master4k": {
+  "upscale": {
+   "card": "df997d8b",
+   "model": "seedvr2-upscale",
+   "credits": 12
+  },
+  "snufferFix": {
+   "card": "b4313e8b",
+   "model": "gemini-nano-banana-3",
+   "credits": 34
   }
  }
 }

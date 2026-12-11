@@ -238,6 +238,11 @@ async function poseAll(t, last) {
     P.blink = Math.max(amp >= 0.5 ? Q.blink : 0, track(keys, t, 'blink', 0));
     const vm = visemeAt(t, id);
     P.smile = track(keys, t, 'smile', 0); P.wink = track(keys, t, 'wink', 0);
+    P.flap = track(keys, t, 'flap', 0); P.haloLift = track(keys, t, 'halo', 0); // wings and a halo, on rigs that have them
+    // outfits / forms: the actor's "outfit" to start with, then "outfits": [{ t, to, dur }] changes (a cross-fade over dur)
+    const chg = (a.A.outfits || []).filter(c => c.t <= t);
+    if (chg.length) { const c = chg.at(-1); P.outfit = c.to; P.outfitFrom = chg.length > 1 ? chg.at(-2).to : (a.A.outfit || 'base'); P.outfitMix = Math.min(1, (t - c.t) / (c.dur || 1e-3)); }
+    else if (a.A.outfit) P.outfit = a.A.outfit;
     if (vm) {
       P.viseme = vm.v;
       if (vm.open !== undefined && !a.pup.shapesOnly) { P.mouthOpen = vm.open; P.mouthForm = vm.form; }

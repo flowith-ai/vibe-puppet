@@ -247,6 +247,58 @@ for (const [n, ref] of Object.entries(DRAWN_NEW)) {
   if (b.w / r.w > 2.6 || b.w / r.w < 0.25) report[n].warn = `size ${report[n].sizeVsRef}× the part it replaces; check it`;
 }
 
+// At rest the rig should be the picture itself. Where a part is the top layer and opaque, take the master's own
+// pixels (the model repaints a little lighter, cooler or softer, and on a big canvas it shows); the rest of the
+// part, hidden at rest and shown when things move, keeps the model's painting, first tone-matched to the master
+// (gain and offset per channel) so the two meet without a seam. Each outfit is matched to its own master.
+{
+  const REST = ['wings', 'back_hair', 'body', 'front_hair', 'halo', 'eye_whites', 'irises'];
+  const STACK = ['wings', 'back_hair', 'body', 'face_base', 'eye_whites', 'irises', 'lashes', 'brows', 'mouth_X', 'front_hair', 'halo'];
+  const outfits = ['', ...new Set(names.filter(n => n.includes('@')).map(outfitOf))];
+  const boxBlur = (a, r) => { const t = new Float32Array(W * H), o = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) { let s = 0; for (let x = -r; x < W; x++) { if (x + r < W) s += a[y * W + x + r]; if (x - r - 1 >= 0) s -= a[y * W + x - r - 1]; if (x >= 0) t[y * W + x] = s / (2 * r + 1); } }
+    for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y < H; y++) { if (y + r < H) s += t[(y + r) * W + x]; if (y - r - 1 >= 0) s -= t[(y - r - 1) * W + x]; if (y >= 0) o[y * W + x] = s / (2 * r + 1); } } return o; };
+  for (const o of outfits) {
+    const mf = o ? path.join(dir, `master@${o}.png`) : null;
+    if (o && !fs.existsSync(mf)) continue;
+    const Mo = o ? await load(mf) : M;
+    // the master's background: the commonest border colour
+    const cnt = new Map(); for (let x = 0; x < W; x += 3) for (const y of [0, H - 1]) { const i = (y * W + x) * 4, k = `${Mo[i] >> 3},${Mo[i + 1] >> 3},${Mo[i + 2] >> 3}`; cnt.set(k, (cnt.get(k) || 0) + 1); }
+    const bg = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0][0].split(',').map(v => v * 8 + 4);
+    const dbg = (B, i) => Math.hypot(B[i] - bg[0], B[i + 1] - bg[1], B[i + 2] - bg[2]);
+    const stack = STACK.map(sl => (o && parts[`${sl}@${o}`]) ? `${sl}@${o}` : parts[sl] ? sl : null);
+    const top = new Int8Array(W * H).fill(-1);
+    stack.forEach((n, k) => { if (!n) return; const d = parts[n]; for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] > 24) top[p] = k; });
+    for (const [k, n] of stack.entries()) {
+      if (!n || !REST.includes(n.split('@')[0]) || outfitOf(n) !== o) continue;
+      const d = parts[n];
+      let m = new Float32Array(W * H), c = 0;
+      for (let p = 0; p < W * H; p++) {
+        const i = p * 4;
+        if (top[p] !== k || d[i + 3] <= 230) continue;
+        if (dbg(Mo, i) < 18 && dbg(d, i) > 40) continue; // the master shows background here: the part's outline is off, keep it
+        m[p] = 1; c++;
+      }
+      if (c < 200) continue;
+      // stay a couple of pixels inside the visible region, where the outlines may disagree
+      for (let r = 0; r < 2; r++) { const m2 = m.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const p = y * W + x; if (m[p] && (!m[p - 1] || !m[p + 1] || !m[p - W] || !m[p + W])) m2[p] = 0; } m = m2; }
+      // tone: one offset per channel, the median difference over visible pixels that show the same thing in both
+      // (where the outlines disagree, an orange hair tip lands on a white strand: those are left out)
+      const fit = [0, 1, 2].map(ch => {
+        const v = []; for (let p = 0; p < W * H; p += 5) if (m[p]) { const i = p * 4, lp = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11, lm = Mo[i] * 0.3 + Mo[i + 1] * 0.59 + Mo[i + 2] * 0.11; if (Math.abs(lp - lm) < 30) v.push(Mo[i + ch] - d[i + ch]); }
+        if (v.length < 500 || /hair/.test(n)) return [1, 0]; // hair is lit from one side: what shows at rest is often its shadow, not its tint
+        v.sort((x, y) => x - y); return [1, Math.max(-25, Math.min(25, v[v.length >> 1]))];
+      });
+      const w = boxBlur(boxBlur(m, 3), 3);
+      for (let p = 0; p < W * H; p++) {
+        const i = p * 4; if (!d[i + 3]) continue;
+        for (let ch = 0; ch < 3; ch++) { const t = Math.max(0, Math.min(255, fit[ch][0] * d[i + ch] + fit[ch][1])); const k2 = m[p] ? w[p] : 0; d[i + ch] = Math.round(t * (1 - k2) + Mo[i + ch] * k2); }
+      }
+      report[n].rest = { fromPicture: +(c / Math.max(1, [...Array(1)].length) / (W * H)).toFixed(4), tone: fit.map(([g, b]) => [+g.toFixed(2), Math.round(b)]) };
+    }
+  }
+}
+
 // duplicates and empties
 const hashes = {};
 for (const n of names) {

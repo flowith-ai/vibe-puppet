@@ -6,6 +6,8 @@
 //            --extra wings,halo (parts of their own for wings and a floating halo; remembered in cut-log.json)
 //   outfits: node cut/cut.mjs <puppetDir> --outfit wax --card <ref of the same picture in another outfit> [--only body]
 //            cuts the parts that change with the outfit (default: body) from that picture → raw/body@wax.png
+//   small parts of a big picture: --crop x,y,w,h --only eye_whites,irises,… cuts them from that box of the master
+//            (at --size, e.g. 2K: more pixels on the face than the whole picture would give) and puts them back in place
 // Then: node cut/fit.mjs <puppetDir> && node cut/build-rig.mjs <puppetDir>
 import fs from 'fs';
 import path from 'path';
@@ -61,7 +63,7 @@ if (opt('pick') && !log.cards.master) {
 if (!log.cards.master) {
   if (opt('image')) {
     const r = await cw(['add', opt('image'), ...C]);
-    log.cards.master = { card: (r.cards?.[0]?.card || r.cards?.[0]?.ref || r.card || r.ref) };
+    log.cards.master = { card: (r.added?.[0]?.ref || r.cards?.[0]?.card || r.cards?.[0]?.ref || r.card || r.ref) };
   } else {
     const r = await cw(['image', MASTER(opt('prompt')), '--model', MODEL, '--ratio', '2:3', '--size', SIZE, '--title', `${name} · master`, ...C]);
     const c = cardOf(r); log.cards.master = { card: c.card, credits: c.credits };
@@ -78,8 +80,9 @@ if (OUT) {
   log.outfits = log.outfits || {};
   if (!log.outfits[OUT]) {
     if (opt('card')) log.outfits[OUT] = { card: opt('card') };
-    else if (opt('image')) { const r = await cw(['add', opt('image'), ...C]); log.outfits[OUT] = { card: r.cards?.[0]?.card || r.cards?.[0]?.ref || r.card || r.ref }; }
+    else if (opt('image')) { const up = path.join(dir, '.dl', `outfit-${OUT}.png`); fs.mkdirSync(path.dirname(up), { recursive: true }); await sharp(opt('image')).png({ compressionLevel: 9, adaptiveFiltering: true }).toFile(up); if (fs.statSync(up).size > 24e6) await sharp(opt('image')).jpeg({ quality: 96 }).toFile(up.replace(/png$/, 'jpg')).then(() => fs.renameSync(up.replace(/png$/, 'jpg'), up)); const r = await cw(['add', up, ...C]); log.outfits[OUT] = { card: r.added?.[0]?.ref || r.cards?.[0]?.card || r.cards?.[0]?.ref || r.card || r.ref }; }
     else throw new Error('--outfit needs --card <ref> or --image <file>');
+    if (!log.outfits[OUT].card) { delete log.outfits[OUT]; throw new Error(`could not add the ${OUT} picture to the canvas`); }
     saveLog();
   }
   src = log.outfits[OUT].card;
@@ -88,6 +91,29 @@ if (OUT) {
   console.error(`outfit ${OUT}: ${src}`);
 }
 const keyOf = p => OUT ? `${p}@${OUT}` : p;
+
+// --crop: cut from a box of the master, then put each part back on the full canvas
+const CROP = opt('crop')?.split(',').map(Number);
+if (CROP) {
+  const mp = OUT ? path.join(dir, `master@${OUT}.png`) : masterPng, [cx, cy, cw_, ch] = CROP;
+  log.crops = log.crops || {};
+  const ck = `${OUT || ''}${CROP.join(',')}`;
+  if (!log.crops[ck]) {
+    const f = path.join(dir, '.dl', `crop-${CROP.join('_')}.png`); fs.mkdirSync(path.dirname(f), { recursive: true });
+    await sharp(mp).extract({ left: cx, top: cy, width: cw_, height: ch }).png().toFile(f);
+    const r = await cw(['add', f, ...C]);
+    log.crops[ck] = { card: r.added?.[0]?.ref || r.cards?.[0]?.card || r.cards?.[0]?.ref || r.ref, box: CROP }; saveLog();
+  }
+  src = log.crops[ck].card;
+  console.error(`crop ${CROP.join(',')}: ${src}`);
+}
+async function place(file) { // a part made from the crop → the full canvas, transparent around it
+  if (!CROP) return;
+  const meta = await sharp(masterPng).metadata(), [cx, cy, cw_, ch] = CROP;
+  const part = await sharp(file).ensureAlpha().resize(cw_, ch, { fit: 'fill' }).png().toBuffer();
+  const full = await sharp({ create: { width: meta.width, height: meta.height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input: part, left: cx, top: cy }]).png().toBuffer();
+  fs.writeFileSync(file, full);
+}
 
 // parts, a few at a time
 // --redo a,b: make those parts again (e.g. after looking at qa.png)
@@ -108,6 +134,7 @@ async function worker() {
           log.cards[k] = { card: c.card, credits: c.credits }; saveLog();
         }
         await download(log.cards[k].card, path.join(dir, 'raw', k + '.png'));
+        await place(path.join(dir, 'raw', k + '.png'));
         console.error(`  ✓ ${k} (${log.cards[k].card})`);
         break;
       } catch (e) {

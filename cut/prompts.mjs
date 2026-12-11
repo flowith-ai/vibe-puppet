@@ -30,7 +30,8 @@ export const PARTS = {
 // parts are told to leave it out.
 export const EXTRA = {
   wings: { what: 'the wings', prompt: `Keep only the wings behind the character: remove the person, the head, the hair, the clothes, any halo and everything else. Paint in the parts of the wings hidden behind the body and the hair so every wing is complete, with the wing roots meeting at the middle of the upper back. ${KEEP}` },
-  halo: { what: 'the floating halo above the head', prompt: `Keep only the floating halo above the head, with any flame or light inside it. Remove the person, the hair, the wings and everything else. Paint in any part of the halo hidden behind the hair. ${KEEP}` },
+  halo: { what: 'the floating halo above the head', prompt: `Keep only the floating halo above or around the head, with its candles, flames, smoke and anything sitting on it, exactly as much of it as is visible in the picture: do not paint in the parts hidden behind the head or the hair (the halo is drawn over them). Remove the person, the hair, the wings and everything else. Output the same canvas size and framing as the input picture; keep every remaining pixel exactly where it is, same position, scale, colours and style. Everything else must be fully transparent.` },
+  third_eye: { what: 'the eye or mark in the middle of the forehead', prompt: `Keep only the eye or glowing mark in the middle of the forehead, with its own glow. Remove the face, the hair and everything else. Output the same canvas size and framing as the input picture; keep every remaining pixel exactly where it is, same position, scale, colours and style. Everything else must be fully transparent.` },
 };
 // the base parts with the extras taken out of them
 export function partsWith(extras = []) {

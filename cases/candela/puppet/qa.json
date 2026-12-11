@@ -1,0 +1,352 @@
+{
+ "canvas": [
+  2720,
+  4096
+ ],
+ "meanAbsError": 4.07,
+ "badPixelRatio": 0.0317,
+ "parts": {
+  "back_hair": {
+   "alpha": "alpha",
+   "specks": 4,
+   "edgeDist": 3.03,
+   "warn": "outline does not match the picture well",
+   "rest": {
+    "fromPicture": 0.0175,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.2473
+  },
+  "back_hair@climax": {
+   "alpha": "alpha",
+   "specks": 232,
+   "edgeDist": 2.71,
+   "warn": "outline does not match the picture well",
+   "rest": {
+    "fromPicture": 0.0846,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.2847
+  },
+  "body": {
+   "alpha": "alpha",
+   "edgeDist": 1.18,
+   "rest": {
+    "fromPicture": 0.27,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.2761
+  },
+  "body@climax": {
+   "alpha": "alpha",
+   "specks": 1541,
+   "edgeDist": 0.4,
+   "rest": {
+    "fromPicture": 0.2636,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.2883
+  },
+  "brows": {
+   "alpha": "alpha",
+   "edgeDist": 0.08,
+   "coverage": 0.0003
+  },
+  "eye_whites": {
+   "alpha": "alpha",
+   "edgeDist": 0.47,
+   "shift": [
+    4,
+    1
+   ],
+   "rest": {
+    "fromPicture": 0.0001,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.0005
+  },
+  "eyes_closed": {
+   "alpha": "alpha",
+   "placedOn": "lashes",
+   "shift": [
+    -2,
+    -4
+   ],
+   "sizeVsRef": 0.91,
+   "coverage": 0.0013
+  },
+  "eyes_happy": {
+   "alpha": "alpha",
+   "placedOn": "lashes",
+   "shift": [
+    -4,
+    12
+   ],
+   "sizeVsRef": 0.97,
+   "coverage": 0.001
+  },
+  "face_base": {
+   "alpha": "alpha",
+   "edgeDist": 1.37,
+   "coverage": 0.0213
+  },
+  "front_hair": {
+   "alpha": "alpha",
+   "edgeDist": 0.46,
+   "rest": {
+    "fromPicture": 0.0579,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.0615
+  },
+  "front_hair@climax": {
+   "alpha": "alpha",
+   "edgeDist": 1.02,
+   "rest": {
+    "fromPicture": 0.04,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.045
+  },
+  "halo": {
+   "alpha": "alpha",
+   "specks": 289,
+   "edgeDist": 0.46,
+   "rest": {
+    "fromPicture": 0.0103,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      -1
+     ]
+    ]
+   },
+   "coverage": 0.013
+  },
+  "halo@climax": {
+   "alpha": "alpha",
+   "specks": 10170,
+   "edgeDist": 0.31,
+   "rest": {
+    "fromPicture": 0.0311,
+    "tone": [
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "coverage": 0.0369
+  },
+  "irises": {
+   "alpha": "alpha",
+   "edgeDist": 0.45,
+   "rest": {
+    "fromPicture": 0.0003,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.0005
+  },
+  "lashes": {
+   "alpha": "alpha",
+   "edgeDist": 0.1,
+   "coverage": 0.0006
+  },
+  "mouth_A": {
+   "alpha": "alpha",
+   "placedOn": "mouth_X",
+   "shift": [
+    0,
+    2
+   ],
+   "sizeVsRef": 0.84,
+   "coverage": 0.0006
+  },
+  "mouth_O": {
+   "alpha": "alpha",
+   "placedOn": "mouth_X",
+   "shift": [
+    0,
+    4
+   ],
+   "sizeVsRef": 0.69,
+   "coverage": 0.0006
+  },
+  "mouth_X": {
+   "alpha": "alpha",
+   "edgeDist": 0.02,
+   "coverage": 0.0004
+  },
+  "third_eye@climax": {
+   "alpha": "alpha",
+   "specks": 182,
+   "edgeDist": 0.56,
+   "coverage": 0.0027
+  },
+  "wings": {
+   "alpha": "alpha",
+   "edgeDist": 2.43,
+   "rest": {
+    "fromPicture": 0.0969,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "coverage": 0.2088
+  },
+  "wings@climax": {
+   "alpha": "alpha",
+   "edgeDist": 1.61,
+   "rest": {
+    "fromPicture": 0.4321,
+    "tone": [
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "coverage": 0.7031
+  }
+ },
+ "pass": true
+}
