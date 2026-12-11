@@ -29,16 +29,21 @@ export const PARTS = {
 // (wings open and close slowly about their root, a halo floats and changes colour with the mood), and the other
 // parts are told to leave it out.
 export const EXTRA = {
-  wings: { what: 'the wings', prompt: `Keep only the wings behind the character: remove the person, the head, the hair, the clothes, any halo and everything else. Paint in the parts of the wings hidden behind the body and the hair so every wing is complete, with the wing roots meeting at the middle of the upper back. ${KEEP}` },
-  halo: { what: 'the floating halo above the head', prompt: `Keep only the floating halo above or around the head, with its candles, flames, smoke and anything sitting on it, exactly as much of it as is visible in the picture: do not paint in the parts hidden behind the head or the hair (the halo is drawn over them). Remove the person, the hair, the wings and everything else. Output the same canvas size and framing as the input picture; keep every remaining pixel exactly where it is, same position, scale, colours and style. Everything else must be fully transparent.` },
+  wings: { what: 'the wings', prompt: `Keep only the wings: remove the person, the head, the hair, the arms, the clothes, any halo and everything else. Every wing and every lobe of every wing stays, the upper and the lower ones, each at its full size and shape with its own edge, veins, markings and colours. Paint in the parts of the wings hidden behind the body, the arms, the clothes and the hair so every wing and every lobe is complete up to its root. ${KEEP}` },
+  // the whole ring, hidden parts painted in: the rig decides what shows at rest (cut/lock.mjs); a halo that floats
+  // or passes behind the head needs the rest of it when it moves
+  halo: { what: 'the floating halo above the head', prompt: `Keep only the floating halo above or around the head, with its candles, flames, smoke and anything sitting on it. Paint in the parts of it hidden behind the head and the hair so the ring is one complete, closed ring, drawn exactly like its visible parts (the same rails, tick marks, gold and line weight). Remove the person, the face, the hair, the wings and everything else. ${KEEP}` },
   head_wings: { what: 'the small wings growing from behind the ears', prompt: `Keep only the small wings growing from behind the ears (the head wings), both of them, each one complete: paint in the parts hidden behind the hair and the ears. Remove the face, the ears, the hair, the halo and everything else. ${KEEP}` },
+  // a variant of a part, not a part of its own (others are not told to leave it out): the wings with the eyes drawn
+  // on them shut, for wing eyes that open (build-rig cuts each eye out of it)
+  wings_shut: { variant: true, what: 'the wings with their eyes closed', prompt: `Keep only the wings: remove the person, the head, the hair, the arms, the clothes, any halo and everything else, and paint in the parts of the wings hidden behind them so every wing is complete. Every eye drawn on the wings is now closed: in place of each open eye, a closed eyelid drawn in the same style, colours and line work, at the same place and size, its lashes along the closed lid; everything else on the wings exactly the same. ${KEEP}` },
   third_eye: { what: 'the eye or mark in the middle of the forehead', prompt: `Keep only the eye or glowing mark in the middle of the forehead, with its own glow. Remove the face, the hair and everything else. Output the same canvas size and framing as the input picture; keep every remaining pixel exactly where it is, same position, scale, colours and style. Everything else must be fully transparent.` },
 };
 // the base parts with the extras taken out of them
 export function partsWith(extras = []) {
-  const ex = extras.filter(e => EXTRA[e]);
+  const ex = extras.filter(e => EXTRA[e]), sep = ex.filter(e => !EXTRA[e].variant);
   if (!ex.length) return PARTS;
-  const also = ` Also remove ${ex.map(e => EXTRA[e].what).join(' and ')}: they are separate parts.`;
+  const also = sep.length ? ` Also remove ${sep.map(e => EXTRA[e].what).join(' and ')}: they are separate parts.` : '';
   return { ...Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, v + also])), ...Object.fromEntries(ex.map(e => [e, EXTRA[e].prompt])) };
 }
 

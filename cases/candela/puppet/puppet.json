@@ -14,7 +14,7 @@
    1066.52
   ],
   "waist": [
-   1202,
+   1345.5,
    3940.6499999999996
   ],
   "faceRadius": 357
@@ -38,7 +38,7 @@
   "candidates": [
    {
     "id": "mouth_A",
-    "score": 0.044,
+    "score": 0.042,
     "white": 0.01,
     "dark": 0.61,
     "skin": 0.01,
@@ -47,7 +47,7 @@
    },
    {
     "id": "mouth_O",
-    "score": 0.23,
+    "score": 0.214,
     "white": 0,
     "dark": 0.88,
     "skin": 0.01,
@@ -65,8 +65,8 @@
    "id": "halo",
    "x": 712,
    "y": 0,
-   "w": 1317,
-   "h": 630,
+   "w": 1318,
+   "h": 618,
    "role": "halo",
    "z": -1,
    "src": "rig/halo.webp",
@@ -75,9 +75,9 @@
   },
   {
    "id": "back_hair",
-   "x": 411,
+   "x": 412,
    "y": 354,
-   "w": 1888,
+   "w": 1887,
    "h": 2783,
    "role": "hair",
    "z": 1,
@@ -95,7 +95,7 @@
    "id": "wings",
    "x": 69,
    "y": 1772,
-   "w": 2604,
+   "w": 2603,
    "h": 2324,
    "role": "wings",
    "z": 1.5,
@@ -105,15 +105,27 @@
   },
   {
    "id": "body",
-   "x": 283,
+   "x": 570,
    "y": 989,
-   "w": 1838,
+   "w": 1551,
    "h": 3107,
    "role": "body",
    "z": 2,
    "src": "rig/body.webp",
    "group": "body",
    "depth": 0
+  },
+  {
+   "id": "head_wings",
+   "x": 942,
+   "y": 778,
+   "w": 871,
+   "h": 154,
+   "role": "headWing",
+   "z": 2.5,
+   "src": "rig/head_wings.webp",
+   "group": "head",
+   "depth": 0.05
   },
   {
    "id": "face_base",
@@ -181,9 +193,9 @@
   },
   {
    "id": "lash_l",
-   "x": 1211,
+   "x": 1212,
    "y": 793,
-   "w": 129,
+   "w": 128,
    "h": 56,
    "role": "lash",
    "z": 7,
@@ -191,14 +203,14 @@
    "group": "head",
    "eyelid": "upper",
    "side": "l",
-   "depth": 0.32,
+   "depth": 0.3,
    "drop": 33
   },
   {
    "id": "lash_r",
    "x": 1439,
    "y": 784,
-   "w": 142,
+   "w": 141,
    "h": 63,
    "role": "lash",
    "z": 7,
@@ -206,14 +218,14 @@
    "group": "head",
    "eyelid": "upper",
    "side": "r",
-   "depth": 0.32,
+   "depth": 0.3,
    "drop": 36
   },
   {
    "id": "lash_lo_l",
-   "x": 1211,
+   "x": 1212,
    "y": 820,
-   "w": 130,
+   "w": 129,
    "h": 47,
    "role": "lash",
    "z": 7,
@@ -221,7 +233,7 @@
    "group": "head",
    "eyelid": "lower",
    "side": "l",
-   "depth": 0.32
+   "depth": 0.3
   },
   {
    "id": "lash_lo_r",
@@ -235,7 +247,7 @@
    "group": "head",
    "eyelid": "lower",
    "side": "r",
-   "depth": 0.32
+   "depth": 0.3
   },
   {
    "id": "eyes_closed_l",
@@ -248,7 +260,7 @@
    "src": "rig/eyes_closed_l.webp",
    "group": "head",
    "side": "l",
-   "depth": 0.32
+   "depth": 0.3
   },
   {
    "id": "eyes_closed_r",
@@ -261,7 +273,7 @@
    "src": "rig/eyes_closed_r.webp",
    "group": "head",
    "side": "r",
-   "depth": 0.32
+   "depth": 0.3
   },
   {
    "id": "eyes_happy_l",
@@ -274,7 +286,7 @@
    "src": "rig/eyes_happy_l.webp",
    "group": "head",
    "side": "l",
-   "depth": 0.32
+   "depth": 0.3
   },
   {
    "id": "eyes_happy_r",
@@ -287,7 +299,7 @@
    "src": "rig/eyes_happy_r.webp",
    "group": "head",
    "side": "r",
-   "depth": 0.32
+   "depth": 0.3
   },
   {
    "id": "brow_l",
@@ -300,7 +312,7 @@
    "src": "rig/brow_l.webp",
    "group": "head",
    "side": "l",
-   "depth": 0.36
+   "depth": 0.3
   },
   {
    "id": "brow_r",
@@ -313,7 +325,7 @@
    "src": "rig/brow_r.webp",
    "group": "head",
    "side": "r",
-   "depth": 0.36
+   "depth": 0.3
   },
   {
    "id": "mouth_A",
@@ -326,7 +338,7 @@
    "src": "rig/mouth_A.webp",
    "group": "head",
    "viseme": "A",
-   "depth": 0.28
+   "depth": 0.3
   },
   {
    "id": "mouth_O",
@@ -339,7 +351,7 @@
    "src": "rig/mouth_O.webp",
    "group": "head",
    "viseme": "O",
-   "depth": 0.28
+   "depth": 0.3
   },
   {
    "id": "mouth_X",
@@ -352,13 +364,13 @@
    "src": "rig/mouth_X.webp",
    "group": "head",
    "viseme": "X",
-   "depth": 0.28
+   "depth": 0.3
   },
   {
    "id": "front_hair",
    "x": 483,
    "y": 353,
-   "w": 1758,
+   "w": 1760,
    "h": 2218,
    "role": "hair",
    "z": 12,
@@ -371,6 +383,18 @@
     "damping": 0.86,
     "wind": 3.5
    }
+  },
+  {
+   "id": "halo_over",
+   "x": 1095,
+   "y": 489,
+   "w": 567,
+   "h": 111,
+   "role": "halo",
+   "z": 13.5,
+   "src": "rig/halo_over.webp",
+   "group": "head",
+   "depth": -0.05
   }
  ]
 }

@@ -241,15 +241,15 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   lockRest(raw, pic, W, H, ['halo', 'wings', 'body', 'front_hair'], { log: () => {} });
   let err = 0, lobeW = 0, lobeN = 0, railH = 0, railN = 0;
   for (let p = 0; p < N; p++) {
-    let c = [...bg]; for (const n of ['halo', 'wings', 'body', 'front_hair']) { const a = raw[n][p * 4 + 3] / 255; c = c.map((v, k) => v * (1 - a) + raw[n][p * 4 + k] * a); }
+    let c = [...bg]; for (const n of ['halo', 'wings', 'body', 'front_hair', 'halo_over']) { if (!raw[n]) continue; const a = raw[n][p * 4 + 3] / 255; c = c.map((v, k) => v * (1 - a) + raw[n][p * 4 + k] * a); }
     err += (Math.abs(c[0] - pic[p * 4]) + Math.abs(c[1] - pic[p * 4 + 1]) + Math.abs(c[2] - pic[p * 4 + 2])) / 3;
     const x = p % W, y = (p / W) | 0;
     if (lobe(x, y) && !wing(x, y) && !dress(x, y)) { lobeN++; if (raw.wings[p * 4 + 3] > 128) lobeW++; }
-    if (rail(x, y) && x >= 142 && x < 148) { railN++; if (raw.halo[p * 4 + 3] > 128 && raw.front_hair[p * 4 + 3] < 128) railH++; }
+    if (rail(x, y) && x >= 142 && x < 148) { railN++; if (raw.halo_over?.[p * 4 + 3] > 128 && raw.front_hair[p * 4 + 3] > 128 && raw.front_hair[p * 4] > 150) railH++; }
   }
   ok(err / N < 1.5, 'at rest the rig is the picture, whatever the parts were drawn like', `mean error ${(err / N).toFixed(2)} of 255`);
   ok(lobeW / lobeN > 0.9, 'a wing lobe no part has goes to the wing, not to the dress it touches', `${lobeW}/${lobeN} px`);
-  ok(railH / railN > 0.9, 'hair drawn too wide is trimmed where the picture shows the rail behind it', `${railH}/${railN} px`);
+  ok(railH / railN > 0.9, 'a halo rail the picture shows across the hair goes over it (halo_over); the hair under it stays hair', `${railH}/${railN} px`);
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');

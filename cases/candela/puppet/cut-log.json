@@ -90,6 +90,22 @@
   "wings@climax": {
    "card": "f0fc50eb",
    "credits": 114
+  },
+  "head_wings": {
+   "card": "bdba8928",
+   "credits": 50
+  },
+  "wings_l": {
+   "card": "dfaf686a",
+   "credits": 50
+  },
+  "wings_r": {
+   "card": "06dc97ba",
+   "credits": 50
+  },
+  "halo_c": {
+   "card": "699c375f",
+   "credits": 50
   }
  },
  "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
@@ -262,9 +278,10 @@
  "extras": [
   "wings",
   "halo",
-  "third_eye"
+  "third_eye",
+  "head_wings"
  ],
- "creditsTotal": 2165.8199999999997,
+ "creditsTotal": 2365.8199999999997,
  "crops": {
   "760,380,1400,1400": {
    "card": "3517f10b",
@@ -282,6 +299,33 @@
     380,
     1400,
     1400
+   ]
+  },
+  "0,1500,1460,2596": {
+   "card": "91492acc",
+   "box": [
+    0,
+    1500,
+    1460,
+    2596
+   ]
+  },
+  "1260,1500,1460,2596": {
+   "card": "0e8a689b",
+   "box": [
+    1260,
+    1500,
+    1460,
+    2596
+   ]
+  },
+  "640,0,1440,810": {
+   "card": "125c51de",
+   "box": [
+    640,
+    0,
+    1440,
+    810
    ]
   }
  },

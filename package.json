@@ -32,6 +32,7 @@
     "lipsync-score": "node tools/lipsync-score.mjs",
     "showcase": "node showcase/render.mjs cases/vela docs/media/showcase.mp4 --crf 23",
     "test": "node tools/selftest.mjs",
+    "audit": "node tools/audit.mjs",
     "lips": "node cut/lips.mjs",
     "trailer-prep": "node showcase/prep.mjs cases/vela",
     "trailer-mix": "node showcase/mix.mjs cases/vela",

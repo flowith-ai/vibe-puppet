@@ -102,8 +102,26 @@ for (const A of film.actors || (film.puppet ? [{ ...film.puppet, id: 'main' }] :
     g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
     const mk = new Sprite(Texture.from(cv)); mk.width = c.w; mk.height = c.h; pup.addChild(mk); pup.mask = mk;
   }
-  actors.push({ A, pup, holder, xr, life: lifeTrack(film.duration, A.seed || 7) });
+  // forms: the same character as another rig (a transformation), from F.t on. Its head is put where this one's is;
+  // it appears at the peak of a flash (F.fx: "ignite" | "flash"), its wings grow out from their root, then the eyes on
+  // the wings and in the forehead open one after another (F.unfold, F.eyes [start, duration], F.third, in seconds)
+  const forms = [];
+  for (const F of A.forms || []) {
+    const fp = await loadPuppet(`/${base}/${F.src}`), fc = fp.data.canvas;
+    fp.pivot.set(fc.w / 2, fc.h / 2); world.addChild(fp);
+    if (A.rim) fp.filters = [rimFilter(A.rim)];
+    const b = pup.data.pivots, f = fp.data.pivots, k = (b.faceRadius / f.faceRadius) * (F.scale || 1);
+    forms.push({ F, pup: fp, k, b: [b.head[0] - c.w / 2, b.head[1] - c.h / 2], f: [f.head[0] - fc.w / 2, f.head[1] - fc.h / 2], life: lifeTrack(film.duration, A.seed || 7) });
+  }
+  actors.push({ A, pup, holder, xr, forms, life: lifeTrack(film.duration, A.seed || 7) });
 }
+// the light a form appears in: a gold-white bloom over the whole frame, peaking on the frame the rigs swap
+const flashTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'), gr = g.createRadialGradient(256, 256, 0, 256, 256, 256);
+  gr.addColorStop(0, 'rgba(255,252,235,1)'); gr.addColorStop(0.35, 'rgba(255,214,140,0.95)'); gr.addColorStop(0.75, 'rgba(255,150,50,0.6)'); gr.addColorStop(1, 'rgba(255,110,20,0.35)');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); return Texture.from(cv); })();
+const flashes = actors.flatMap(a => a.forms.filter(f => f.F.fx).map(f => f.F));
+let flashS = null;
+if (flashes.length) { flashS = new Sprite(flashTex); flashS.anchor.set(0.5); flashS.blendMode = 'add'; flashS.width = W * 1.6; flashS.height = H * 1.6; flashS.position.set(W / 2, H / 2); flashS.alpha = 0; }
 const fgLayers = [];
 for (const L of film.foreground?.layers || []) {
   const s = new Sprite(await Assets.load(`/${base}/${L.src}`));
@@ -125,6 +143,7 @@ for (const C of film.cards || []) {
 }
 // full-screen clips (video-model shots pre-extracted to frames)
 const clipSprite = new Sprite(Texture.EMPTY); clipSprite.anchor.set(0.5); clipSprite.position.set(W / 2, H / 2); app.stage.addChild(clipSprite);
+if (flashS) app.stage.addChild(flashS);
 const clipCache = new Map();
 async function clipTexture(clip, t) {
   const i = Math.min(clip.count - 1, Math.max(0, Math.floor((t - clip.t0 + (clip.offset || 0)) * (clip.fps || 24))));
@@ -164,7 +183,7 @@ const TM = timeMap(film);
 let lastFrame = -1;
 async function seek(frame) {
   const m = TM.toFilm(frame / FPS), t = m.t;   // output time -> film time (inserts pause the film)
-  if (frame <= lastFrame) { for (const a of actors) { a.pup.time = 0; for (const s of a.pup.sim.values()) Object.assign(s, { ox: 0, oy: 0, vx: 0, vy: 0, last: null }); } lastFrame = -1; }
+  if (frame <= lastFrame) { for (const a of actors) for (const pp of [a.pup, ...a.forms.map(f => f.pup)]) { pp.time = 0; for (const s of pp.sim.values()) Object.assign(s, { ox: 0, oy: 0, vx: 0, vy: 0, last: null }); } lastFrame = -1; }
   // catch up physics if frames were skipped
   for (let f = lastFrame + 1; f <= frame; f++) await poseAll(TM.toFilm(f / FPS).t, f === frame);
   lastFrame = frame;
@@ -172,6 +191,10 @@ async function seek(frame) {
   const zoom = track(cam, t, 'zoom', 1), cx = track(cam, t, 'x', 0), cy = track(cam, t, 'y', 0), rot = track(cam, t, 'rot', 0);
   world.pivot.set(W / 2 + cx, H / 2 + cy); world.position.set(W / 2, H / 2); world.scale.set(zoom); world.rotation = rot;
   dimG.alpha = track(film.dim || [], t, 'a', 0);
+  if (flashS) {   // rises over 0.5 s to cover the frame on the swap, holds a moment, falls off over 1.1 s
+    let a = 0; for (const F of flashes) { const d = t - F.t, rise = F.rise ?? 0.5, fall = F.fall ?? 1.1; if (d > -rise && d < 0) a = Math.max(a, Math.pow((d + rise) / rise, 2.2)); else if (d >= 0 && d < fall) a = Math.max(a, d < 0.07 ? 1 : Math.pow(1 - (d - 0.07) / (fall - 0.07), 1.6)); }
+    flashS.alpha = a; flashS.visible = a > 0.003;
+  }
   const pa = track(film.fxAlpha || [], t, 'a', 1); // fxAlpha keys fade the particles (e.g. off while she is still a picture)
   for (const p of particles) { p.at(t); p.alpha = pa; }
   FIN.frame(frame);
@@ -254,8 +277,17 @@ async function poseAll(t, last) {
     a.pup.time = t - 1 / FPS; a.pup.pose(P, 1 / FPS);
     const x = track(a.A.path || [], t, 'x', a.A.x), y = track(a.A.path || [], t, 'y', a.A.y), sc = track(a.A.path || [], t, 's', a.A.scale || 1);
     a.holder.position.set(x, y); a.holder.scale.set(sc);
-    a.holder.visible = t >= (a.A.t0 ?? 0) && t < (a.A.t1 ?? 1e9);
+    const on = t >= (a.A.t0 ?? 0) && t < (a.A.t1 ?? 1e9), cur = a.forms.filter(f => f.F.t <= t).at(-1);
+    a.holder.visible = on && !cur;
     a.holder.alpha = track(a.A.alpha || [], t, 'a', 1); // fade an actor in / out
+    for (const f of a.forms) {
+      const vis = on && f === cur; f.pup.visible = vis;
+      if (!vis && t > f.F.t + 0.5 && f !== cur) continue;
+      const d = t - f.F.t, ease = (t0, dur) => Math.max(0, Math.min(1, (d - t0) / Math.max(1e-3, dur)));
+      const Q = { ...P, unfold: track(keys, t, 'unfold', ease(0, f.F.unfold ?? 1.4)), wingEyes: track(keys, t, 'wingEyes', ease(...(f.F.eyes || [1.0, 1.6]))), thirdEye: track(keys, t, 'thirdEye', ease(...(f.F.third || [2.4, 0.6]))) };
+      f.pup.time = t - 1 / FPS; f.pup.pose(Q, 1 / FPS);
+      const fs = sc * f.k; f.pup.position.set(x + f.b[0] * sc - f.f[0] * fs, y + f.b[1] * sc - f.f[1] * fs); f.pup.scale.set(fs); f.pup.alpha = a.holder.alpha;
+    }
     if (a.xr) {
       const ex = track(a.A.xray, t, 'explode', 0), wi = track(a.A.xray, t, 'wire', 0);
       a.xr.x.explode = ex; a.xr.x.explodeTarget = ex; a.xr.x.showWire = wi > 0.5;

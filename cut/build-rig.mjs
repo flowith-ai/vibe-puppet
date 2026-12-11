@@ -135,6 +135,28 @@ if (LOCK && fs.existsSync(path.join(dir, 'master.png'))) {
   }
 }
 
+// closed and happy eyes are drawn new by the model, which leaves a catchlight's white speck in a shut eye: small
+// bright specks inside them are filled from the colours around them
+for (const n of ['eyes_closed', 'eyes_happy']) {
+  if (!raw[n]) continue;
+  const d = raw[n] = Buffer.from(raw[n]);
+  const bright = new Uint8Array(W * H);
+  for (let p = 0; p < W * H; p++) { const i = p * 4; if (d[i + 3] > 128 && Math.min(d[i], d[i + 1], d[i + 2]) > 175 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 45) bright[p] = 1; }
+  const seen = new Uint8Array(W * H); let fixed = 0;
+  for (let s0 = 0; s0 < W * H; s0++) {
+    if (!bright[s0] || seen[s0]) continue;
+    const c = [s0]; seen[s0] = 1;
+    for (let t = 0; t < c.length && c.length <= 80; t++) { const p = c[t], x = p % W; for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W, p - W - 1, p - W + 1, p + W - 1, p + W + 1]) if (q >= 0 && q < W * H && bright[q] && !seen[q]) { seen[q] = 1; c.push(q); } }
+    if (c.length > 80) continue;
+    const set = new Set(c), ring = [0, 0, 0]; let rn = 0;
+    for (const p of c) for (const q of [p - 2, p + 2, p - 2 * W, p + 2 * W]) if (q >= 0 && q < W * H && !set.has(q) && !bright[q] && d[q * 4 + 3] > 128) { for (let k = 0; k < 3; k++) ring[k] += d[q * 4 + k]; rn++; }
+    if (rn < 3) continue;
+    for (const p of c) for (let k = 0; k < 3; k++) d[p * 4 + k] = Math.round(ring[k] / rn);
+    fixed += c.length;
+  }
+  if (fixed) console.error(`  ${n}: ${fixed} px of white specks filled`);
+}
+
 // --fade-edges: a part the canvas cuts off (huge wings, a crown above the frame, legs below it) fades out over the last
 // few percent before the edge it touches, so a camera move or a wing beat never shows a straight cut
 const FADE = process.argv.includes('--fade-edges') ? 0.045 : 0;
@@ -212,8 +234,13 @@ for (const p of parts) {
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
   // depth: how much a part moves when the head turns (outline 0, features forward, back hair backward)
   p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05, headWing: 0.05 }[role] ?? 0;
+  // cut from the picture, the features are painted into the face's make-up: they turn exactly with the face's middle
+  if (LOCK && ['lash', 'eyeWhite', 'eyesClosed', 'eyesHappy', 'brow', 'mouth'].includes(role)) p.depth = 0.3;
   if (role === 'hair') p.physics = { pin: sid === 'back_hair' ? 0.3 : 0.22, stiffness: sid === 'back_hair' ? 7 : 10, damping: 0.86, wind: sid === 'back_hair' ? 5 : 3.5 };
 }
+// what a floating part shows over the parts above it in the picture (cut/lock.mjs: a halo's rail across the hair)
+// is drawn above them all, and moves with that part
+{ const top = Math.max(...parts.map(p => p.z)); for (const p of parts) if (p.id.endsWith('_over')) p.z = top + 0.5; }
 parts.sort((a, b) => a.z - b.z);
 // how far an upper lid comes down: most of the height of its eye's opening
 for (const p of parts) if (p.eyelid === 'upper') { const wh = parts.find(q => q.id === `eye_white_${p.side}`); if (wh) p.drop = Math.round(wh.h * 0.8); }

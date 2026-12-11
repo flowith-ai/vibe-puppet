@@ -7,7 +7,8 @@
 //   outfits: node cut/cut.mjs <puppetDir> --outfit wax --card <ref of the same picture in another outfit> [--only body]
 //            cuts the parts that change with the outfit (default: body) from that picture → raw/body@wax.png
 //   small parts of a big picture: --crop x,y,w,h --only eye_whites,irises,… cuts them from that box of the master
-//            (at --size, e.g. 2K: more pixels on the face than the whole picture would give) and puts them back in place
+//            (at --size, e.g. 2K: more pixels on the face than the whole picture would give) and puts them back in place;
+//            --suffix _l saves them as <part>_l (one big part cut in two boxes: cut/join.mjs puts the halves together)
 // Then: node cut/fit.mjs <puppetDir> && node cut/build-rig.mjs <puppetDir>
 import fs from 'fs';
 import path from 'path';
@@ -90,7 +91,9 @@ if (OUT) {
   if (!fs.existsSync(mp)) await download(src, mp);
   console.error(`outfit ${OUT}: ${src}`);
 }
-const keyOf = p => OUT ? `${p}@${OUT}` : p;
+// --suffix _l: the parts cut from this box are saved as wings_l, … (a big part cut in two boxes, joined before fitting)
+const SUF = opt('suffix') || '';
+const keyOf = p => OUT ? `${p}${SUF}@${OUT}` : `${p}${SUF}`;
 
 // --crop: cut from a box of the master, then put each part back on the full canvas
 const CROP = opt('crop')?.split(',').map(Number);

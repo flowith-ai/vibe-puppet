@@ -3,8 +3,8 @@
   2720,
   4096
  ],
- "meanAbsError": 4.07,
- "badPixelRatio": 0.0317,
+ "meanAbsError": 3.66,
+ "badPixelRatio": 0.026,
  "parts": {
   "back_hair": {
    "alpha": "alpha",
@@ -30,30 +30,6 @@
    },
    "coverage": 0.2473
   },
-  "back_hair@climax": {
-   "alpha": "alpha",
-   "specks": 232,
-   "edgeDist": 2.71,
-   "warn": "outline does not match the picture well",
-   "rest": {
-    "fromPicture": 0.0846,
-    "tone": [
-     [
-      1,
-      0
-     ],
-     [
-      1,
-      0
-     ],
-     [
-      1,
-      0
-     ]
-    ]
-   },
-   "coverage": 0.2847
-  },
   "body": {
    "alpha": "alpha",
    "edgeDist": 1.18,
@@ -75,29 +51,6 @@
     ]
    },
    "coverage": 0.2761
-  },
-  "body@climax": {
-   "alpha": "alpha",
-   "specks": 1541,
-   "edgeDist": 0.4,
-   "rest": {
-    "fromPicture": 0.2636,
-    "tone": [
-     [
-      1,
-      0
-     ],
-     [
-      1,
-      0
-     ],
-     [
-      1,
-      0
-     ]
-    ]
-   },
-   "coverage": 0.2883
   },
   "brows": {
    "alpha": "alpha",
@@ -159,7 +112,7 @@
    "alpha": "alpha",
    "edgeDist": 0.46,
    "rest": {
-    "fromPicture": 0.0579,
+    "fromPicture": 0.0578,
     "tone": [
      [
       1,
@@ -177,34 +130,12 @@
    },
    "coverage": 0.0615
   },
-  "front_hair@climax": {
-   "alpha": "alpha",
-   "edgeDist": 1.02,
-   "rest": {
-    "fromPicture": 0.04,
-    "tone": [
-     [
-      1,
-      0
-     ],
-     [
-      1,
-      0
-     ],
-     [
-      1,
-      0
-     ]
-    ]
-   },
-   "coverage": 0.045
-  },
   "halo": {
    "alpha": "alpha",
-   "specks": 289,
-   "edgeDist": 0.46,
+   "specks": 333,
+   "edgeDist": 0.41,
    "rest": {
-    "fromPicture": 0.0103,
+    "fromPicture": 0.0113,
     "tone": [
      [
       1,
@@ -212,30 +143,7 @@
      ],
      [
       1,
-      -1
-     ],
-     [
-      1,
-      -1
-     ]
-    ]
-   },
-   "coverage": 0.013
-  },
-  "halo@climax": {
-   "alpha": "alpha",
-   "specks": 10170,
-   "edgeDist": 0.31,
-   "rest": {
-    "fromPicture": 0.0311,
-    "tone": [
-     [
-      1,
-      6
-     ],
-     [
-      1,
-      4
+      1
      ],
      [
       1,
@@ -243,7 +151,29 @@
      ]
     ]
    },
-   "coverage": 0.0369
+   "coverage": 0.0141
+  },
+  "head_wings": {
+   "alpha": "alpha",
+   "edgeDist": 0.56,
+   "rest": {
+    "fromPicture": 0.0005,
+    "tone": [
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   },
+   "coverage": 0.0036
   },
   "irises": {
    "alpha": "alpha",
@@ -297,55 +227,27 @@
    "edgeDist": 0.02,
    "coverage": 0.0004
   },
-  "third_eye@climax": {
-   "alpha": "alpha",
-   "specks": 182,
-   "edgeDist": 0.56,
-   "coverage": 0.0027
-  },
   "wings": {
    "alpha": "alpha",
-   "edgeDist": 2.43,
+   "edgeDist": 1.86,
    "rest": {
-    "fromPicture": 0.0969,
+    "fromPicture": 0.1226,
     "tone": [
+     [
+      1,
+      -1
+     ],
      [
       1,
       0
      ],
      [
       1,
-      1
-     ],
-     [
-      1,
-      2
+      0
      ]
     ]
    },
-   "coverage": 0.2088
-  },
-  "wings@climax": {
-   "alpha": "alpha",
-   "edgeDist": 1.61,
-   "rest": {
-    "fromPicture": 0.4321,
-    "tone": [
-     [
-      1,
-      5
-     ],
-     [
-      1,
-      4
-     ],
-     [
-      1,
-      2
-     ]
-    ]
-   },
-   "coverage": 0.7031
+   "coverage": 0.2493
   }
  },
  "pass": true

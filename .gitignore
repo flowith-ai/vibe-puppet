@@ -11,6 +11,10 @@ cases/*/.dl/
 **/.dl/
 cases/*/puppet/raw/
 cases/*/puppet/parts/
+cases/*/puppet-*/raw/
+cases/*/puppet-*/parts/
+cases/*/puppet-dbg/
+cases/*/.dbg.json
 cases/*/scene/*.png
 **/frames/
 cases/*/out/
@@ -27,3 +31,4 @@ cases/*/comic/page.png
 cases/*/trailer/clips/
 cases/*/trailer/out/
 cases/*/trailer/full/
+cases/*/.audit-*
