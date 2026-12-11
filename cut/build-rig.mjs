@@ -340,6 +340,11 @@ for (const p of parts) {
   p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05, headWing: 0.05, thirdEye: 0.3, thirdEyeShut: 0.3, wingEye: 0 }[role] ?? 0;
   // cut from the picture, the features are painted into the face's make-up: they turn exactly with the face's middle
   if (LOCK && ['lash', 'eyeWhite', 'eyesClosed', 'eyesHappy', 'brow', 'mouth'].includes(role)) p.depth = 0.3;
+  // and the outline turns at depth 0 (the face's depth field falls off to it): what meets the outline in the picture
+  // turns with it — the back hair at the silhouette, a halo where it crosses the hair at the sides, the wings at the
+  // ears. At their own depths (back hair -0.1, halo -0.05, wings 0.05) a turn slid them off it and opened seams: a
+  // sliver of the back hair's outline across the halo's rails, the wing off the ear's tip
+  if (LOCK && (role === 'halo' || role === 'headWing' || (role === 'hair' && sid === 'back_hair'))) p.depth = 0;
   const hid = p.parent || sid;
   // layers.json "stillHair": true: the hair holds its shape (no spring, no wind): in a dense picture its layers only meet
   if (p.role === 'hair' && !LAYERS.stillHair) p.physics = { pin: hid === 'back_hair' ? 0.3 : 0.22, stiffness: hid === 'back_hair' ? 7 : 10, damping: 0.86, wind: hid === 'back_hair' ? 5 : 3.5 };

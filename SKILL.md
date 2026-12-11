@@ -47,8 +47,12 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
    `node cut/wing-eyes.mjs cases/<n>/puppet <shut.png>` before building; they open with `wingEyes`. A third eye gets its shut forehead built in.
    A transformation is a second rig cut from its own picture (`cases/<n>/puppet-<form>`), never an outfit cross-fade; films switch with `forms`.
    If the open mouth reads as a grin or a gape (common on calm, cool or low-voiced characters), rig the lips instead: `node cut/lips.mjs cases/<n>/puppet [--open 0.2]`
-   splits the closed mouth at its line (upper lip stays, lower lip drops, the inside shows; `--off` undoes it). Look at the sheet again, then score it with a
-   locked-off copy of the film (`cases/shen/lipsync-test.json`): correlation above 0.8, never open in silence.
+   splits the closed mouth at its line (upper lip stays, lower lip drops, the inside shows; `--off` undoes it). On dark lips add `--teeth-shade 0.85`
+   (a bright teeth band under the line reads as a white seam when small). Look at the sheet again, then score it with a locked-off copy of the film
+   (`cases/shen/lipsync-test.json`; `lipsync-score.mjs --diff` for red lips): correlation above 0.8, never open in silence.
+   Earrings and charms painted over the hair: `node cut/pendant.mjs cases/<n>/puppet --id earring_l --box x,y,w,h --pivot x,y` cuts each out (the
+   picture's own pixels, so the rest stays the picture) and fills the hair under it; it swings on its hook. Run the audit again after.
+   Turn the head only as far as the 1:1 sheets stay whole (a dense picture tears past ±0.35: set `limits.yaw`).
 5. Scene: `node cut/scene.mjs cases/<n>/scene --prompt "<place>"` → far / room / near layers.
 
 ## Talking film (the VTuber template)

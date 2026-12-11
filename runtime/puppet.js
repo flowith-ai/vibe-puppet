@@ -81,6 +81,8 @@ export class Puppet extends Container {
           it.pin = [p.x + p.w / 2, pinY];
           this.sim.set(p.id, { ox: 0, oy: 0, vx: 0, vy: 0, last: null });
         }
+        // a pendant (cut/pendant.mjs: an earring) swings about its hook: a damped pendulum driven by the hook's motion
+        if (p.pendant) { it.pin = p.pendant.pivot; this.sim.set(p.id, { ox: 0, oy: 0, vx: 0, vy: 0, last: null }); }
         this.addChild(m); this.items.push(it);
       }
     }
@@ -167,6 +169,17 @@ export class Puppet extends Container {
   step(P, dt) {
     const sub = 1 / 240;
     for (const it of this.items) {
+      if (it.p.pendant) {
+        // the hook moves, the pendant's weight stays behind (ox: how far, px at its length), then swings back
+        const st = this.sim.get(it.p.id), L = Math.max(40, it.p.pendant.len || it.p.h * 0.6);
+        let [ax] = this.warp(it.pin[0], it.pin[1], it.p.depth, 'head', P); ax += P.ox || 0;
+        if (st.last) st.ox -= ax - st.last[0];
+        st.last = [ax, 0];
+        const k = 9.8 * 60 / L;   // a pendulum's own pace: shorter ones swing faster
+        for (let t = 0; t < dt - 1e-9; t += sub) { const h = Math.min(sub, dt - t); st.vx = (st.vx - k * st.ox * h) * Math.pow(0.93, h * 60); st.ox += st.vx * h; }
+        st.ox = clamp(st.ox, -L * 0.35, L * 0.35);
+        continue;
+      }
       if (it.p.role !== 'hair' || !it.p.physics) continue;
       const st = this.sim.get(it.p.id), ph = it.p.physics;
       let [ax, ay] = this.warp(it.pin[0], it.pin[1], it.p.depth, 'head', P);
@@ -329,6 +342,8 @@ export class Puppet extends Container {
         const ph = (p.x + p.y) * 0.013, fl = 0.55 + 0.25 * Math.sin(T * 7.3 + ph) + 0.12 * Math.sin(T * 13.7 + ph * 2.1) + 0.08 * Math.sin(T * 23.9 + ph * 3.3);
         it.m.alpha = (p.glow.alpha ?? 0.55) * fl * gl; it.m.visible = it.m.alpha > 0.005; if (!it.m.visible) continue;
       }
+      // a pendant's angle: its swing, a slow idle sway (none when still) and gravity against the head's roll
+      const pend = p.pendant ? (() => { const L = Math.max(40, p.pendant.len || p.h * 0.6), a = Math.atan2(st.ox, L) + 0.03 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 2.9 + p.x * 0.01) - 0.8 * (P.roll + P.bodyRoll); return { c: Math.cos(a), s: Math.sin(a), px: p.pendant.pivot[0], py: p.pendant.pivot[1] }; })() : null;
       const haloDy = p.role === 'halo' && !p.still ? -R * (0.035 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy + haloDy;
@@ -342,7 +357,8 @@ export class Puppet extends Container {
         if (mo) { x = M.ocx + (x - M.ocx) * mo[0]; y = mo[2] + (y - M.otop) * mo[1]; }
         if (LS) [x, y] = this.lipPoint(LS, p.lip, x, y, v, it);
         if (jaw && y > M.line) y += jaw * clamp((y - M.line) / (this.data.pivots.faceRadius * 0.25), 0, 1);
-        if (st) {
+        if (pend) { const dx = x - pend.px, dy = y - pend.py; x = pend.px + dx * pend.c - dy * pend.s; y = pend.py + dx * pend.s + dy * pend.c; }
+        else if (st) {
           const w = it.w[v];
           const col = (x - p.x) / p.w;
           const wk = p.physics.wind * (this.wind ?? 1); // this.wind: a scene's breeze (ink-wash cliffs, sea wind)

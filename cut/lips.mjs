@@ -2,10 +2,12 @@
 // (teeth, dark, tongue) shows in the gap — instead of stretching one painted open mouth to every size.
 // Stretching a big open "ah" reads as a grin on most faces (and on a calm, low-voiced character, as a gape);
 // this keeps the character's own closed mouth and only opens it.
-// Usage: node cut/lips.mjs <puppetDir> [--open 0.2] [--off]
+// Usage: node cut/lips.mjs <puppetDir> [--open 0.2] [--teeth-shade 0] [--off]
 //   reads rig/mouth_X.png (the closed mouth) and rig/mouth_A.png (for the inside colours) and writes
 //   rig/mouth_upper.png, rig/mouth_lower.png, rig/mouth_inner.png plus `lips` and three parts in puppet.json.
 //   --open: the widest opening as a fraction of the mouth's width (0.2 is a calm talker, 0.3 a lively one)
+//   --teeth-shade: 0..1, how far the upper teeth go toward the mouth's dark (0.5 for dark lips on a calm talker, where
+//     a bright band right under the lip line reads as a white seam)
 //   --off: take the lips out again (back to the stretched open mouth)
 import sharp from 'sharp';
 import fs from 'fs';
@@ -59,6 +61,20 @@ const near = course.map((c, x) => {
 const sm = median(near, 3);
 const thick = (() => { const t = cols.slice(x0, x1 + 1).filter(Boolean).map(c => c.t).sort((a, b) => a - b); return t[t.length >> 1] || 3; })();
 const lineAt = x => sm[Math.max(x0, Math.min(x1, Math.round(x)))];
+// the stroke itself, per column, against the lip right above and below it (not against the skin: on dark red lips
+// a threshold half way to the skin takes the lips' own shading for stroke). Split at the line + thick / 2 with that
+// too-thick stroke, the upper lip carried a band of the lower lip's red, and the gap showed two lines
+const stroke = sm.map((c, x) => {
+  if (c === null || x < x0 || x > x1) return null;
+  const L = y => { y = Math.max(0, Math.min(H - 1, y)); const i = (y * W + x) * 4; return px[i + 3] > 100 ? lum(i) : 255; };
+  const d = L(c), cut = d + 0.5 * (Math.min(L(c - 6), L(c + 6)) - d); let t0 = c, t1 = c;
+  while (t0 > 0 && c - t0 < 8 && L(t0 - 1) < cut) t0--;
+  while (t1 < H - 1 && t1 - c < 8 && L(t1 + 1) < cut) t1++;
+  return [t0, t1];
+});
+const bot = median(stroke.map(s => s && s[1]), 3);
+const thin = (() => { const t = stroke.filter(Boolean).map(s => s[1] - s[0] + 1).sort((a, b) => a - b); return t[t.length >> 1] || thick; })();
+const edgeAt = x => { const k = Math.max(x0, Math.min(x1, Math.round(x))); return bot[k] !== null && bot[k] !== undefined ? bot[k] + 0.5 : lineAt(x) + thick / 2; };
 
 // 2. split: everything down to the bottom of the line is the upper lip (it stays); below is the lower lip (it drops).
 //    A 2 px ramp keeps the cut soft. Outside the corners nothing moves, so it all stays with the upper lip.
@@ -66,7 +82,7 @@ const up = Buffer.from(px), lo = Buffer.from(px);
 for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) {
   const i = (y * W + x) * 4;
   let k = 1; // share that belongs to the upper lip
-  if (x >= x0 && x <= x1) { const edge = lineAt(x) + thick / 2; k = Math.max(0, Math.min(1, (edge + 1 - y) / 2)); }
+  if (x >= x0 && x <= x1) { const edge = edgeAt(x); k = Math.max(0, Math.min(1, (edge + 1 - y) / 2)); }
   up[i + 3] = Math.round(px[i + 3] * k); lo[i + 3] = Math.round(px[i + 3] * (1 - k));
 }
 const base = path.join(dir, 'rig');
@@ -88,6 +104,7 @@ if (A) {
   const reds = pxs.filter(p => p[0] > p[1] + 40 && L(p) > L(dark) + 40 && L(p) < 200).sort((p, q) => sat(q) - sat(p));
   tongue = avg(reds.slice(0, Math.max(1, Math.floor(reds.length * 0.5)))) || tongue;
 }
+{ const s = Number(flag('--teeth-shade', 0)); if (s) teeth = teeth.map((v, c) => Math.round(v * (1 - s) + dark[c] * s)); }
 // texture rows: 0..2/7 teeth, 2/7..5/7 dark, 5/7..1 tongue (the mesh maps the teeth rows to a fixed height)
 const TW = 128, TH = 112, tex = Buffer.alloc(TW * TH * 4);
 const mix = (a, b, k) => a.map((v, c) => Math.round(v * (1 - k) + b[c] * k));
@@ -107,7 +124,7 @@ await sharp(tex, { raw: { width: TW, height: TH, channels: 4 } }).png().toFile(p
 const line = []; const N = 24;
 for (let k = 0; k <= N; k++) { const x = x0 + (x1 - x0) * k / N; line.push([+(X.x + x).toFixed(1), +(X.y + lineAt(x)).toFixed(1)]); }
 const open = Number(flag('--open', 0.2));
-data.lips = { line, thick, open: +((x1 - x0) * open).toFixed(1), teeth: +Math.max(3, (x1 - x0) * 0.035).toFixed(1), colors: { teeth, dark, tongue } };
+data.lips = { line, thick: Math.min(thick, thin), open: +((x1 - x0) * open).toFixed(1), teeth: +Math.max(3, (x1 - x0) * 0.035).toFixed(1), colors: { teeth, dark, tongue } };
 const z = X.z, at = data.parts.indexOf(X);
 const mk = (id, lip, src, extra = {}) => ({ id, x: X.x, y: X.y, w: W, h: H, role: 'mouth', z, src, group: 'head', depth: X.depth, lip, ...extra });
 const ys0 = line.map(p => p[1]);

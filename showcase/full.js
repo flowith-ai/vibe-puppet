@@ -100,7 +100,7 @@ function panelHTML(C) {
     <div class="big" data-in="0.05">一张图，<br>一个 IP。</div>
     <div class="desc" data-in="0.3" style="top:330px">${esc(C.desc)}</div>
     <ul class="links"><li data-in="0.5"><b>代码</b><span>github.com/flowith-ai/vibe-puppet</span></li><li data-in="0.6"><b>做同款</b><span class="zh">Flowith 社区 · 一张图，一个 IP</span></li><li data-in="0.7"><b>许可</b><span class="zh">代码 MIT · 示例素材署名可再创作</span></li></ul>
-    <div class="credits" data-in="0.9">Nano Banana 3 · Seed Audio · HappyWan · PixiJS<br>three.js · GSAP · gl-transitions · Lenis · FFmpeg</div>
+    <div class="credits" data-in="0.9">Nano Banana 3 · GPT Image 2 · Seed Audio · HappyWan · PixiJS<br>three.js · GSAP · gl-transitions · Lenis · FFmpeg</div>
     ${progressHTML()}`;
   return `${meta}
     <div class="no" data-in="0">${C.no}<small>/ ${NUMBERED.at(-1).no}</small></div>

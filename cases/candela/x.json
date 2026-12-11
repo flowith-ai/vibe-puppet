@@ -445,7 +445,7 @@
    },
    {
     "t": 9.9,
-    "yaw": 0.45,
+    "yaw": 0.35,
     "ease": "inOut"
    },
    {
@@ -640,12 +640,12 @@
    },
    {
     "t": 32.7,
-    "yaw": 0.55,
+    "yaw": 0.35,
     "pitch": -0.1
    },
    {
     "t": 34.0,
-    "yaw": -0.5,
+    "yaw": -0.35,
     "pitch": 0.12
    },
    {
@@ -864,8 +864,7 @@
    "text": "Now it's my turn to be your light.",
    "t": 29.6,
    "dur": 2.13,
-   "visemes": "voice-x/02.json",
-   "mouthScale": 0.6
+   "visemes": "voice-x/02.json"
   },
   {
    "text": "",
@@ -889,8 +888,7 @@
    "t": 32.1,
    "dur": 2.13,
    "visemes": "voice-x/02.json",
-   "hideCaption": true,
-   "mouthScale": 0.6
+   "hideCaption": true
   },
   {
    "text": "",
@@ -898,8 +896,7 @@
    "t": 34.5,
    "dur": 2.32,
    "visemes": "voice-x/01.json",
-   "hideCaption": true,
-   "mouthScale": 0.6
+   "hideCaption": true
   }
  ],
  "overlays": [
@@ -1209,12 +1206,6 @@
    "len": 2.45,
    "outputTime": true,
    "volume": 1.0
-  },
-  {
-   "src": "x/sfx.wav",
-   "t": 0,
-   "outputTime": true,
-   "volume": 0.75
   }
  ]
 }

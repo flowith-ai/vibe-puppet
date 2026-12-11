@@ -33,12 +33,13 @@ for (const C of CH) {
 }
 
 // ---------- sound design ----------
+// full.json "sfx": false: none of it (only the cases' own sound and the beds)
 const ev = [];
-CH.forEach((C, i) => {
+if (PLAN.sfx !== false) CH.forEach((C, i) => {
   if (i > 0) ev.push({ at: C.t0 - 0.12, kind: 'whoosh', gain: 0.32, len: WIPE + 0.2, up: false, seed: 10 + i });
   (C.bullets || []).forEach((b, k) => ev.push({ at: C.body + b.at, kind: 'tick', gain: 0.07, freq: 2200 + k * 260, seed: 40 + i * 5 + k, pan: 0.45 }));
 });
-ev.push({ at: 0.02, kind: 'impact', gain: 0.35, len: 1.4, seed: 3 });
+if (PLAN.sfx !== false) ev.push({ at: 0.02, kind: 'impact', gain: 0.35, len: 1.4, seed: 3 });
 const sfxWav = path.join(path.dirname(out), 'full-sfx.wav');
 fs.writeFileSync(sfxWav, wav(render(ev, END + 1)));
 

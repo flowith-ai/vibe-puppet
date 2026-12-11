@@ -10,6 +10,7 @@
 //   9. 2.5D layers: a near thing is taken out of the layer behind and repainted from what is around it; a receding floor is kept
 //  10. the rig at rest = the picture (cut/lock.mjs): redrawn parts locked back, a wing lobe, a halo rail over the hair
 //  11. several wings from one root, a solid lock (no cracks in the figure), the face box for --face-crop
+//  12. a pendant cut out of the hair it hangs over: the picture's own pixels, and hair (no metal) left under it
 // Usage: npm test   (needs Chrome and ffmpeg)
 import fs from 'fs';
 import path from 'path';
@@ -288,6 +289,34 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   await sharp(f2, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${dir}/face2.png`);
   const c = await faceBox(`${dir}/master.png`, `${dir}/face2.png`);
   ok(c[0] === 0 && c[1] === 0, '--face-crop: a face in a corner gets a box kept inside the picture', JSON.stringify(c));
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// 12. pendant ---------------------------------------------------------------------------------------
+{
+  // light hair with darker strands down it, a gold bar earring (dark outline) hanging from (100, 40) over it
+  const dir = fs.mkdtempSync('/tmp/vp-pend-'), W = 200, H = 300, pic = Buffer.alloc(W * H * 3), hair = Buffer.alloc(W * H * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 3, strand = x % 9 === 0, gold = x >= 94 && x <= 106 && y >= 40 && y <= 200, edge = !gold && x >= 92 && x <= 108 && y >= 38 && y <= 202;
+    const c = gold ? [214, 168, 60] : edge ? [40, 28, 18] : strand ? [168, 162, 156] : [206, 200, 192];
+    pic.set(c, i); hair.set([...c, 255], (y * W + x) * 4);
+  }
+  fs.mkdirSync(`${dir}/rig`);
+  await sharp(pic, { raw: { width: W, height: H, channels: 3 } }).png().toFile(`${dir}/master.png`);
+  await sharp(hair, { raw: { width: W, height: H, channels: 4 } }).webp({ lossless: true }).toFile(`${dir}/rig/front_hair.webp`);
+  fs.writeFileSync(`${dir}/puppet.json`, JSON.stringify({ parts: [{ id: 'front_hair', role: 'hair', x: 0, y: 0, w: W, h: H, z: 12, group: 'head', depth: 0.3, src: 'rig/front_hair.webp' }] }));
+  execFileSync('node', ['cut/pendant.mjs', dir, '--id', 'ear', '--box', '70,20,60,220', '--pivot', '100,40'], { stdio: 'ignore' });
+  const pj = JSON.parse(fs.readFileSync(`${dir}/puppet.json`, 'utf8')), P = pj.parts.find(q => q.id === 'ear');
+  const e = await sharp(`${dir}/${P.src}`).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), u = await sharp(`${dir}/rig/front_hair.webp`).ensureAlpha().raw().toBuffer();
+  // at rest: the hair, then the pendant over it, is the picture
+  let err = 0, gold = 0, covered = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 3, ex = x - P.x, ey = y - P.y, inE = ex >= 0 && ey >= 0 && ex < e.info.width && ey < e.info.height ? e.data[(ey * e.info.width + ex) * 4 + 3] / 255 : 0;
+    for (let c = 0; c < 3; c++) { const top = inE ? e.data[(ey * e.info.width + ex) * 4 + c] : 0, v = u[(y * W + x) * 4 + c] * (1 - inE) + top * inE; err = Math.max(err, Math.abs(v - pic[i + c])); }
+    if (inE) { covered++; const j = (y * W + x) * 4; if (u[j] > u[j + 2] + 60 || u[j] < 120) gold++; }
+  }
+  ok(err <= 1 && P.pendant && Math.abs(P.pendant.pivot[0] - 100) < 1, 'a pendant at rest: the hair and the pendant over it are the picture', `max error ${err}, ${covered} px cut out`);
+  ok(covered > 13 * 160 && gold === 0, 'under a pendant, the hair it hung over (no metal or outline left to show when it swings)', `${gold} metal / outline px left of ${covered}`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 

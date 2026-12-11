@@ -12,16 +12,14 @@
    "t": 0.3,
    "dur": 2.32,
    "visemes": "voice-x/01.json",
-   "hideCaption": true,
-   "mouthScale": 0.6
+   "hideCaption": true
   },
   {
    "text": "",
    "t": 3.85,
    "dur": 2.13,
    "visemes": "voice-x/02.json",
-   "hideCaption": true,
-   "mouthScale": 0.6
+   "hideCaption": true
   }
  ],
  "duration": 6.5,

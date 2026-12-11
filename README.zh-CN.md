@@ -10,7 +10,7 @@
 <a href="docs/media/card.mp4"><img src="docs/media/card.gif" width="280" alt="镭射收藏卡，卡里的她是活的"></a></p>
 <p align="center"><b>▶ <a href="docs/media/showcase.mp4">看 47 秒预告片</a></b>《一张图，能变成什么？》—— 图被扫描读出、在 3D 里拆成 13 层、活过来，变成一整面墙的形态、一整个银河，每一刀都卡在 140 BPM 配乐的拍上。预告片本身也是代码：<a href="docs/TRAILER.md">showcase/</a>。</p>
 <p align="center"><b>◎ 在线示例 · 角色官网：<a href="https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/vela/site.json">Vela 星空偶像</a> · <a href="https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/shen/site.json">沈既白 深夜电台</a></b>（手机、电脑都能打开，往下滑）</p>
-<p align="center"><b>▶ <a href="docs/media/full.mp4">看完整版（3 分 36 秒）</a></b>：每个案例完整播放一遍，旁边写清楚它是什么、能做什么、用哪些工具、花多少积分。</p>
+<p align="center"><b>▶ <a href="docs/media/full.mp4">看完整版（4 分 13 秒）</a></b>：每个案例完整播放一遍（含烛照），旁边写清楚它是什么、能做什么、用哪些工具、花多少积分。</p>
 
 | 虚拟主播 | 换一个角色 | 收藏闪卡 | 360° 世界 |
 |:-:|:-:|:-:|:-:|
@@ -30,13 +30,13 @@
 - **像素锁定**（`build-rig.mjs --lock`、`cut/lock.mjs`）：眼睛、眉毛、嘴唇直接从原图切；静止时露出来的每个像素都取原图；每个零件平时被挡住的部分（头发下的脸、裙子后的翅膀）补全，动起来才露出。静止时，绑好的角色就是那张图。
 - **审计是门槛**（`npm run audit -- cases/<n>`）：静止时和原图相比误差超过 10/255 的 64px 方格 —— Candela 用模型画的零件：**191 / 2752**；锁定后：**0**，两个形态都是。另有接缝检查（像影片那样把绑骨错开半个像素渲染，和同样采样的原图比，零件之间不能透出底色）、20 个姿势的全尺寸总表、眨眼 / 视线 / 转头序列、归属图，拍片前逐张看。
 - **形态**（影片里的 `forms`）：第二形态是用它自己那张图切出来的独立绑骨，不用叠化。光环上的蜡烛逐支点燃，金光到达峰值，就在那一帧换绑骨（头部对齐，绝不会两个半透明叠在一起），镜头拉远，翅膀上的八只眼依次睁开，第三只眼最后睁开。用杏仁形光轮遮罩（`oval`）把 2:3 的绑骨放进 16:9 画面。
-- **复杂角色**（`layers.json`）：同一根部的多对翅膀按角度自动分对（`wingPairs`），翅膀在身体后面保持不动、只在外侧扇动（`wingPin`），部件的火焰闪烁（`glow`），不浮动的冠冕，主视觉姿势的限位（`limits`），翅膀上能睁开的眼睛（`cut/wing-eyes.mjs`），自带闭合额头的第三只眼，`cut.mjs --face-crop` 让脸部零件更清晰也更便宜。
+- **复杂角色**（`layers.json`）：同一根部的多对翅膀按角度自动分对（`wingPairs`），翅膀在身体后面保持不动、只在外侧扇动（`wingPin`），部件的火焰闪烁（`glow`），不浮动的冠冕，主视觉姿势的限位（`limits`），翅膀上能睁开的眼睛（`cut/wing-eyes.mjs`），自带闭合额头的第三只眼，`cut.mjs --face-crop` 让脸部零件更清晰也更便宜。她说话时张开的是自己的红唇（嘴唇绑骨 `cut/lips.mjs --teeth-shade`，不再换成一张画好的张嘴图），两只耳坠挂在耳钩上随动作摆动（`cut/pendant.mjs`：从头发上抠出来，底下的头发补全，运行时是阻尼摆）。
 
 | 原图 · 模型画的零件 · 锁定后 | 日常形态 20 个姿势 | Seraph Blaze 20 个姿势 |
 |:-:|:-:|:-:|
 | <a href="docs/media/candela-lock.jpg"><img src="docs/media/candela-lock.jpg" width="300"></a> | <a href="docs/media/candela-poses.jpg"><img src="docs/media/candela-poses.jpg" width="260"></a> | <a href="docs/media/candela-seraph-poses.jpg"><img src="docs/media/candela-seraph-poses.jpg" width="260"></a> |
 
-日常形态全范围可动（转头 ±0.6、点头、眨眼、wink、笑眼、视线、说话、头发、翅膀、光环）。Seraph Blaze 是**主视觉姿势**：这么密的一张图（四对翅膀、穿过头发的火焰、一圈烛冠）只在它被画出来的那个姿势附近才完整，所以这套绑骨会说话、扇翅、火焰闪烁、十一只眼睁开，但不转头、不摆身、不眨眼（见它的 `layers.json` 里的 `limits`；补一张这个形态的闭眼图就能眨眼）。Candela 两个形态、变身和这条短片：她的画布上共约 4,700 Flowith 积分 —— 约 1,360 用在探索造型，2,980 是两套绑骨（含重做），350 是声音（其中 175 是一条弃用的配乐）。
+日常形态全范围可动（转头 ±0.35 以内，再大这么密的一张图会错层；点头、眨眼、wink、笑眼、视线、说话、头发、翅膀、光环）。Seraph Blaze 是**主视觉姿势**：这么密的一张图（四对翅膀、穿过头发的火焰、一圈烛冠）只在它被画出来的那个姿势附近才完整，所以这套绑骨会说话、扇翅、火焰闪烁、十一只眼睁开，但不转头、不摆身、不眨眼（见它的 `layers.json` 里的 `limits`；补一张这个形态的闭眼图就能眨眼）。Candela 两个形态、变身和这条短片：她的画布上共约 4,700 Flowith 积分 —— 约 1,360 用在探索造型，2,980 是两套绑骨（含重做），350 是声音（其中 175 是一条弃用的配乐）。
 
 ## 一张图能变成什么
 
@@ -78,7 +78,7 @@ Vela 上面这一整套：约 2,300 Flowith 积分，大头是角色、场景和
 ```sh
 git clone https://github.com/flowith-ai/vibe-puppet && cd vibe-puppet
 npm install                         # 需要本机有 Chrome 和 ffmpeg
-npm test                            # 44 项离线检查
+npm test                            # 46 项离线检查
 npm run serve                       # 打开 http://127.0.0.1:5177/site/index.html（或 holo/、play/vtuber.html、play/runner.html?game=cases/vela/game）
 node film/render.mjs cases/vela/film.json            # → cases/vela/out/film.mp4
 npm run trailer-prep && npm run showcase             # 47 秒预告片（showcase/，见 docs/TRAILER.md）
@@ -110,7 +110,7 @@ node play/assets.mjs cases/me                   # 游戏美术，≈ 100–150
 | 零件拼回去等于原图 | `cut/fit.mjs` → `qa.json`、`qa.png` | 平均误差 Vela 8.3 · 沈既白 5.8（合格线 14） |
 | 口型跟着声音 | `tools/lipsync-score.mjs` 跑 `cases/vela/lipsync-test.json`：每帧张嘴面积 vs 响度 | 相关系数 **0.92**（切换嘴型图的老办法：0.15）；大跳变 0.24 次/秒；静音时从不张嘴 |
 | 嘴唇绑骨也一样 | 同上，跑 `cases/shen/lipsync-test.json`（沈既白，`cut/lips.mjs`） | **0.83**（原来拉伸嘴图 0.81，看着像咧嘴笑）；大跳变 0.1 次/秒；静音时从不张嘴 |
-| Candela 两个形态 | 同上加 `--diff`（红唇：张嘴量按和闭嘴的差来算），跑 `cases/candela/lipsync-test.json` 和 `lipsync-test-seraph.json`（`mouthScale` 0.6） | 日常 **0.84**，Seraph Blaze **0.80**；静音时张嘴的帧占 2% |
+| Candela 两个形态 | 同上加 `--diff`（红唇：张嘴量按和闭嘴的差来算），跑 `cases/candela/lipsync-test.json` 和 `lipsync-test-seraph.json`，两个形态都用嘴唇绑骨 | 日常 **0.83**，Seraph Blaze **0.88**；大跳变 0.6 / 0.9 次/秒（换张嘴图时 2.8 / 3.1）；静音时张嘴的帧占 2% |
 | 每句台词都说对了 | `tools/voice-check.mjs`：whisper.cpp 逐句转写，和台词对比 | 全部通过；展示片成片（人声在音乐下）也逐段转写正确 |
 | 特技接缝看不出来 | 视频镜头的首/尾帧 vs 片子那一帧（平均 \|Δ\|） | 流星 2.0 / 2.2 |
 | 全景图能无缝循环 | `world/seam.mjs`：接缝处的色差 ÷ 图里相邻两列的正常色差 | 天文台全景 1.01 · 游戏星空 3.71 → 修复后 0.97 |

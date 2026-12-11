@@ -2,6 +2,7 @@
  "title": "vibe-puppet · 一张图，一个 IP — 全部案例（完整版）",
  "fps": 30,
  "hold": 1.0,
+ "sfx": false,
  "chapters": [
   {
    "id": "title",
@@ -12,7 +13,7 @@
     "offset": 0
    },
    "zh": "一张图，一个 IP",
-   "desc": "一张原创角色图，经 Nano Banana 3 定稿、拆件，再用代码绑成会说话的角色，做成 9 种内容。下面逐个看。"
+   "desc": "一张原创角色图，经 Nano Banana 3 定稿、拆件，再用代码绑成会说话的角色，做成 9 种内容；最后是 v4 的新角色烛照。下面逐个看。"
   },
   {
    "id": "how",
@@ -378,6 +379,43 @@
    ]
   },
   {
+   "id": "candela",
+   "no": "10",
+   "zh": "烛照 Candela",
+   "en": "V4 · PIXEL LOCK · TWO FORMS",
+   "desc": "第三个角色：头戴烛环的飞蛾神祇，有第二形态 Seraph Blaze。\n细节再密也能绑：静止时逐像素等于原画。",
+   "bullets": [
+    {
+     "at": 1.6,
+     "text": "4K 原画拆成 25 层；\n静止时每个像素都等于原画"
+    },
+    {
+     "at": 5,
+     "text": "眼睛、嘴唇直接从原画切：眨眼时眼妆不动，\n说话时张开她自己的嘴唇"
+    },
+    {
+     "at": 13.2,
+     "text": "审计门槛：误差方格 191 → 0，两个形态都是"
+    },
+    {
+     "at": 21.6,
+     "text": "变身：烛环逐支点燃，金光最亮那一帧换绑骨，\n八只翼眼依次睁开"
+    }
+   ],
+   "tool": "cut/lock.mjs · cut/lips.mjs · tools/audit.mjs · film forms",
+   "cost": "两套 4K 绑骨 ≈ 3,000 积分",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "candela",
+     "src": "../candela/out/x-final.mp4",
+     "from": 0,
+     "len": 36.8,
+     "audio": "self"
+    }
+   ]
+  },
+  {
    "id": "end",
    "kind": "end",
    "len": 8,
@@ -386,7 +424,7 @@
     "offset": 6
    },
    "zh": "一张图，一个 IP。",
-   "desc": "Vela 这一整套约 2,300 Flowith 积分。代码开源，MIT。"
+   "desc": "Vela 这一整套约 2,300 Flowith 积分，烛照两个形态约 4,700。代码开源，MIT。"
   }
  ]
 }

@@ -52,9 +52,9 @@ The edit itself (which shot on which bar) is in `showcase/main.js` (`EDL`) and t
 
 ## The long version
 
-`docs/media/full.mp4` — 《一张图，一个 IP · 全部案例（完整版）》, 3:36, 1920 × 1080 — plays every case whole, one chapter each, on one grid:
+`docs/media/full.mp4` — 《一张图，一个 IP · 全部案例（完整版）》, 4:13, 1920 × 1080 — plays every case whole (Candela last), one chapter each, on one grid:
 the screen on the left (each case at its own aspect, over a blurred copy of itself), a panel on the right with the chapter number and name,
-what the case is, three or four bullets that come in as the case shows them, the tools and the credits it takes, and a progress bar of all ten chapters.
+what the case is, three or four bullets that come in as the case shows them, the tools and the credits it takes, and a progress bar of all eleven chapters (00–10).
 Chapters change with one wipe; each case keeps its own sound (voices, music), and a music bed plays under the ones that have none.
 
 ```
@@ -62,7 +62,7 @@ cases/vela/trailer/full.json      the chapters: title, text, bullets (seconds in
 showcase/full-plan.js             the clock shared by the picture and the sound: a 1 s hold on each chapter's first frame, then its items back to back
 showcase/full.html / full.js / full.css   the page (DOM only), stepped by window.seek(frame)
 showcase/full-prep.mjs            the footage as JPEG sequences, the 13 parts trimmed for the parts grid → trailer/full/gen.json
-showcase/full-mix.mjs             the sound, −14 LUFS
+showcase/full-mix.mjs             the sound, −14 LUFS (`"sfx": false` in full.json: the cases' own sound and the beds only, no synthesised whooshes or ticks)
 ```
 
 ```sh
