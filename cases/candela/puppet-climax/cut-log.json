@@ -1,0 +1,103 @@
+{
+ "model": "gemini-nano-banana-3",
+ "size": "2K",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "cards": {
+  "master": {
+   "card": "b4e1d3d4",
+   "credits": 12,
+   "note": "X8 (473a2dda, GPT Image 2) upscaled to 4K with SeedVR2"
+  },
+  "irises": {
+   "card": "8d0005b6",
+   "credits": 34
+  },
+  "face_base": {
+   "card": "f5a7a45f",
+   "credits": 34
+  },
+  "lashes": {
+   "card": "69388734",
+   "credits": 34
+  },
+  "eye_whites": {
+   "card": "3925968e",
+   "credits": 34
+  },
+  "brows": {
+   "card": "e9ab021c",
+   "credits": 34
+  },
+  "mouth_X": {
+   "card": "232793a8",
+   "credits": 34
+  },
+  "mouth_A": {
+   "card": "20688166",
+   "credits": 34
+  },
+  "eyes_happy": {
+   "card": "9372626d",
+   "credits": 34
+  },
+  "third_eye": {
+   "card": "c7e73798",
+   "credits": 34
+  },
+  "eyes_closed": {
+   "card": "52873ef8",
+   "credits": 34
+  },
+  "head_wings": {
+   "card": "ab89727b",
+   "credits": 34
+  },
+  "mouth_O": {
+   "card": "bcbf1791",
+   "credits": 34
+  },
+  "body": {
+   "card": "6d315616",
+   "credits": 50
+  },
+  "front_hair": {
+   "card": "a8ef7619",
+   "credits": 50
+  },
+  "back_hair": {
+   "card": "7c8eb119",
+   "credits": 50
+  },
+  "halo": {
+   "card": "87805192",
+   "credits": 50
+  },
+  "wings_shut": {
+   "card": "d8cf9e6e",
+   "credits": 50
+  },
+  "wings": {
+   "card": "cd09f040",
+   "credits": 50
+  }
+ },
+ "extras": [
+  "wings",
+  "halo",
+  "third_eye",
+  "head_wings",
+  "wings_shut"
+ ],
+ "crops": {
+  "960,860,800,800": {
+   "card": "983cb50d",
+   "box": [
+    960,
+    860,
+    800,
+    800
+   ]
+  }
+ },
+ "creditsTotal": 720
+}

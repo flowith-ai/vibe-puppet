@@ -63,7 +63,7 @@ export class Puppet extends Container {
         const it = { p, s, rigid: true, rest: [p.x + p.w * 0.5, p.y + p.h * s.anchor.y] };
         this.addChild(s); this.items.push(it);
       } else {
-        const isHair = p.role === 'hair', soft = isHair || p.role === 'wings' || p.role === 'wingEye' || !!p.glow, warpFace = p.role === 'face' && data.faceDepth;
+        const isHair = p.role === 'hair' && !!p.physics, soft = p.role === 'hair' || p.role === 'wings' || p.role === 'wingEye' || !!p.glow, warpFace = p.role === 'face' && data.faceDepth;
         const vx = soft || warpFace ? 14 : p.lip ? 16 : 8, vy = soft || warpFace ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
         const m = new MeshPlane({ texture: t, verticesX: vx, verticesY: vy });
         m.autoResize = false;
@@ -126,7 +126,7 @@ export class Puppet extends Container {
       // it, the locks down the cheeks and past the ears stay with the outline (they are as deep as it is), so a turn
       // slides no hair over the ears or open the hair's window onto the forehead
       for (const it of this.items) {
-        const role = it.p.role, hair = role === 'hair' && it.p.depth > 0;
+        const role = it.p.role, hair = (role === 'hair' || role === 'halo' && it.p.still) && it.p.depth > 0;
         if (role !== 'face' && !hair && role !== 'headWing' || !it.rest) continue;
         const d0 = role === 'face' ? it.p.depth : 0, d1 = role === 'face' ? data.faceDepth : hair ? it.p.depth : 0;
         it.dv = new Float32Array(it.rest.length / 2);
@@ -167,7 +167,7 @@ export class Puppet extends Container {
   step(P, dt) {
     const sub = 1 / 240;
     for (const it of this.items) {
-      if (it.p.role !== 'hair') continue;
+      if (it.p.role !== 'hair' || !it.p.physics) continue;
       const st = this.sim.get(it.p.id), ph = it.p.physics;
       let [ax, ay] = this.warp(it.pin[0], it.pin[1], it.p.depth, 'head', P);
       ax += P.ox || 0; ay += P.oy || 0; // whole-puppet travel (jumps, walks) also swings the hair
@@ -221,6 +221,9 @@ export class Puppet extends Container {
   setIrisMask(on) { for (const side in this.masks) { const iris = this.items.find(i => i.p.id === `iris_${side}`); if (iris) { if (on) iris.s.setMask({ mask: this.masks[side].mk, channel: 'alpha' }); else iris.s.mask = null; } this.masks[side].mk.visible = on; } this._maskOn = on; }
 
   pose(P, dt = 1 / 30) {
+    // a rig made for one pose (data.limits, e.g. a dense picture whose layers only hold together near it) turns no
+    // further than it holds together
+    if (this.data.limits) { P = { ...P }; for (const [k, v] of Object.entries(this.data.limits)) if (typeof P[k] === 'number') P[k] = clamp(P[k], -v, v); }
     this.params = P; this.time += dt;
     if (dt > 0) this.step(P, dt);
     const T = this.time;
@@ -301,13 +304,14 @@ export class Puppet extends Container {
       const isWing = p.role === 'wings' || p.role === 'wingEye', pr = p.pair || 0;
       if (isWing) unfold *= 0.3 + 0.7 * (1 - Math.pow(1 - clamp(P.unfold ?? 1, 0, 1), 3));
       const wing = isWing ? { rx: this.data.wingRoot?.[0] ?? this.data.pivots.head[0], ry: this.data.wingRoot?.[1] ?? this.data.pivots.neck[1] + R * 0.5, half: this.data.wingHalf || p.w / 2,
-        a: 0.03 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 4.8 - pr * 0.7) + P.breath * 0.012 + 0.16 * (P.flap || 0) * (1 + 0.12 * pr) } : null;
+        // data.wingPhase 0: the pairs beat as one (wings that overlap edge to edge in the picture tear apart otherwise)
+        a: 0.03 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 4.8 - pr * (this.data.wingPhase ?? 0.7)) + P.breath * 0.012 + 0.16 * (P.flap || 0) * (1 + (this.data.wingPhase ?? 0.7) / 0.7 * 0.12 * pr) } : null;
       // an eye on a wing: the shut one drawn over the open one; they open one after another (P.wingEyes) and blink with her
       if (p.role === 'wingEye') {
         const n = this.data.wingEyeCount || 1, st0 = (p.eyeOrder ?? 0) / n * 0.7, o = ss3(((P.wingEyes ?? 1) - st0) / 0.3);
         it.m.alpha = Math.max(1 - o, ss3(((P.blink || 0) - 0.35) / 0.3)); it.m.visible = it.m.alpha > 0.01; if (!it.m.visible) continue;
       }
-      // an eye in the forehead opens top-to-bottom from a line
+      // an eye in the forehead opens sideways out of a line down the brow (where the other form wears a gold line)
       const te = p.role === 'thirdEye' ? ss3(P.thirdEye ?? 1) : null;
       if (te !== null) { it.m.alpha = Math.min(1, te * 2); it.m.visible = te > 0.01; if (!it.m.visible) continue; }
       // a part's fire: flickers and wavers like heat (still when the puppet is still, so a frozen frame is the picture)
@@ -316,13 +320,15 @@ export class Puppet extends Container {
         const ph = (p.x + p.y) * 0.013, fl = 0.55 + 0.25 * Math.sin(T * 7.3 + ph) + 0.12 * Math.sin(T * 13.7 + ph * 2.1) + 0.08 * Math.sin(T * 23.9 + ph * 3.3);
         it.m.alpha = (p.glow.alpha ?? 0.55) * fl * gl; it.m.visible = it.m.alpha > 0.005; if (!it.m.visible) continue;
       }
-      const haloDy = p.role === 'halo' ? -R * (0.035 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
+      const haloDy = p.role === 'halo' && !p.still ? -R * (0.035 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy + haloDy;
-        if (te !== null) y = p.y + p.h / 2 + (y - p.y - p.h / 2) * Math.max(0.04, te);
+        if (te !== null) x = p.x + p.w / 2 + (x - p.x - p.w / 2) * Math.max(0.04, te);
         if (gl) { x += Math.sin(y * 0.031 + T * 5.3) * R * 0.012 * gl; y -= (0.5 + 0.5 * Math.sin(x * 0.027 + T * 3.1)) * R * 0.016 * gl; }
         if (wing) {
-          const dx = (x - wing.rx) * unfold, dy = (y - wing.ry) * unfold, side = Math.sign(dx), t = -side * wing.a * Math.pow(clamp(Math.abs(dx) / wing.half, 0, 1), 0.7);
+          // data.wingPin: held still under the figure, turning only out beyond it
+          const WP = this.data.wingPin, pin = WP ? WP.v[clamp(Math.floor(r[i + 1] / WP.grid), 0, WP.h - 1) * WP.w + clamp(Math.floor(r[i] / WP.grid), 0, WP.w - 1)] : 1;
+          const dx = (x - wing.rx) * unfold, dy = (y - wing.ry) * unfold, side = Math.sign(dx), t = -side * wing.a * pin * Math.pow(clamp(Math.abs(dx) / wing.half, 0, 1), 0.7);
           x = wing.rx + dx * Math.cos(t) - dy * Math.sin(t); y = wing.ry + dx * Math.sin(t) + dy * Math.cos(t);
         }
         if (mo) { x = M.ocx + (x - M.ocx) * mo[0]; y = mo[2] + (y - M.otop) * mo[1]; }

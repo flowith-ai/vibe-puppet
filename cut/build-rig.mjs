@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { mouthCorners } from './mouth-corners.mjs';
 import { facesFromPicture, lockRest } from './lock.mjs';
+import { wingRoot, wingPairs, firePart } from './wings.mjs';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: build-rig.mjs <puppetDir>'); process.exit(1); }
@@ -18,6 +19,8 @@ const ORDER = [
   ['wings', 'wings'], ['back_hair', 'hair'], ['body', 'body'], ['face_base', 'face'], ['head_wing', 'headWing'],
   ['eye_white', 'eyeWhite'], ['iris', 'iris'], ['lash', 'lash'], ['eyes_closed', 'eyesClosed'], ['eyes_happy', 'eyesHappy'],
   ['brow', 'brow'], ['mouth', 'mouth'], ['front_hair', 'hair'], ['halo', 'halo'], ['accessory', 'accessory'],
+  // placed by build-rig itself (the indices above are what layers.json's z refers to)
+  ['wing_eye', 'wingEye'], ['third_eye', 'thirdEye'],
 ];
 const SPLIT = { eye_whites: 'eye_white', irises: 'iris', lashes: 'lash', lashes_lower: 'lash_lo', brows: 'brow', eyes_closed: 'eyes_closed', eyes_happy: 'eyes_happy' };
 
@@ -110,7 +113,8 @@ if (raw.face_base && fs.existsSync(path.join(dir, 'master.png'))) {
 // picture's (cut/lock.mjs). Without it the parts are the model's drawings, which differ from the picture.
 const LOCK = process.argv.includes('--lock');
 const layersPath = path.join(dir, 'layers.json');
-const Z = fs.existsSync(layersPath) ? JSON.parse(fs.readFileSync(layersPath, 'utf8')).z || {} : {};
+const LAYERS = fs.existsSync(layersPath) ? JSON.parse(fs.readFileSync(layersPath, 'utf8')) : {}, Z = LAYERS.z || {};
+const wingsDrawn = raw.wings && Buffer.from(raw.wings);   // before --lock grows them: their gaps tell the pairs apart
 if (LOCK && fs.existsSync(path.join(dir, 'master.png'))) {
   const { data: m } = await sharp(path.join(dir, 'master.png')).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
   const faces = facesFromPicture(raw, m, W, H, midX);
@@ -118,7 +122,7 @@ if (LOCK && fs.existsSync(path.join(dir, 'master.png'))) {
   const zOf = n => Z[n] ?? roleOf(n).z + (n === 'irises' ? 0.1 : 0);
   const order = Object.keys(raw).filter(restShown).sort((a, b) => zOf(a) - zOf(b));
   console.error(`  rest order: ${order.join(' < ')}`);
-  lockRest(raw, m, W, H, order, { fixed: faces ? ['eye_whites', 'irises', 'lashes', 'lashes_lower', 'brows', 'mouth_X'] : [] });
+  lockRest(raw, m, W, H, order, { fixed: faces ? ['eye_whites', 'irises', 'lashes', 'lashes_lower', 'brows', 'mouth_X'] : [], ...(LAYERS.crown ? { float: [] } : {}) });
 } else if (raw.eye_whites && raw.irises) {
   // The iris is clipped by its eye white so it can look around without leaving the eye. Models paint the white
   // smaller than the iris (the lashes hide the overlap), which would crop the iris; grow the white to cover it.
@@ -133,6 +137,54 @@ if (LOCK && fs.existsSync(path.join(dir, 'master.png'))) {
     for (let c = 0; c < 3; c++) w[i + c] = Math.round((w[i + c] * a0 + sc[c] * (a1 - a0)) / a1);
     w[i + 3] = ir[i + 3];
   }
+}
+
+// eyes drawn on the wings, shut (cut/wing-eyes.mjs): one part each, over the wings, opened one after another
+const wingEyes = [];
+if (raw.wings && fs.existsSync(path.join(dir, 'wing-eyes.png'))) {
+  const { data: E } = await sharp(path.join(dir, 'wing-eyes.png')).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+  const { eyes } = JSON.parse(fs.readFileSync(path.join(dir, 'wing-eyes.json'), 'utf8'));
+  for (const [k, e] of eyes.entries()) {
+    const b = Buffer.alloc(W * H * 4);
+    for (let y = Math.max(0, e.y - e.ry * 1.2 | 0); y < Math.min(H, e.y + e.ry * 1.2); y++) for (let x = Math.max(0, e.x - e.rx * 1.2 | 0); x < Math.min(W, e.x + e.rx * 1.2); x++) { const i = (y * W + x) * 4; E.copy(b, i, i, i + 4); }
+    raw[`wing_eye_${k}`] = b; wingEyes.push({ id: `wing_eye_${k}`, ...e });
+  }
+}
+// several wings from one root (layers.json "wingPairs": true): a part per pair, each beating a little after the one above
+let wingInfo = null;
+if (raw.wings && LAYERS.wingPairs) {
+  const root = LAYERS.wingRoot || wingRoot(wingsDrawn, W, H), r = wingPairs(raw.wings, W, H, root, { drawn: wingsDrawn });
+  if (r.pairs.length > 1) { delete raw.wings; r.pairs.forEach((b, k) => { raw[`wings_${k}`] = b; }); }
+  wingInfo = { root, half: r.half, pairOf: r.pairOf };
+}
+// layers.json "wingPin": 250: the wings hold still under the figure (hair in flames over them, in a dense picture)
+// and beat only out beyond it: how much each place turns, by its distance from the figure, on a coarse grid
+let wingPin = null;
+if (wingInfo && LAYERS.wingPin) {
+  const occ = new Uint8Array(W * H);
+  for (const [n, d] of Object.entries(raw)) { if (/^wing/.test(n) || n.startsWith('mouth_') && n !== 'mouth_X' || /eyes_(closed|happy)/.test(n)) continue; for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] > 128) occ[p] = 1; }
+  const G = 32, gw = Math.ceil(W / G), gh = Math.ceil(H / G), D = LAYERS.wingPin;
+  const pts = []; for (let y = 8; y < H - 8; y += 8) for (let x = 8; x < W - 8; x += 8) if (occ[y * W + x] && (!occ[y * W + x - 8] || !occ[y * W + x + 8] || !occ[(y - 8) * W + x] || !occ[(y + 8) * W + x])) pts.push([x, y]);
+  const cells = [];
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    const x = Math.min(W - 1, gx * G + G / 2), y = Math.min(H - 1, gy * G + G / 2);
+    if (occ[y * W + x]) { cells.push(0); continue; }
+    let d = 1e9; for (const [px, py] of pts) { const e = Math.abs(px - x) + Math.abs(py - y); if (e < d * 1.42) d = Math.min(d, Math.hypot(px - x, py - y)); }
+    const t = Math.min(1, d / D); cells.push(+(t * t * (3 - 2 * t)).toFixed(2));
+  }
+  wingPin = { grid: G, w: gw, h: gh, v: cells };
+  console.error(`  wings pinned under the figure, free ${D} px beyond it`);
+}
+
+// a part's fire (layers.json "glow": { "back_hair": 0.35 }): drawn again over it, added, flickering; the same box as
+// the part it burns on, so it bends and sways exactly as that part does
+const glowOf = {};
+for (const [n, a] of Object.entries(LAYERS.glow || {})) {
+  if (!raw[n]) continue;
+  const f = firePart(raw[n], W, H); if (!f) continue;
+  const bb = await alphaBounds(raw[n], W, H);
+  for (const [x, y] of [[bb.x, bb.y], [bb.x + bb.w - 1, bb.y], [bb.x, bb.y + bb.h - 1], [bb.x + bb.w - 1, bb.y + bb.h - 1]]) { const i = (y * W + x) * 4; f[i] = f[i + 1] = f[i + 2] = 0; f[i + 3] = Math.max(f[i + 3], 9); }
+  raw[`${n}_glow`] = f; glowOf[`${n}_glow`] = { parent: n, alpha: a };
 }
 
 // closed and happy eyes are drawn new by the model, which leaves a catchlight's white speck in a shut eye: small
@@ -226,17 +278,31 @@ for (const p of parts) {
   const sid = p.slot || p.id;
   p.role = role; p.z = z;
   p.src = `rig/${p.id}.${EXT}`;
-  p.group = role === 'body' || role === 'wings' ? 'body' : 'head';
+  p.group = role === 'body' || role === 'wings' || role === 'wingEye' ? 'body' : 'head';
   if (Z[p.id] !== undefined) p.z = Z[p.id];
+  const zOfRole = n => Z[n] ?? ORDER.findIndex(o => o[0] === n);
+  if (/^wings_\d+$/.test(p.id)) { p.pair = Number(p.id.slice(6)); p.z = zOfRole('wings'); }
+  if (role === 'wingEye') {
+    const e = wingEyes.find(q => q.id === p.id);
+    p.z = zOfRole('wings') + 0.05; p.pair = wingInfo ? wingInfo.pairOf(e.x, e.y) : 0;
+  }
+  if (role === 'thirdEye') p.z = zOfRole('brow') + 0.5;
+  if (glowOf[p.id]) { const g = glowOf[p.id], par = parts.find(q => q.id === g.parent); p.glow = { alpha: g.alpha }; p.parent = g.parent; Object.assign(p, { role: roleOf(g.parent).role, z: (Z[g.parent] ?? roleOf(g.parent).z) + 0.01, group: par?.group || p.group }); }
   if (p.id.startsWith('mouth_')) p.viseme = p.id.slice(6);
   // eyes cut from the picture have their lash lines split: the upper lid comes down to blink, the lower one stays
   if (role === 'lash' && raw.lashes_lower) p.eyelid = p.id.startsWith('lash_lo') ? 'lower' : 'upper';
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
   // depth: how much a part moves when the head turns (outline 0, features forward, back hair backward)
-  p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05, headWing: 0.05 }[role] ?? 0;
+  p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05, headWing: 0.05, thirdEye: 0.3, wingEye: 0 }[role] ?? 0;
   // cut from the picture, the features are painted into the face's make-up: they turn exactly with the face's middle
   if (LOCK && ['lash', 'eyeWhite', 'eyesClosed', 'eyesHappy', 'brow', 'mouth'].includes(role)) p.depth = 0.3;
-  if (role === 'hair') p.physics = { pin: sid === 'back_hair' ? 0.3 : 0.22, stiffness: sid === 'back_hair' ? 7 : 10, damping: 0.86, wind: sid === 'back_hair' ? 5 : 3.5 };
+  const hid = p.parent || sid;
+  // layers.json "stillHair": true: the hair holds its shape (no spring, no wind): in a dense picture its layers only meet
+  if (p.role === 'hair' && !LAYERS.stillHair) p.physics = { pin: hid === 'back_hair' ? 0.3 : 0.22, stiffness: hid === 'back_hair' ? 7 : 10, damping: 0.86, wind: hid === 'back_hair' ? 5 : 3.5 };
+  if (p.parent) p.depth = parts.find(q => q.id === p.parent)?.depth ?? p.depth;
+  // layers.json "crown": true: the halo is a crown worn on the head (with flames that meet the hair's): it does not
+  // float, and it turns as the hair at its height does
+  if (LAYERS.crown && p.role === 'halo') { p.still = true; p.depth = 0.3; }
 }
 // what a floating part shows over the parts above it in the picture (cut/lock.mjs: a halo's rail across the hair)
 // is drawn above them all, and moves with that part
@@ -287,6 +353,11 @@ const rig = {
   // a face cut from the picture keeps its make-up around the eyes: its middle turns with the features
   ...(LOCK ? { faceDepth: 0.3, hangHair: true } : {}),
   ...(raw.lashes_lower ? { lids: true } : {}),
+  ...(wingInfo ? { wingRoot: wingInfo.root.map(Math.round), wingHalf: Math.round(wingInfo.half), ...(LAYERS.wingPhase !== undefined ? { wingPhase: LAYERS.wingPhase } : {}) } : {}),
+  ...(wingEyes.length ? { wingEyeCount: wingEyes.length } : {}),
+  // layers.json "limits": { "yaw": 0.06 }: how far this rig turns (the runtime clamps the pose there)
+  ...(LAYERS.limits ? { limits: LAYERS.limits } : {}),
+  ...(wingPin ? { wingPin } : {}),
   ...(mouthChoice ? { mouth: mouthChoice } : {}),
   ...(alt.size ? { outfits: ['base', ...new Set(parts.filter(p => p.outfit && p.outfit !== 'base').map(p => p.outfit))] } : {}),
   parts,

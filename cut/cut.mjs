@@ -118,6 +118,14 @@ async function place(file) { // a part made from the crop → the full canvas, t
   fs.writeFileSync(file, full);
 }
 
+// the picture's own shape: without it a 2K edit of a 2:3 picture comes back square, squeezed (half the detail upright)
+const RATIO = await (async () => {
+  const m = CROP ? { width: CROP[2], height: CROP[3] } : await sharp(masterPng).metadata(), a = m.width / m.height;
+  const R = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'];
+  return R.reduce((b, r) => { const [w, h] = r.split(':').map(Number); return Math.abs(Math.log(w / h / a)) < Math.abs(Math.log(eval(b.replace(':', '/')) / a)) ? r : b; }, '1:1');
+})();
+console.error(`ratio ${RATIO}`);
+
 // parts, a few at a time
 // --redo a,b: make those parts again (e.g. after looking at qa.png)
 for (const p of opt('redo')?.split(',') || []) { delete log.cards[p]; fs.rmSync(path.join(dir, 'raw', p + '.png'), { force: true }); }
@@ -132,7 +140,7 @@ async function worker() {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         if (!log.cards[k]) { // a part already made (and paid for) is only downloaded again, never remade
-          const r = await cw(['edit', src, PARTS[p], '--model', MODEL, '--transparent', '--format', 'png', '--size', SIZE, '--title', `${name} · ${k}`, ...C]);
+          const r = await cw(['edit', src, PARTS[p], '--model', MODEL, '--transparent', '--format', 'png', '--size', SIZE, '--ratio', RATIO, '--title', `${name} · ${k}`, ...C]);
           const c = cardOf(r);
           log.cards[k] = { card: c.card, credits: c.credits }; saveLog();
         }

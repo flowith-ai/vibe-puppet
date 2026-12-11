@@ -260,7 +260,10 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
   const comp = (p, upto, out) => { out[0] = bg[0]; out[1] = bg[1]; out[2] = bg[2]; for (let k = 0; k < upto; k++) { const a = effA(k, p); if (a <= 0) continue; const i = p * 4; for (let c = 0; c < 3; c++) out[c] = out[c] * (1 - a) + P[k][i + c] * a; } return out; };
   const figure = new Uint8Array(N), bgPix = new Uint8Array(N);
   for (let p = 0; p < N; p++) { const i = p * 4; const e = Math.max(Math.abs(m[i] - bg[0]), Math.abs(m[i + 1] - bg[1]), Math.abs(m[i + 2] - bg[2])); if (e > 10) figure[p] = 1; else if (e <= 6) bgPix[p] = 1; }
-  // ...but a dark lash pixel that happens to be the background's colour is not background: only what joins the
+  // ...but where a part is drawn that dark itself (a black dress the colour of the background), the pixel is the part's
+  { let kept = 0; for (let p = 0; p < N; p++) { if (!bgPix[p]) continue; const i = p * 4; for (let k = 0; k < L; k++) { if (P0[k][i + 3] < 128) continue; if ((Math.abs(P0[k][i] - m[i]) + Math.abs(P0[k][i + 1] - m[i + 1]) + Math.abs(P0[k][i + 2] - m[i + 2])) / 3 <= 30) { bgPix[p] = 0; figure[p] = 1; kept++; break; } } }
+    if (kept) log(`  rest lock: ${kept} px of the background's colour where a part is drawn as dark kept on it`); }
+  // ...and a dark lash pixel that happens to be the background's colour is not background: only what joins the
   // border, or a wide enough patch (between an arm and the waist), is let through to whatever is behind the puppet
   { const { comps: bc } = components(bgPix, W, H); let inner = 0;
     for (const c of bc) { if (c.length >= 2000 || c.some(p => { const x = p % W, y = (p / W) | 0; return x < 2 || y < 2 || x >= W - 2 || y >= H - 2; })) continue; for (const p of c) { bgPix[p] = 0; figure[p] = 1; } inner += c.length; }
@@ -389,7 +392,7 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
   // a halo's gold left on the hair (its rails drawn elsewhere by the model, so the hair claimed them): saturated
   // gold within reach of the halo goes back to the halo, with the dark outline along it; the hair there is cleared
   for (const [h, name] of order.entries()) {
-    if (!/halo/.test(name)) continue;
+    if (!fl[h]) continue;   // a crown worn on the head (not floating) is decided by its drawing like any part
     const near = grow(Uint8Array.from({ length: N }, (_, p) => P[h][p * 4 + 3] > 64 ? 1 : 0), W, H, 24), gold = new Uint8Array(N);
     for (let p = 0; p < N; p++) {
       if (!near[p] || bgPix[p]) continue;
@@ -434,39 +437,18 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
   }
   const segOwner = new Int32Array(comps.length + 1).fill(-1);
   const thin = c => { if (c.length < 300) return true; let bx0 = W, by0 = H, bx1 = 0, by1 = 0; for (const p of c) { const x = p % W, y = (p / W) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; } return c.length / Math.max(1, Math.min(bx1 - bx0 + 1, by1 - by0 + 1)) < 4 || c.length < 0.12 * (bx1 - bx0 + 1) * (by1 - by0 + 1) && Math.min(bx1 - bx0, by1 - by0) < 12; };
-  let lost = 0;
-  // the background seen through a translucent wing (a lobe in shadow, a few levels off the background): it goes with
-  // the wing it touches, or with the wing its neighbours went to, or it would stay behind as a smudge when the wing beats
+  let lost = 0; const leftBg = new Uint8Array(N);
+  // the background seen through a translucent wing (a lobe in shadow, a dark pane of stained glass): a few levels off
+  // the background, it goes with the wing around it once the patches around it are decided, or it would stay behind
+  // as a smudge when the wing beats
   const wingK = order.map(n => /wing/.test(n) && !/head/.test(n)), nearBg = new Uint8Array(comps.length + 1);
-  if (wingK.some(Boolean)) {
-    for (const [j, c] of comps.entries()) {
-      let mr = 0, mg = 0, mb = 0; for (const p of c) { mr += m[p * 4]; mg += m[p * 4 + 1]; mb += m[p * 4 + 2]; }
-      if (Math.max(Math.abs(mr / c.length - bg[0]), Math.abs(mg / c.length - bg[1]), Math.abs(mb / c.length - bg[2])) <= 16) nearBg[j + 1] = 1;
-    }
-    for (let pass = 0; pass < 8; pass++) {
-      let changed = 0;
-      for (const [j, c] of comps.entries()) {
-        if (!nearBg[j + 1] || segOwner[j + 1] >= 0) continue;
-        const cnt = new Float64Array(L);
-        for (const p of c) { const x = p % W; for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
-          if (q < 0 || q >= N || lab[q] === j + 1) continue;
-          if (lab[q]) { const so = segOwner[lab[q]]; if (so >= 0 && wingK[so]) cnt[so]++; }
-          else for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { if (wingK[k]) cnt[k]++; break; }
-        } }
-        let o = -1, v = 0; for (let k = 0; k < L; k++) if (cnt[k] > v) { v = cnt[k]; o = k; }
-        if (o >= 0) { segOwner[j + 1] = o; changed++; }
-      }
-      if (!changed) break;
-    }
-    // what is left of it near a wing but touching only the dress or the hair is let go: the background shows there
-    // (a few levels off at rest) instead of a smudge that stays put when the wing moves away
-    const wm = new Uint8Array(N); for (let p = 0; p < N; p++) for (let k = 0; k < L; k++) if (wingK[k] && P0[k][p * 4 + 3] > 128) { wm[p] = 1; break; }
-    const nearW = grow(wm, W, H, 200); let dropped = 0;
-    for (const [j, c] of comps.entries()) if (nearBg[j + 1] && segOwner[j + 1] < 0 && c.some(p => nearW[p])) { segOwner[j + 1] = -2; dropped += c.length; }
-    if (dropped) log(`  rest lock: ${dropped} px of background seen through a wing left to the background`);
+  if (wingK.some(Boolean)) for (const [j, c] of comps.entries()) {
+    let mr = 0, mg = 0, mb = 0; for (const p of c) { mr += m[p * 4]; mg += m[p * 4 + 1]; mb += m[p * 4 + 2]; }
+    if (Math.max(Math.abs(mr / c.length - bg[0]), Math.abs(mg / c.length - bg[1]), Math.abs(mb / c.length - bg[2])) <= 16) nearBg[j + 1] = 1;
   }
+  // big patches: the part around it whose colour it shares
   for (const [j, c] of comps.entries()) {
-    if (thin(c) || segOwner[j + 1] !== -1) continue;
+    if (thin(c) || segOwner[j + 1] !== -1 || nearBg[j + 1]) continue;
     const j0 = j;
     let mr = 0, mg = 0, mb = 0; for (const p of c) { mr += m[p * 4]; mg += m[p * 4 + 1]; mb += m[p * 4 + 2]; } mr /= c.length; mg /= c.length; mb /= c.length;
     const votes = new Float64Array(L);
@@ -479,10 +461,13 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
       }
     }
     const vs = votes.reduce((a2, b2) => a2 + b2, 0) || 1;
-    let bx0 = W, by0 = H, bx1 = 0, by1 = 0; for (const p of c) { const x = p % W, y = (p / W) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
-    const E = 150; bx0 = Math.max(0, bx0 - E); by0 = Math.max(0, by0 - E); bx1 = Math.min(W - 1, bx1 + E); by1 = Math.min(H - 1, by1 + E);
-    const st = Math.max(4, Math.round(Math.sqrt((bx1 - bx0) * (by1 - by0) / 4000)));
+    let cx0 = W, cy0 = H, cx1 = 0, cy1 = 0; for (const p of c) { const x = p % W, y = (p / W) | 0; if (x < cx0) cx0 = x; if (x > cx1) cx1 = x; if (y < cy0) cy0 = y; if (y > cy1) cy1 = y; }
     let o = -1, v = 0;
+    // the parts around it, looked for further out until there is one (a wing tip in a corner the model's wing stops short of)
+    for (const E of [150, 400, 900]) {
+    if (o >= 0) break;
+    const bx0 = Math.max(0, cx0 - E), by0 = Math.max(0, cy0 - E), bx1 = Math.min(W - 1, cx1 + E), by1 = Math.min(H - 1, cy1 + E);
+    const st = Math.max(4, Math.round(Math.sqrt((bx1 - bx0) * (by1 - by0) / 4000)));
     for (let k = 0; k < L; k++) {
       if (fix[k]) continue;
       // parts it touches, or that are close (a lobe may touch only the dress and the other lobe's patches)
@@ -493,30 +478,41 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
       const sc = (0.3 + votes[k] / vs) / (1 + dcol / 25);
       if (sc > v) { v = sc; o = k; }
     }
+    }
     segOwner[j + 1] = o;
   }
-  // small and thin patches: the owner most of their border goes to (their neighbours' patches or the parts there)
-  for (let pass = 0; pass < 6; pass++) {
-    let changed = 0;
-    for (const [j, c] of comps.entries()) {
-      if (segOwner[j + 1] !== -1) continue;
-      const cnt = new Float64Array(L);
-      for (const p of c) {
-        const x = p % W;
-        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
-          if (q < 0 || q >= N || lab[q] === j + 1) continue;
-          if (lab[q]) { const so = segOwner[lab[q]]; if (so >= 0) cnt[so]++; }
-          else for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { if (!fix[k]) cnt[k === iIr ? iEw : k] += 0.5; break; }
-        }
+  // then, until nothing changes: small and thin patches take the owner most of their border goes to (their
+  // neighbours' patches or the parts there); the background-dark ones only a wing
+  const border = (j, c, onlyWing) => {
+    const cnt = new Float64Array(L);
+    for (const p of c) {
+      const x = p % W;
+      for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) {
+        if (q < 0 || q >= N || lab[q] === j + 1) continue;
+        if (lab[q]) { const so = segOwner[lab[q]]; if (so >= 0 && (!onlyWing || wingK[so])) cnt[so]++; }
+        else for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { if (!fix[k] && (!onlyWing || wingK[k])) cnt[k === iIr ? iEw : k] += onlyWing ? 1 : 0.5; break; }
       }
-      let o = -1, v = 0; for (let k = 0; k < L; k++) if (cnt[k] > v) { v = cnt[k]; o = k; }
-      if (o >= 0) { segOwner[j + 1] = o; changed++; }
     }
+    let o = -1, v = 0; for (let k = 0; k < L; k++) if (cnt[k] > v) { v = cnt[k]; o = k; }
+    return o;
+  };
+  for (let pass = 0; pass < 12; pass++) {
+    let changed = 0;
+    for (const [j, c] of comps.entries()) { if (segOwner[j + 1] !== -1) continue; const o = border(j, c, !!nearBg[j + 1]); if (o >= 0) { segOwner[j + 1] = o; changed++; } }
     if (!changed) break;
   }
+  // what is left of it near a wing but touching only the dress or the hair is let go: the background shows there
+  // (a few levels off at rest) instead of a smudge that stays put when the wing moves away
+  if (wingK.some(Boolean)) {
+    const wm = new Uint8Array(N); for (let p = 0; p < N; p++) for (let k = 0; k < L; k++) if (wingK[k] && P0[k][p * 4 + 3] > 128) { wm[p] = 1; break; }
+    const nearW = grow(wm, W, H, 200); let dropped = 0;
+    for (const [j, c] of comps.entries()) if (nearBg[j + 1] && segOwner[j + 1] === -1 && c.some(p => nearW[p])) { segOwner[j + 1] = -2; dropped += c.length; }
+    if (dropped) log(`  rest lock: ${dropped} px of background seen through a wing left to the background`);
+  }
+  for (const [j, c] of comps.entries()) if (segOwner[j + 1] === -1) { const o = border(j, c, false); if (o >= 0) segOwner[j + 1] = o; }
   for (const [j, c] of comps.entries()) {
     const o = segOwner[j + 1];
-    if (o === -2) continue;
+    if (o === -2) { for (const p of c) leftBg[p] = 1; continue; }
     if (o < 0) { lost += c.length; continue; }
     for (const p of c) { const a = dBg[p] > 6 ? 1 : clamp(Math.max(Math.abs(m[p * 4] - bg[0]), Math.abs(m[p * 4 + 1] - bg[1]), Math.abs(m[p * 4 + 2] - bg[2])) / 40, 0.05, 1); if (P[o][p * 4 + 3] / 255 > a) continue; P[o][p * 4 + 3] = Math.round(a * 255); write(p, o, a); }
     stats.uncovered += c.length;
@@ -598,6 +594,22 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
       log(`  rest lock: ${n} px of face under the parts over it made clean skin (${kept} kept where a half cover could not take it)`);
     }
   }
+  // no hole into whatever is behind the puppet inside the figure: a pixel of the picture still uncovered goes to the
+  // part its neighbours went to, in the picture's colour (a film's light or embers must not show through her)
+  { let left = 0, filled = 0; const hole = new Uint8Array(N);
+    for (let p = 0; p < N; p++) { if (!figure[p] || leftBg[p]) continue; let t = 1; for (let k = 0; k < L; k++) t *= 1 - effA(k, p); if (t > 0.5) { hole[p] = 1; left++; } }
+    for (let pass = 0; pass < 40 && left; pass++) {
+      const done = [];
+      for (let p = 0; p < N; p++) {
+        if (!hole[p]) continue; const x = p % W, cnt = new Float32Array(L);
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) { if (q < 0 || q >= N || hole[q]) continue; for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { if (!fix[k]) cnt[k]++; break; } }
+        let o = -1, v = 0; for (let k = 0; k < L; k++) if (cnt[k] > v) { v = cnt[k]; o = k; }
+        if (o >= 0) done.push([p, o]);
+      }
+      if (!done.length) break;
+      for (const [p, o] of done) { P[o][p * 4 + 3] = 255; write(p, o, 1); hole[p] = 0; left--; filled++; }
+    }
+    if (filled) log(`  rest lock: ${filled} px inside the figure no part covered given to the part around them`); }
   const over = [];
   for (const [k, n] of order.entries()) if (OV[k]) { let c = 0; for (let p = 0; p < N; p++) if (OV[k][p * 4 + 3]) c++; if (c) { raw[`${n}_over`] = OV[k]; over.push(`${n}_over`); log(`  rest lock: ${c} px of ${n} over the parts above it → ${n}_over`); } }
   return { bg, stats, over };

@@ -38,8 +38,10 @@ async function render(name, poses, { vis } = {}) {
 let BG = null;
 async function bgHex() {   // the picture's own background, so a frozen still can be compared pixel for pixel
   if (BG) return BG;
-  const { data, info } = await sharp(master).removeAlpha().raw().toBuffer({ resolveWithObject: true }), v = [[], [], []];
-  for (let x = 0; x < info.width; x += 9) for (const y of [2, 3]) for (let c = 0; c < 3; c++) v[c].push(data[(y * info.width + x) * 3 + c]);
+  // the picture's border colour, as cut/lock.mjs takes it (all four edges)
+  const { data, info } = await sharp(master).removeAlpha().raw().toBuffer({ resolveWithObject: true }), v = [[], [], []], iw = info.width, ih = info.height;
+  for (let x = 0; x < iw; x += 7) for (const y of [2, 3]) for (let c = 0; c < 3; c++) v[c].push(data[(y * iw + x) * 3 + c]);
+  for (let y = 0; y < ih; y += 7) for (const x of [2, iw - 3]) for (let c = 0; c < 3; c++) v[c].push(data[(y * iw + x) * 3 + c]);
   return (BG = v.map(a => a.sort((p, q) => p - q)[a.length >> 1].toString(16).padStart(2, '0')).join(''));
 }
 const label = (t, w) => Buffer.from(`<svg width="${w}" height="34"><rect width="${w}" height="34" fill="rgba(0,0,0,.6)"/><text x="10" y="24" font-size="20" font-family="Menlo" fill="#fff">${t}</text></svg>`);
@@ -58,15 +60,21 @@ const result = { rig: RIG, canvas: [W, H] };
   const [still] = await render('rest', [{}]);
   const A = await sharp(still).removeAlpha().raw().toBuffer(), M = await sharp(master).removeAlpha().resize(W, H).raw().toBuffer();
   const C = 64, gw = Math.ceil(W / C), gh = Math.ceil(H / C), err = new Float64Array(gw * gh), cnt = new Float64Array(gw * gh), heat = Buffer.alloc(W * H * 3);
+  // a picture painted on a background with its own shading (rays, a vignette): where the rig shows nothing and the
+  // picture is within a few levels of the background colour, that is background, not a part the rig lost
+  const bgc = (await bgHex()).match(/../g).map(h => parseInt(h, 16)), near = (B, i) => Math.max(Math.abs(B[i] - bgc[0]), Math.abs(B[i + 1] - bgc[1]), Math.abs(B[i + 2] - bgc[2]));
+  let bgSkipped = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 3, e = (Math.abs(A[i] - M[i]) + Math.abs(A[i + 1] - M[i + 1]) + Math.abs(A[i + 2] - M[i + 2])) / 3, k = ((y / C) | 0) * gw + ((x / C) | 0);
+    const i = (y * W + x) * 3, k = ((y / C) | 0) * gw + ((x / C) | 0);
+    let e = (Math.abs(A[i] - M[i]) + Math.abs(A[i + 1] - M[i + 1]) + Math.abs(A[i + 2] - M[i + 2])) / 3;
+    if (e && near(A, i) <= 2 && near(M, i) <= 16) { e = 0; bgSkipped++; }
     err[k] += e; cnt[k]++;
     const g = (M[i] + M[i + 1] + M[i + 2]) / 9; heat[i] = Math.min(255, g + e * 3); heat[i + 1] = g; heat[i + 2] = g;
   }
   const cells = [...err].map((e, k) => ({ e: e / cnt[k], x: (k % gw) * C, y: ((k / gw) | 0) * C })).sort((a, b) => b.e - a.e);
   await sharp(heat, { raw: { width: W, height: H, channels: 3 } }).resize(Math.min(1360, W)).jpeg({ quality: 85 }).toFile(path.join(out, 'rest-diff.jpg'));
   fs.renameSync(still, path.join(out, 'rest.png'));
-  result.rest = { over10: cells.filter(c => c.e > 10).length, over20: cells.filter(c => c.e > 20).length, cells: cells.length, worst: cells.slice(0, 6).map(c => ({ ...c, e: +c.e.toFixed(1) })) };
+  result.rest = { backgroundPx: bgSkipped, over10: cells.filter(c => c.e > 10).length, over20: cells.filter(c => c.e > 20).length, cells: cells.length, worst: cells.slice(0, 6).map(c => ({ ...c, e: +c.e.toFixed(1) })) };
   result.pass = result.rest.over10 === 0;
 }
 // 2. which part shows each pixel at rest
