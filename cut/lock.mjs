@@ -237,7 +237,7 @@ function fillAlong(D, band, m, W, H) {
   for (const [q, c] of out) for (let k = 0; k < 3; k++) D[q * 4 + k] = c[k];
 }
 
-export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fixed = [], float = order.filter(n => /halo/.test(n)) } = {}) {
+export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fixed = [], float = order.filter(n => /halo/.test(n)), solid = false } = {}) {
   const N = W * H, L = order.length, P = order.map(n => raw[n] = Buffer.from(raw[n])), P0 = P.map(b => Buffer.from(b));
   // a part that moves on its own (a halo) and shows over a part above it in the picture (its rail across the hair)
   // is not let through a hole in that part (the hole would slide over the hair once the halo floats): those pixels
@@ -596,8 +596,16 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
   }
   // no hole into whatever is behind the puppet inside the figure: a pixel of the picture still uncovered goes to the
   // part its neighbours went to, in the picture's colour (a film's light or embers must not show through her)
-  { let left = 0, filled = 0; const hole = new Uint8Array(N);
-    for (let p = 0; p < N; p++) { if (!figure[p] || leftBg[p]) continue; let t = 1; for (let k = 0; k < L; k++) t *= 1 - effA(k, p); if (t > 0.5) { hole[p] = 1; left++; } }
+  // ...and with solid (layers.json "solid": true; for a still-haired rig on a dark background, where line art is the
+  // background's colour) a thin gap between covered pixels (the dark line art between strands, the tip of a brow) is
+  // a hole too, wherever it is: it would let what is behind the puppet show through as a crack. Off by default: where
+  // hair sways, a real gap between strands must stay see-through
+  { let left = 0, filled = 0, thinGaps = 0; const hole = new Uint8Array(N), cv = new Uint8Array(N), tAt = new Float32Array(N);
+    for (let p = 0; p < N; p++) { let t = 1; for (let k = 0; k < L; k++) t *= 1 - effA(k, p); tAt[p] = t; if (t <= 0.5) cv[p] = 1; }
+    const GAP = 5; let cl = null, out = null;
+    if (solid) { cl = grow(cv, W, H, GAP); for (let p = 0; p < N; p++) cl[p] = 1 - cl[p]; out = grow(cl, W, H, GAP); }   // out: outside the closing of what is covered
+    for (let p = 0; p < N; p++) { if (tAt[p] <= 0.5) continue; const gap = solid && !out[p]; if (gap || figure[p] && !leftBg[p]) { hole[p] = 1; left++; if (gap && (!figure[p] || leftBg[p])) thinGaps++; } }
+    if (thinGaps) log(`  rest lock: ${thinGaps} px of thin gaps between parts (under ${2 * GAP} px) closed`);
     for (let pass = 0; pass < 40 && left; pass++) {
       const done = [];
       for (let p = 0; p < N; p++) {
@@ -609,7 +617,18 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
       if (!done.length) break;
       for (const [p, o] of done) { P[o][p * 4 + 3] = 255; write(p, o, 1); hole[p] = 0; left--; filled++; }
     }
-    if (filled) log(`  rest lock: ${filled} px inside the figure no part covered given to the part around them`); }
+    if (filled) log(`  rest lock: ${filled} px inside the figure no part covered given to the part around them`);
+    // inside the figure (more than a couple of pixels in from its outline) nothing is see-through either: where the
+    // picture's pixel is a part's colour mixed with the background's (dark line art between strands), the top part
+    // there takes it whole, in the picture's colour, so a film's light behind her never shows through as cracks
+    const inner = solid ? grow(cl, W, H, GAP + 2) : null; let made = 0;
+    for (let p = 0; p < N && solid; p++) {
+      if (inner[p]) continue; let t = 1; for (let k = 0; k < L; k++) t *= 1 - effA(k, p); if (t <= 0.02) continue;
+      let o = -1; for (let k = L - 1; k >= 0; k--) if (effA(k, p) > 0.02) { o = k; break; }
+      if (o < 0 || fix[o] || o === iIr) continue;
+      P[o][p * 4 + 3] = 255; write(p, o, 1); made++;
+    }
+    if (made) log(`  rest lock: ${made} px see-through inside the figure made solid`); }
   const over = [];
   for (const [k, n] of order.entries()) if (OV[k]) { let c = 0; for (let p = 0; p < N; p++) if (OV[k][p * 4 + 3]) c++; if (c) { raw[`${n}_over`] = OV[k]; over.push(`${n}_over`); log(`  rest lock: ${c} px of ${n} over the parts above it → ${n}_over`); } }
   return { bg, stats, over };

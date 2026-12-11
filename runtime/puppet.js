@@ -314,6 +314,8 @@ export class Puppet extends Container {
       // an eye in the forehead opens sideways out of a line down the brow (where the other form wears a gold line)
       const te = p.role === 'thirdEye' ? ss3(P.thirdEye ?? 1) : null;
       if (te !== null) { it.m.alpha = Math.min(1, te * 2); it.m.visible = te > 0.01; if (!it.m.visible) continue; }
+      // the forehead under it, shut: there until the eye is all but open (it covers what the eye hid in the picture)
+      if (p.role === 'thirdEyeShut') { it.m.alpha = 1 - ss3((ss3(P.thirdEye ?? 1) - 0.75) / 0.25); it.m.visible = it.m.alpha > 0.01; if (!it.m.visible) continue; }
       // a part's fire: flickers and wavers like heat (still when the puppet is still, so a frozen frame is the picture)
       const gl = p.glow ? clamp(P.idle ?? 1, 0, 1) : 0;
       if (p.glow) {

@@ -7,6 +7,7 @@ import path from 'path';
 import { mouthCorners } from './mouth-corners.mjs';
 import { facesFromPicture, lockRest } from './lock.mjs';
 import { wingRoot, wingPairs, firePart } from './wings.mjs';
+import { pushPull } from '../site/ldi.mjs';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: build-rig.mjs <puppetDir>'); process.exit(1); }
@@ -20,7 +21,7 @@ const ORDER = [
   ['eye_white', 'eyeWhite'], ['iris', 'iris'], ['lash', 'lash'], ['eyes_closed', 'eyesClosed'], ['eyes_happy', 'eyesHappy'],
   ['brow', 'brow'], ['mouth', 'mouth'], ['front_hair', 'hair'], ['halo', 'halo'], ['accessory', 'accessory'],
   // placed by build-rig itself (the indices above are what layers.json's z refers to)
-  ['wing_eye', 'wingEye'], ['third_eye', 'thirdEye'],
+  ['wing_eye', 'wingEye'], ['third_eye_shut', 'thirdEyeShut'], ['third_eye', 'thirdEye'],
 ];
 const SPLIT = { eye_whites: 'eye_white', irises: 'iris', lashes: 'lash', lashes_lower: 'lash_lo', brows: 'brow', eyes_closed: 'eyes_closed', eyes_happy: 'eyes_happy' };
 
@@ -122,7 +123,7 @@ if (LOCK && fs.existsSync(path.join(dir, 'master.png'))) {
   const zOf = n => Z[n] ?? roleOf(n).z + (n === 'irises' ? 0.1 : 0);
   const order = Object.keys(raw).filter(restShown).sort((a, b) => zOf(a) - zOf(b));
   console.error(`  rest order: ${order.join(' < ')}`);
-  lockRest(raw, m, W, H, order, { fixed: faces ? ['eye_whites', 'irises', 'lashes', 'lashes_lower', 'brows', 'mouth_X'] : [], ...(LAYERS.crown ? { float: [] } : {}) });
+  lockRest(raw, m, W, H, order, { fixed: faces ? ['eye_whites', 'irises', 'lashes', 'lashes_lower', 'brows', 'mouth_X'] : [], ...(LAYERS.crown ? { float: [] } : {}), solid: !!LAYERS.solid });
 } else if (raw.eye_whites && raw.irises) {
   // The iris is clipped by its eye white so it can look around without leaving the eye. Models paint the white
   // smaller than the iris (the lashes hide the overlap), which would crop the iris; grow the white to cover it.
@@ -185,6 +186,36 @@ for (const [n, a] of Object.entries(LAYERS.glow || {})) {
   const bb = await alphaBounds(raw[n], W, H);
   for (const [x, y] of [[bb.x, bb.y], [bb.x + bb.w - 1, bb.y], [bb.x, bb.y + bb.h - 1], [bb.x + bb.w - 1, bb.y + bb.h - 1]]) { const i = (y * W + x) * 4; f[i] = f[i + 1] = f[i + 2] = 0; f[i + 3] = Math.max(f[i + 3], 9); }
   raw[`${n}_glow`] = f; glowOf[`${n}_glow`] = { parent: n, alpha: a };
+}
+
+// an eye in the forehead, shut (P.thirdEye 0): the forehead under it, filled in from the skin around it, with a thin
+// gold line down the middle where it opens. Under the eye, and gone by the time it is open, so the rest is the picture
+if (raw.third_eye && fs.existsSync(path.join(dir, 'master.png'))) {
+  const { data: m } = await sharp(path.join(dir, 'master.png')).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+  const e = raw.third_eye, b = await alphaBounds(e, W, H), pad = 24;
+  const x0 = Math.max(0, b.x - pad), y0 = Math.max(0, b.y - pad), x1 = Math.min(W - 1, b.x + b.w + pad), y1 = Math.min(H - 1, b.y + b.h + pad), w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const V = new Float32Array(w * h * 3), cf = new Float32Array(w * h), on = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y0 + y) * W + x0 + x) * 4, j = y * w + x; if (e[i + 3] > 24) on[j] = 1; }
+  // grown a little, so the glow's faint edge goes too
+  const near = on.slice(); for (let r = 0; r < 4; r++) { const nb = near.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const j = y * w + x; if (!near[j] && (near[j - 1] || near[j + 1] || near[j - w] || near[j + w])) nb[j] = 1; } near.set(nb); }
+  for (let j = 0; j < w * h; j++) if (!near[j]) { const i = ((y0 + ((j / w) | 0)) * W + x0 + (j % w)) * 4; cf[j] = 1; for (let c = 0; c < 3; c++) V[j * 3 + c] = m[i + c]; }
+  pushPull(V, cf, w, h, 3);
+  let cx = 0, cn = 0, ly0 = h, ly1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y0 + y) * W + x0 + x) * 4; if (e[i + 3] > 230) { cx += x; cn++; ly0 = Math.min(ly0, y); ly1 = Math.max(ly1, y); } }
+  cx = cn ? cx / cn : w / 2;
+  const lc = (ly0 + ly1) / 2, half = Math.max(8, (ly1 - ly0) * 0.36), gold = [236, 186, 92];
+  const out = Buffer.alloc(W * H * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const j = y * w + x; if (!near[j] && !(x > 0 && near[j - 1]) && !(x < w - 1 && near[j + 1])) continue;
+    const i = ((y0 + y) * W + x0 + x) * 4, col = [V[j * 3], V[j * 3 + 1], V[j * 3 + 2]];
+    // the line: tapered at its ends, a soft glow around a fine core
+    const v = Math.abs(y - lc) / half, taper = v >= 1 ? 0 : Math.sqrt(1 - v * v), d = Math.abs(x - cx);
+    const core = taper * Math.max(0, Math.min(1, 1.6 * taper + 0.4 - d)), glow = 0.35 * taper * Math.exp(-d * d / 18);
+    const a = Math.min(1, core + glow);
+    for (let c = 0; c < 3; c++) out[i + c] = Math.round(col[c] * (1 - a) + gold[c] * a);
+    out[i + 3] = near[j] ? 255 : 128;
+  }
+  raw.third_eye_shut = out;
 }
 
 // closed and happy eyes are drawn new by the model, which leaves a catchlight's white speck in a shut eye: small
@@ -287,13 +318,14 @@ for (const p of parts) {
     p.z = zOfRole('wings') + 0.05; p.pair = wingInfo ? wingInfo.pairOf(e.x, e.y) : 0;
   }
   if (role === 'thirdEye') p.z = zOfRole('brow') + 0.5;
+  if (role === 'thirdEyeShut') p.z = zOfRole('brow') + 0.45;
   if (glowOf[p.id]) { const g = glowOf[p.id], par = parts.find(q => q.id === g.parent); p.glow = { alpha: g.alpha }; p.parent = g.parent; Object.assign(p, { role: roleOf(g.parent).role, z: (Z[g.parent] ?? roleOf(g.parent).z) + 0.01, group: par?.group || p.group }); }
   if (p.id.startsWith('mouth_')) p.viseme = p.id.slice(6);
   // eyes cut from the picture have their lash lines split: the upper lid comes down to blink, the lower one stays
   if (role === 'lash' && raw.lashes_lower) p.eyelid = p.id.startsWith('lash_lo') ? 'lower' : 'upper';
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
   // depth: how much a part moves when the head turns (outline 0, features forward, back hair backward)
-  p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05, headWing: 0.05, thirdEye: 0.3, wingEye: 0 }[role] ?? 0;
+  p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05, headWing: 0.05, thirdEye: 0.3, thirdEyeShut: 0.3, wingEye: 0 }[role] ?? 0;
   // cut from the picture, the features are painted into the face's make-up: they turn exactly with the face's middle
   if (LOCK && ['lash', 'eyeWhite', 'eyesClosed', 'eyesHappy', 'brow', 'mouth'].includes(role)) p.depth = 0.3;
   const hid = p.parent || sid;
