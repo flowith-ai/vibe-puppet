@@ -6,11 +6,12 @@
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // the root: on the middle line, the height from which the wings leave at the most clearly separate angles
+// (layers.json "wingRoot": [x, y] pins it)
 export function wingRoot(D, W, H) {
   let best = [W / 2, H / 2], bs = -1;
   for (let y = Math.round(H * 0.25); y <= H * 0.75; y += Math.round(H / 120)) {
     const { cuts, depth } = angles(D, W, H, [W / 2, y], 6);
-    const sc = cuts.length * 10 + depth;
+    const sc = cuts.length ? depth + depth / cuts.length : 0;   // clean gaps, and clean on average (not just many)
     if (sc > bs) { bs = sc; best = [W / 2, y]; }
   }
   return best;
@@ -24,13 +25,30 @@ function angles(D, W, H, [rx, ry], step) {
     hist[Math.min(BINS - 1, Math.floor(ang(x, y)))] += r;
   }
   const sm = hist.map((_, i) => { let s = 0, n = 0; for (let k = -3; k <= 3; k++) if (i + k >= 0 && i + k < BINS) { s += hist[i + k]; n++; } return s / n; });
-  const mx = Math.max(...sm), cuts = []; let depth = 0;
-  for (let i = 8; i < BINS - 8; i++) {
-    if (sm[i] > sm[i - 1] || sm[i] > sm[i + 1]) continue;
-    const l = Math.max(...sm.slice(Math.max(0, i - 40), i)), r = Math.max(...sm.slice(i + 1, i + 41));
-    if (sm[i] < 0.45 * Math.min(l, r) && Math.min(l, r) > 0.15 * mx && (!cuts.length || i - cuts.at(-1) > 12)) { cuts.push(i); depth += 1 - sm[i] / Math.min(l, r); }
-  }
+  const { cuts, depth } = gaps(sm);
   return { cuts, depth, ang };
+}
+
+// the gaps between wings in a histogram of angles: its local minima well below the wings on both sides of them; minima
+// with nothing as high as a wing between them are one gap (an empty gap is flat: one cut, in its middle)
+function gaps(sm) {
+  const B = sm.length, mx = Math.max(...sm), cand = [];
+  for (let i = 8; i < B - 8; i++) {
+    if (sm[i] > sm[i - 1] || sm[i] > sm[i + 1]) continue;
+    const l = Math.max(...sm.slice(Math.max(0, i - 40), i)), r = Math.max(...sm.slice(i + 1, i + 41)), ref = Math.min(l, r);
+    if (sm[i] < 0.45 * ref && ref > 0.15 * mx) cand.push({ i, v: sm[i], ref });
+  }
+  const groups = [];
+  for (const c of cand) {
+    const g = groups.at(-1), p = g?.at(-1);
+    if (p && Math.max(...sm.slice(p.i, c.i + 1)) < 0.45 * Math.min(p.ref, c.ref)) g.push(c); else groups.push([c]);
+  }
+  const cuts = []; let depth = 0;
+  for (const g of groups) {
+    const lo = Math.min(...g.map(c => c.v)), at = g.filter(c => c.v <= lo + 1e-9), c = at[at.length >> 1];
+    if (!cuts.length || c.i - cuts.at(-1) > 12) { cuts.push(c.i); depth += 1 - c.v / c.ref; }
+  }
+  return { cuts, depth };
 }
 
 // D: the wings to cut; drawn: the wings as the model drew them (their gaps are clean; D may have been grown over them)
@@ -44,14 +62,7 @@ export function wingPairs(D, W, H, root, { log = console.error, drawn = D } = {}
     hist[Math.min(BINS - 1, Math.floor(ang(x, y)))] += r;          // far out, where the wings are apart, counts more
   }
   const sm = hist.map((_, i) => { let s = 0, n = 0; for (let k = -3; k <= 3; k++) if (i + k >= 0 && i + k < BINS) { s += hist[i + k]; n++; } return s / n; });
-  const mx = Math.max(...sm);
-  // the gaps between wings: local minima well below the wings on both sides of them
-  const cuts = [];
-  for (let i = 8; i < BINS - 8; i++) {
-    if (sm[i] > sm[i - 1] || sm[i] > sm[i + 1]) continue;
-    const l = Math.max(...sm.slice(Math.max(0, i - 40), i)), r = Math.max(...sm.slice(i + 1, i + 41));
-    if (sm[i] < 0.45 * Math.min(l, r) && Math.min(l, r) > 0.15 * mx && (!cuts.length || i - cuts.at(-1) > 12)) cuts.push(i);
-  }
+  const { cuts } = gaps(sm);
   const pairOf = a => cuts.filter(c => a >= c).length;
   const n = cuts.length + 1, out = Array.from({ length: n }, () => Buffer.alloc(W * H * 4));
   let half = 0;

@@ -9,12 +9,16 @@
 //   small parts of a big picture: --crop x,y,w,h --only eye_whites,irises,… cuts them from that box of the master
 //            (at --size, e.g. 2K: more pixels on the face than the whole picture would give) and puts them back in place;
 //            --suffix _l saves them as <part>_l (one big part cut in two boxes: cut/join.mjs puts the halves together)
+//   the face parts from a box around the face: --face-crop (after the whole-picture cut made raw/face_base.png):
+//            the box is found from the face, the face parts cut from it at --size (1K is plenty: a third of a 2K
+//            whole-picture part, with more pixels on the eyes); --only narrows it, --redo face_base recuts the face too
 // Then: node cut/fit.mjs <puppetDir> && node cut/build-rig.mjs <puppetDir>
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 import { cw } from './cw.mjs';
 import { MASTER, partsWith } from './prompts.mjs';
+import { faceBox } from './face-box.mjs';
 
 const argv = process.argv.slice(2);
 const dir = argv[0];
@@ -96,7 +100,20 @@ const SUF = opt('suffix') || '';
 const keyOf = p => OUT ? `${p}${SUF}@${OUT}` : `${p}${SUF}`;
 
 // --crop: cut from a box of the master, then put each part back on the full canvas
-const CROP = opt('crop')?.split(',').map(Number);
+let CROP = opt('crop')?.split(',').map(Number);
+// --face-crop: that box found from the face cut with the whole picture (cut/face-box.mjs); remembered, so a rerun
+// cuts from the same box
+const FACE = argv.includes('--face-crop');
+if (FACE && !CROP) {
+  if (!log.faceCrop) {
+    const fb = path.join(dir, 'raw', 'face_base.png');
+    if (!fs.existsSync(fb)) throw new Error('--face-crop needs raw/face_base.png: cut the whole picture first (--only face_base is enough)');
+    log.faceCrop = await faceBox(masterPng, fb);
+    saveLog();
+  }
+  CROP = log.faceCrop;
+  console.error(`face box ${CROP.join(',')}`);
+}
 if (CROP) {
   const mp = OUT ? path.join(dir, `master@${OUT}.png`) : masterPng, [cx, cy, cw_, ch] = CROP;
   log.crops = log.crops || {};
@@ -131,7 +148,7 @@ console.error(`ratio ${RATIO}`);
 for (const p of opt('redo')?.split(',') || []) { delete log.cards[p]; fs.rmSync(path.join(dir, 'raw', p + '.png'), { force: true }); }
 if (opt('extra')) { log.extras = opt('extra').split(','); saveLog(); }
 const PARTS = partsWith(log.extras);
-const want = only || (OUT ? ['body'] : null);
+const want = only || (OUT ? ['body'] : FACE ? ['face_base', 'eye_whites', 'irises', 'lashes', 'eyes_closed', 'eyes_happy', 'brows', 'mouth_X', 'mouth_A', 'mouth_O', ...(log.extras || []).filter(e => /eye|brow|ear/.test(e))] : null);
 const todo = Object.keys(PARTS).filter(p => (!want || want.includes(p)) && !fs.existsSync(path.join(dir, 'raw', keyOf(p) + '.png')));
 let next = 0;
 async function worker() {

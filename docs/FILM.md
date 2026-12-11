@@ -29,7 +29,7 @@ Lines without audio timing get an estimate from their length, so a draft plays b
 | `background` | `{ color, layers: [{ src, depth, scale, blur }] }` — depth 0 (far, still) … 1 (near, moves with the camera); `blur` is depth of field in px |
 | `foreground` | `{ layers }` drawn in front of the puppets |
 | `bgAlpha`, `fgAlpha`, `fxAlpha`, `dim` | keys `{ t, a }`: fade the scene in, fade the particles, darken the scene behind the puppet |
-| `puppet` or `actors` | one puppet, or several `[{ id, src, x, y, scale, seed, wind, path, xray, rim, mouth, alpha, t0, t1 }]`; x / y place the canvas centre; the first-listed is drawn first. `rim`: up to two rim lights `[{ from: [x, y], color, width, strength }]`. `mouth: "shapes"` switches between mouth pictures instead of the continuous mouth |
+| `puppet` or `actors` | one puppet, or several `[{ id, src, x, y, scale, seed, wind, path, xray, rim, mouth, alpha, t0, t1, fade, edges, oval, forms, candles, ignite }]`; x / y place the canvas centre; the first-listed is drawn first. `rim`: up to two rim lights `[{ from: [x, y], color, width, strength }]`. `mouth: "shapes"` switches between mouth pictures instead of the continuous mouth. Masks and transformations: below |
 | `head` / `tracks` | keys for the main puppet / per actor id (below) |
 | `camera` | keys `{ t, zoom, x, y, rot, ease }` |
 | `captions` | `{ bottom, size }` as fractions of the height |
@@ -73,12 +73,26 @@ Keep the bloom threshold high (≥ 0.9) on light skin and white clothes, or face
 `{ src, data, scale, bubbles: [{ panel, bubble, text, cue | t, cps, size, color }] }` — `data` is `comic.json` from `comic/detect.mjs`; each bubble's text is typed in as its line is
 spoken (`cue`) and wrapped at phrase breaks (`comic/wrap.js`). Camera keys can name a panel: `{ t, panel: 2, fit: 1.05, cover, dx, dy }`.
 
+## Masks, forms and candles (an actor's fields)
+
+- `fade: [from, to]` (fractions of the canvas height): the lower body fades out. `edges: 0.05`: all four sides fade over that fraction of the
+  canvas (wings the picture cuts at its border). `oval: [cy, r, soft]`: a mandorla, everything outside an ellipse of the canvas's shape (`r` of
+  its size, centred `cy` down it) fades over `soft` of its radius: a 2:3 rig in a 16:9 frame without a straight cut anywhere.
+- `forms: [{ src, t, fx, unfold, eyes, third, ring, rise, fall, scale, fade, edges, oval }]`: the same character as another rig from `t` on
+  (a transformation). Its head is put where this one's is (`scale` on top), so the face does not jump. With `fx` (`"ignite"` or `"flash"`) a
+  gold flash rises over `rise` (0.5 s) to cover the frame on the very frame the rigs swap, then falls over `fall` (1.1 s), and a ring of light
+  is thrown out from her head (`ring`: its seconds, `false` for none). There is never a cross-fade: one rig or the other, never both half there.
+  After the swap the wings grow out from their root over `unfold` s (0: there at once — use 0 for a dense rig whose wings tear when scaled),
+  the eyes on the wings open one after another over `eyes: [start, seconds]`, the third eye over `third: [start, seconds]`.
+- `candles: [[x, y], …]` (wick tips on the rig's canvas) and `ignite: [t0, t1]`: flames lit one after another, riding on the halo as it floats.
+
 ## Head keys
 
-`{ t | cue, yaw, pitch, roll, body, brow, bounce, gx, gy, blink, smile, wink, life, wind, ease }`
+`{ t | cue, yaw, pitch, roll, body, brow, bounce, gx, gy, blink, smile, wink, life, wind, flap, halo, unfold, wingEyes, thirdEye, ease }`
 
 - `yaw`, `pitch` −1…1 (about ±30°), `roll`/`body` radians, `brow` −1…1, `bounce` pixels up, `gx`/`gy` gaze −1…1.
 - `life` 0…1: how alive the idle motion is (breathing, sway, blinks, saccades). 0 holds the picture perfectly still.
+- `flap` 0…1 beats the wings, `halo` lifts a halo; `unfold`, `wingEyes`, `thirdEye` 0…1 override a form's own timing (rigs that have them).
 - `blink` forces the eyes shut (1) on top of the automatic blinks; `wink` closes one eye; `smile` above 0.5 switches to happy (closed, curved) eyes — so a wink reads only while `smile` is low; `wind` scales the hair's breeze.
 - While a line is spoken the mouth follows its track; talking also adds a little pitch and brow with the opening.
 - `ease`: `linear`, `in`, `out`, `inOut` (default), `back` — the curve *into* this key.

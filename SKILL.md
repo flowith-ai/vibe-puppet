@@ -32,6 +32,18 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
    rig at rest matches the picture to within compression (check: render a still with `life: 0, wind: 0` and diff it against `master.png`).
    The model's parts then only supply what is hidden until the rig moves. `layers.json` `{ "z": { "wings": 1.5, "halo": -1 } }` restacks
    parts the character wears differently (wings draped over the back hair, a halo that passes behind the head).
+   **The gate**: `npm run audit -- cases/<n> [--rig puppet]` must print `PASS rest: 0 of … cells` (no 64 px cell of the frozen rig more than 10
+   off `master.png`), and its 20-pose sheet, eye sequence and owner map (`cases/<n>/out/audit-<rig>/`) are looked at at 1:1 before a film is made.
+   A rig that fails is not handed over: fix the part (recut, `--redo`), never the threshold.
+   Face parts sharper and cheaper: after the whole-picture cut, `node cut/cut.mjs cases/<n>/puppet --face-crop` cuts the face parts again from a
+   box around the face at 1K (`--redo face_base` for the face itself).
+   More in `layers.json`, for a rich picture (`cases/candela/puppet-climax/layers.json`): `wingPairs: true` (several wings from one root, cut into
+   pairs by angle; `wingRoot: [x, y]` pins the root), `wingPhase` (0: the pairs beat as one), `wingPin: 260` (wings held still under the figure,
+   beating only beyond it), `stillHair: true`, `limits: { yaw, pitch, roll, flap }` (a hero pose the picture can only hold so far),
+   `crown: true` (a halo that does not float), `glow: { back_hair: 0.35 }` (a part's fire flickers), `solid: true` (no see-through cracks inside
+   the figure; for still hair on a dark ground). Eyes drawn on wings: edit the master to close them (one paid edit), then
+   `node cut/wing-eyes.mjs cases/<n>/puppet <shut.png>` before building; they open with `wingEyes`. A third eye gets its shut forehead built in.
+   A transformation is a second rig cut from its own picture (`cases/<n>/puppet-<form>`), never an outfit cross-fade; films switch with `forms`.
    If the open mouth reads as a grin or a gape (common on calm, cool or low-voiced characters), rig the lips instead: `node cut/lips.mjs cases/<n>/puppet [--open 0.2]`
    splits the closed mouth at its line (upper lip stays, lower lip drops, the inside shows; `--off` undoes it). Look at the sheet again, then score it with a
    locked-off copy of the film (`cases/shen/lipsync-test.json`): correlation above 0.8, never open in silence.
@@ -72,4 +84,5 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
 ## Before you hand over
 
 `ffmpeg -i out.mp4 -af ebur128=peak=true -f null -` ≈ −14 LUFS, true peak ≤ −1; `ffmpeg -v error -i out.mp4 -f null -` prints nothing; a contact sheet
-(`ffmpeg -i out.mp4 -vf "fps=1/2,scale=150:-1,tile=12x2" -frames:v 1 sheet.png`) looked at; `npm test` passes after code changes.
+(`ffmpeg -i out.mp4 -vf "fps=1/2,scale=150:-1,tile=12x2" -frames:v 1 sheet.png`) looked at; `npm test` passes after code changes;
+every rig in it passes `npm run audit`.

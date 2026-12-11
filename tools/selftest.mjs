@@ -8,6 +8,8 @@
 //   7. lips rig: the lip line is found on a drawn mouth, the split is lossless, the lower lip drops and the inside fills the gap
 //   8. mouth corners: the corners of a drawn smile are measured where they are (the open mouth hangs from them)
 //   9. 2.5D layers: a near thing is taken out of the layer behind and repainted from what is around it; a receding floor is kept
+//  10. the rig at rest = the picture (cut/lock.mjs): redrawn parts locked back, a wing lobe, a halo rail over the hair
+//  11. several wings from one root, a solid lock (no cracks in the figure), the face box for --face-crop
 // Usage: npm test   (needs Chrome and ffmpeg)
 import fs from 'fs';
 import path from 'path';
@@ -20,6 +22,8 @@ import { seamScore } from '../world/seam.mjs';
 import { cornerY } from '../cut/mouth-corners.mjs';
 import { backLayers } from '../site/ldi.mjs';
 import { lockRest } from '../cut/lock.mjs';
+import { wingRoot, wingPairs } from '../cut/wings.mjs';
+import { faceBox } from '../cut/face-box.mjs';
 
 let failed = 0;
 const ok = (cond, what, detail = '') => { console.log(`${cond ? '✓' : '✗'} ${what}${detail ? ' — ' + detail : ''}`); if (!cond) failed++; };
@@ -250,6 +254,41 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   ok(err / N < 1.5, 'at rest the rig is the picture, whatever the parts were drawn like', `mean error ${(err / N).toFixed(2)} of 255`);
   ok(lobeW / lobeN > 0.9, 'a wing lobe no part has goes to the wing, not to the dress it touches', `${lobeW}/${lobeN} px`);
   ok(railH / railN > 0.9, 'a halo rail the picture shows across the hair goes over it (halo_over); the hair under it stays hair', `${railH}/${railN} px`);
+}
+
+// 11. wings in pairs, a solid lock, the face box -----------------------------------------------------------
+{
+  // three pairs of wings, mirrored, leaving a root behind the body at different angles (off straight up)
+  const W = 600, H = 600, R = [300, 330], D = Buffer.alloc(W * H * 4), pairs = [[18, 52], [78, 108], [132, 162]];
+  const pairAt = (x, y) => { const r = Math.hypot(x - R[0], y - R[1]), a = Math.atan2(Math.abs(x - R[0]), -(y - R[1])) * 180 / Math.PI; return r < 40 || r > 270 ? -1 : pairs.findIndex(([a0, a1]) => a >= a0 && a < a1); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = pairAt(x, y); if (k >= 0) D.set([200 - 40 * k, 180, 160, 255], (y * W + x) * 4); }
+  const root = wingRoot(D, W, H), r = wingPairs(D, W, H, R, { log: () => {} });
+  let right = 0, n = 0;
+  for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) { const k = pairAt(x, y); if (k < 0) continue; n++; if (r.pairs[k][(y * W + x) * 4 + 3] === 255) right++; }
+  ok(Math.abs(root[1] - R[1]) <= 40, 'the wings\' root is found where they leave the body at the most separate angles', `y ${root[1]} (drawn at ${R[1]})`);
+  ok(r.pairs.length === 3 && right / n > 0.99, 'the wings are cut into their three pairs by angle', `${r.pairs.length} pairs, ${right}/${n} px in the right one`);
+}
+{
+  // two strands with a 3 px line of the background's colour between them (line art on a dark picture)
+  const W = 80, H = 60, N = W * H, bg = [24, 9, 6], hairC = [230, 225, 220], line = x => x >= 39 && x < 42;
+  const pic = Buffer.alloc(N * 4), hair = Buffer.alloc(N * 4);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x, inF = x >= 20 && x < 60 && y >= 10 && y < 50; pic.set([...(inF && !line(x) ? hairC : bg), 255], p * 4); if (inF && !line(x)) hair.set([...hairC, 255], p * 4); }
+  const leak = solid => { const raw = { front_hair: Buffer.from(hair) }; lockRest(raw, pic, W, H, ['front_hair'], { log: () => {}, solid }); let l = 0, err = 0; for (let y = 12; y < 48; y++) for (let x = 39; x < 42; x++) l += 1 - raw.front_hair[(y * W + x) * 4 + 3] / 255; for (let p = 0; p < N; p++) { const a = raw.front_hair[p * 4 + 3] / 255; for (let c = 0; c < 3; c++) err += Math.abs(bg[c] * (1 - a) + raw.front_hair[p * 4 + c] * a - pic[p * 4 + c]) / 3; } return { l: l / (36 * 3), err: err / N }; };
+  const a = leak(false), b = leak(true);
+  ok(b.l < 0.02 && b.err < 1.5, 'solid: a thin line of the background\'s colour inside the figure is no crack (nothing behind shows through), rest unchanged', `see-through ${(b.l * 100).toFixed(1)}%, error ${b.err.toFixed(2)}; without solid ${(a.l * 100).toFixed(0)}%`);
+}
+{
+  const dir = fs.mkdtempSync('/tmp/vp-face-'), W = 400, H = 600;
+  await sharp({ create: { width: W, height: H, channels: 3, background: '#333' } }).png().toFile(`${dir}/master.png`);
+  const f = Buffer.alloc(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Math.hypot(x - 200, y - 150) < 50) f.set([230, 200, 180, 255], (y * W + x) * 4);
+  await sharp(f, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${dir}/face.png`);
+  const b = await faceBox(`${dir}/master.png`, `${dir}/face.png`);
+  ok(b[2] === b[3] && b[2] >= 200 && b[2] <= 216 && Math.abs(b[0] + b[2] / 2 - 200) <= 4 && Math.abs(b[1] + b[3] / 2 - 150) <= 4, '--face-crop: a square about twice the face, centred on it', JSON.stringify(b));
+  const f2 = Buffer.alloc(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Math.hypot(x - 30, y - 30) < 25) f2.set([230, 200, 180, 255], (y * W + x) * 4);
+  await sharp(f2, { raw: { width: W, height: H, channels: 4 } }).png().toFile(`${dir}/face2.png`);
+  const c = await faceBox(`${dir}/master.png`, `${dir}/face2.png`);
+  ok(c[0] === 0 && c[1] === 0, '--face-crop: a face in a corner gets a box kept inside the picture', JSON.stringify(c));
+  fs.rmSync(dir, { recursive: true, force: true });
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
