@@ -110,7 +110,7 @@ node play/assets.mjs cases/me                   # 游戏美术，≈ 100–150
 | 零件拼回去等于原图 | `cut/fit.mjs` → `qa.json`、`qa.png` | 平均误差 Vela 8.3 · 沈既白 5.8（合格线 14） |
 | 口型跟着声音 | `tools/lipsync-score.mjs` 跑 `cases/vela/lipsync-test.json`：每帧张嘴面积 vs 响度 | 相关系数 **0.92**（切换嘴型图的老办法：0.15）；大跳变 0.24 次/秒；静音时从不张嘴 |
 | 嘴唇绑骨也一样 | 同上，跑 `cases/shen/lipsync-test.json`（沈既白，`cut/lips.mjs`） | **0.83**（原来拉伸嘴图 0.81，看着像咧嘴笑）；大跳变 0.1 次/秒；静音时从不张嘴 |
-| Candela 两个形态 | 同上加 `--diff`（红唇：张嘴量按和闭嘴的差来算），跑 `cases/candela/lipsync-test.json` 和 `lipsync-test-seraph.json`，两个形态都用嘴唇绑骨 | 日常 **0.83**，Seraph Blaze **0.88**；大跳变 0.6 / 0.9 次/秒（换张嘴图时 2.8 / 3.1）；静音时张嘴的帧占 2% |
+| Candela 两个形态 | 同上加 `--diff`（红唇：张嘴量按和闭嘴的差来算），跑 `cases/candela/lipsync-test.json` 和 `lipsync-test-seraph.json`，两个形态都用嘴唇绑骨；打分框同时框住新旧两种嘴（`--box 504,586,88,54` / `492,630,106,62`） | 日常 **0.88**，Seraph Blaze **0.88**（换张嘴图的旧嘴，同样的框：0.82 / 0.82）；大跳变 0.8 / 0.9 次/秒（旧嘴 2.3 / 3.1）；静音时张嘴的帧占 2% |
 | 每句台词都说对了 | `tools/voice-check.mjs`：whisper.cpp 逐句转写，和台词对比 | 全部通过；展示片成片（人声在音乐下）也逐段转写正确 |
 | 特技接缝看不出来 | 视频镜头的首/尾帧 vs 片子那一帧（平均 \|Δ\|） | 流星 2.0 / 2.2 |
 | 全景图能无缝循环 | `world/seam.mjs`：接缝处的色差 ÷ 图里相邻两列的正常色差 | 天文台全景 1.01 · 游戏星空 3.71 → 修复后 0.97 |
