@@ -52,7 +52,7 @@ The edit itself (which shot on which bar) is in `showcase/main.js` (`EDL`) and t
 
 ## The long version
 
-`docs/media/full.mp4` — 《一张图，一个 IP · 全部案例（完整版）》, 3:34, 1920 × 1080 — plays every case whole, one chapter each, on one grid:
+`docs/media/full.mp4` — 《一张图，一个 IP · 全部案例（完整版）》, 3:36, 1920 × 1080 — plays every case whole, one chapter each, on one grid:
 the screen on the left (each case at its own aspect, over a blurred copy of itself), a panel on the right with the chapter number and name,
 what the case is, three or four bullets that come in as the case shows them, the tools and the credits it takes, and a progress bar of all ten chapters.
 Chapters change with one wipe; each case keeps its own sound (voices, music), and a music bed plays under the ones that have none.

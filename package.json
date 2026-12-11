@@ -30,7 +30,7 @@
     "record": "node play/record.mjs",
     "sheet": "node tools/pose-sheet.mjs",
     "lipsync-score": "node tools/lipsync-score.mjs",
-    "showcase": "node showcase/render.mjs cases/vela docs/media/showcase.mp4",
+    "showcase": "node showcase/render.mjs cases/vela docs/media/showcase.mp4 --crf 23",
     "test": "node tools/selftest.mjs",
     "lips": "node cut/lips.mjs",
     "trailer-prep": "node showcase/prep.mjs cases/vela",

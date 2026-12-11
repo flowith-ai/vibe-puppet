@@ -276,30 +276,30 @@
    "no": "07",
    "zh": "角色官网",
    "en": "OFFICIAL SITE · 2.5D PARALLAX",
-   "desc": "角色官网：场景变成立体浮雕，往下滑镜头往里推。",
+   "desc": "角色官网：场景是有纵深的空间，鼠标是一盏灯，\n往下滑镜头往里推；手机、桌面各一版。",
    "bed": {
     "src": "music/showcase.wav",
     "offset": 13
    },
    "bullets": [
     {
-     "at": 0.6,
-     "text": "NB3 画场景深度图，场景变成立体浮雕"
+     "at": 0.4,
+     "text": "开场是点云，由近及远变成画面"
     },
     {
-     "at": 4.0,
-     "text": "标题夹在前景和远景之间，滚动推镜"
+     "at": 2.6,
+     "text": "鼠标是一盏灯：实时打光、带投影"
     },
     {
-     "at": 9.0,
-     "text": "页面里还有：零件 3D 拆解、点云肖像、\n闪卡、360° 世界、漫画、表情包墙"
+     "at": 5.6,
+     "text": "深度断层处撕开补画，推镜不变形"
     },
     {
-     "at": 15.0,
-     "text": "宽屏另画一版，手机和桌面都适配"
+     "at": 10.5,
+     "text": "还有零件拆解、点云肖像、闪卡、\n360° 世界、漫画、表情包墙"
     }
    ],
-   "tool": "site/scene25d.mjs · site/index.html · site/record.mjs",
+   "tool": "site/scene25d.mjs · site/ldi.mjs · site/record.mjs",
    "cost": "深度图 + 宽屏版 ≈ 150 积分",
    "items": [
     {

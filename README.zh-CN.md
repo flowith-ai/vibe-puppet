@@ -10,7 +10,7 @@
 <a href="docs/media/card.mp4"><img src="docs/media/card.gif" width="280" alt="镭射收藏卡，卡里的她是活的"></a></p>
 <p align="center"><b>▶ <a href="docs/media/showcase.mp4">看 47 秒预告片</a></b>《一张图，能变成什么？》—— 图被扫描读出、在 3D 里拆成 13 层、活过来，变成一整面墙的形态、一整个银河，每一刀都卡在 140 BPM 配乐的拍上。预告片本身也是代码：<a href="docs/TRAILER.md">showcase/</a>。</p>
 <p align="center"><b>◎ 在线示例 · 角色官网：<a href="https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/vela/site.json">Vela 星空偶像</a> · <a href="https://flowith-ai.github.io/vibe-puppet/site/index.html?site=cases/shen/site.json">沈既白 深夜电台</a></b>（手机、电脑都能打开，往下滑）</p>
-<p align="center"><b>▶ <a href="docs/media/full.mp4">看完整版（3 分 34 秒）</a></b>：每个案例完整播放一遍，旁边写清楚它是什么、能做什么、用哪些工具、花多少积分。</p>
+<p align="center"><b>▶ <a href="docs/media/full.mp4">看完整版（3 分 36 秒）</a></b>：每个案例完整播放一遍，旁边写清楚它是什么、能做什么、用哪些工具、花多少积分。</p>
 
 | 虚拟主播 | 换一个角色 | 收藏闪卡 | 360° 世界 |
 |:-:|:-:|:-:|:-:|
