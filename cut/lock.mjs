@@ -602,15 +602,18 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
   // hair sways, a real gap between strands must stay see-through
   { let left = 0, filled = 0, thinGaps = 0; const hole = new Uint8Array(N), cv = new Uint8Array(N), tAt = new Float32Array(N);
     for (let p = 0; p < N; p++) { let t = 1; for (let k = 0; k < L; k++) t *= 1 - effA(k, p); tAt[p] = t; if (t <= 0.5) cv[p] = 1; }
+    // only the big parts take what solid closes (never an eye, a lash, a brow or a mouth: they move on their own)
+    const big = order.map(n => /hair|body|wing|halo|crown|dress/.test(n) && !/_over$/.test(n));
     const GAP = 5; let cl = null, out = null;
     if (solid) { cl = grow(cv, W, H, GAP); for (let p = 0; p < N; p++) cl[p] = 1 - cl[p]; out = grow(cl, W, H, GAP); }   // out: outside the closing of what is covered
-    for (let p = 0; p < N; p++) { if (tAt[p] <= 0.5) continue; const gap = solid && !out[p]; if (gap || figure[p] && !leftBg[p]) { hole[p] = 1; left++; if (gap && (!figure[p] || leftBg[p])) thinGaps++; } }
+    const gapOnly = new Uint8Array(N);
+    for (let p = 0; p < N; p++) { if (tAt[p] <= 0.5) continue; const gap = solid && !out[p]; if (gap || figure[p] && !leftBg[p]) { hole[p] = 1; left++; if (gap && (!figure[p] || leftBg[p])) { thinGaps++; gapOnly[p] = 1; } } }
     if (thinGaps) log(`  rest lock: ${thinGaps} px of thin gaps between parts (under ${2 * GAP} px) closed`);
     for (let pass = 0; pass < 40 && left; pass++) {
       const done = [];
       for (let p = 0; p < N; p++) {
         if (!hole[p]) continue; const x = p % W, cnt = new Float32Array(L);
-        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) { if (q < 0 || q >= N || hole[q]) continue; for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { if (!fix[k]) cnt[k]++; break; } }
+        for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, p - W, p + W]) { if (q < 0 || q >= N || hole[q]) continue; for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.5) { if (!fix[k] && (!gapOnly[p] || big[k])) cnt[k]++; break; } }
         let o = -1, v = 0; for (let k = 0; k < L; k++) if (cnt[k] > v) { v = cnt[k]; o = k; }
         if (o >= 0) done.push([p, o]);
       }
@@ -625,7 +628,7 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
     for (let p = 0; p < N && solid; p++) {
       if (inner[p]) continue; let t = 1; for (let k = 0; k < L; k++) t *= 1 - effA(k, p); if (t <= 0.02) continue;
       let o = -1; for (let k = L - 1; k >= 0; k--) if (effA(k, p) > 0.02) { o = k; break; }
-      if (o < 0 || fix[o] || o === iIr) continue;
+      if (o < 0 || fix[o] || o === iIr || !big[o]) continue;
       P[o][p * 4 + 3] = 255; write(p, o, 1); made++;
     }
     if (made) log(`  rest lock: ${made} px see-through inside the figure made solid`); }

@@ -1,0 +1,1217 @@
+{
+ "title": "Candela · vibe-puppet v4 (X)",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "duration": 41.0,
+ "background": {
+  "color": "#202022"
+ },
+ "dimColor": "#180906",
+ "dim": [
+  {
+   "t": 0,
+   "a": 1
+  },
+  {
+   "t": 1.49,
+   "a": 1
+  },
+  {
+   "t": 1.5,
+   "a": 0,
+   "ease": "linear"
+  },
+  {
+   "t": 25.389999999999997,
+   "a": 0
+  },
+  {
+   "t": 25.4,
+   "a": 1,
+   "ease": "linear"
+  },
+  {
+   "t": 31.59,
+   "a": 1
+  },
+  {
+   "t": 31.6,
+   "a": 0,
+   "ease": "linear"
+  },
+  {
+   "t": 36.79,
+   "a": 0
+  },
+  {
+   "t": 36.8,
+   "a": 1,
+   "ease": "linear"
+  }
+ ],
+ "captions": {
+  "bottom": 0.085,
+  "size": 0.032
+ },
+ "actors": [
+  {
+   "id": "main",
+   "src": "puppet",
+   "x": 955,
+   "y": 691,
+   "scale": 0.21,
+   "seed": 5,
+   "candles": [
+    [
+     805,
+     260
+    ],
+    [
+     1013,
+     200
+    ],
+    [
+     1256,
+     160
+    ],
+    [
+     1500,
+     160
+    ],
+    [
+     1932,
+     255
+    ],
+    [
+     1735,
+     410
+    ]
+   ],
+   "ignite": [
+    21.599999999999998,
+    24.2
+   ],
+   "forms": [
+    {
+     "src": "puppet-climax",
+     "t": 25.4,
+     "fx": "ignite",
+     "edges": 0.05,
+     "oval": [
+      0.47,
+      1.12,
+      0.4
+     ],
+     "fade": [
+      0.82,
+      0.98
+     ],
+     "unfold": 0,
+     "eyes": [
+      1.2,
+      1.8
+     ],
+     "third": [
+      3.0,
+      0.8
+     ]
+    }
+   ],
+   "xray": [
+    {
+     "t": 0,
+     "explode": 0.0,
+     "wire": 1
+    },
+    {
+     "t": 1.5,
+     "explode": 0.0,
+     "wire": 1
+    },
+    {
+     "t": 1.95,
+     "explode": 0.62,
+     "wire": 1,
+     "ease": "out"
+    },
+    {
+     "t": 2.6,
+     "explode": 0.66,
+     "wire": 1
+    },
+    {
+     "t": 2.9,
+     "explode": 0.0,
+     "wire": 0,
+     "ease": "in"
+    }
+   ],
+   "xrayStyle": {
+    "fontSize": 15,
+    "spread": 0.42,
+    "names": {
+     "back_hair": "BACK HAIR",
+     "wings": "WINGS",
+     "body": "BODY",
+     "face_base": "FACE",
+     "head_wings": "EAR WINGS",
+     "eye_white": "EYE WHITES",
+     "iris": "IRISES",
+     "lash": "LASHES",
+     "lash_lo": "LOWER LASHES",
+     "brow": "BROWS",
+     "mouth": "MOUTH",
+     "front_hair": "FRONT HAIR",
+     "halo": "HALO",
+     "halo_over": "HALO RAIL",
+     "eyes_closed": "SHUT EYES",
+     "eyes_happy": "HAPPY EYES"
+    },
+    "color": 15913098
+   },
+   "alpha": [
+    {
+     "t": 0,
+     "a": 0
+    },
+    {
+     "t": 1.49,
+     "a": 0
+    },
+    {
+     "t": 1.5,
+     "a": 1,
+     "ease": "linear"
+    },
+    {
+     "t": 12.99,
+     "a": 1
+    },
+    {
+     "t": 13.0,
+     "a": 0,
+     "ease": "linear"
+    },
+    {
+     "t": 19.59,
+     "a": 0
+    },
+    {
+     "t": 19.6,
+     "a": 1,
+     "ease": "linear"
+    },
+    {
+     "t": 31.59,
+     "a": 1
+    },
+    {
+     "t": 31.6,
+     "a": 0,
+     "ease": "linear"
+    },
+    {
+     "t": 36.79,
+     "a": 0
+    },
+    {
+     "t": 36.8,
+     "a": 1,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "tease",
+   "src": "puppet-climax",
+   "x": 960,
+   "y": 1105.92,
+   "scale": 0.54,
+   "seed": 4,
+   "t0": 0,
+   "t1": 1.5,
+   "edges": 0.05,
+   "oval": [
+    0.47,
+    1.12,
+    0.4
+   ],
+   "path": [
+    {
+     "t": 0,
+     "s": 0.54
+    },
+    {
+     "t": 1.5,
+     "s": 0.5670000000000001,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "g0",
+   "src": "puppet",
+   "x": 313.4,
+   "y": 541.7,
+   "scale": 0.275,
+   "seed": 5,
+   "clip": [
+    1,
+    1,
+    638,
+    538
+   ],
+   "t0": 31.6,
+   "t1": 36.8
+  },
+  {
+   "id": "g1",
+   "src": "puppet",
+   "x": 953.4,
+   "y": 541.7,
+   "scale": 0.275,
+   "seed": 6,
+   "clip": [
+    641,
+    1,
+    638,
+    538
+   ],
+   "t0": 31.6,
+   "t1": 36.8
+  },
+  {
+   "id": "g2",
+   "src": "puppet",
+   "x": 1593.4,
+   "y": 541.7,
+   "scale": 0.275,
+   "seed": 7,
+   "clip": [
+    1281,
+    1,
+    638,
+    538
+   ],
+   "t0": 31.6,
+   "t1": 36.8
+  },
+  {
+   "id": "g3",
+   "src": "puppet-climax",
+   "x": 319.785,
+   "y": 964.37,
+   "scale": 0.215,
+   "seed": 8,
+   "clip": [
+    1,
+    541,
+    638,
+    538
+   ],
+   "t0": 31.6,
+   "t1": 36.8,
+   "edges": 0.05,
+   "oval": [
+    0.47,
+    1.12,
+    0.4
+   ]
+  },
+  {
+   "id": "g4",
+   "src": "puppet-climax",
+   "x": 959.785,
+   "y": 964.37,
+   "scale": 0.215,
+   "seed": 9,
+   "clip": [
+    641,
+    541,
+    638,
+    538
+   ],
+   "t0": 31.6,
+   "t1": 36.8,
+   "edges": 0.05,
+   "oval": [
+    0.47,
+    1.12,
+    0.4
+   ]
+  },
+  {
+   "id": "g5",
+   "src": "puppet-climax",
+   "x": 1599.785,
+   "y": 964.37,
+   "scale": 0.215,
+   "seed": 10,
+   "clip": [
+    1281,
+    541,
+    638,
+    538
+   ],
+   "t0": 31.6,
+   "t1": 36.8,
+   "edges": 0.05,
+   "oval": [
+    0.47,
+    1.12,
+    0.4
+   ]
+  }
+ ],
+ "tracks": {
+  "main": [
+   {
+    "t": 0,
+    "life": 0,
+    "wind": 0,
+    "yaw": 0,
+    "pitch": 0,
+    "blink": 0,
+    "smile": 0,
+    "halo": 0,
+    "flap": 0
+   },
+   {
+    "t": 2.9,
+    "life": 0,
+    "wind": 0
+   },
+   {
+    "t": 3.2,
+    "life": 1,
+    "wind": 1,
+    "ease": "inOut"
+   },
+   {
+    "t": 3.25,
+    "blink": 0
+   },
+   {
+    "t": 3.4,
+    "blink": 1,
+    "ease": "in"
+   },
+   {
+    "t": 3.65,
+    "blink": 0,
+    "ease": "out"
+   },
+   {
+    "t": 3.4,
+    "smile": 0
+   },
+   {
+    "t": 4.0,
+    "smile": 0.18
+   },
+   {
+    "t": 7.55,
+    "blink": 0
+   },
+   {
+    "t": 7.85,
+    "blink": 1,
+    "ease": "inOut"
+   },
+   {
+    "t": 8.25,
+    "blink": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 8.5,
+    "blink": 0
+   },
+   {
+    "t": 8.75,
+    "blink": 1,
+    "ease": "inOut"
+   },
+   {
+    "t": 9.05,
+    "blink": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 9.2,
+    "yaw": 0
+   },
+   {
+    "t": 9.9,
+    "yaw": 0.45,
+    "ease": "inOut"
+   },
+   {
+    "t": 10.6,
+    "yaw": -0.3,
+    "ease": "inOut"
+   },
+   {
+    "t": 11.1,
+    "yaw": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 11.2,
+    "halo": 0
+   },
+   {
+    "t": 11.9,
+    "halo": 1,
+    "ease": "inOut"
+   },
+   {
+    "t": 12.9,
+    "halo": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 19.6,
+    "pitch": 0,
+    "smile": 0.1
+   },
+   {
+    "t": 22.799999999999997,
+    "pitch": 0.06,
+    "ease": "inOut"
+   },
+   {
+    "t": 24.9,
+    "pitch": 0.1,
+    "blink": 0,
+    "smile": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 25.279999999999998,
+    "blink": 1,
+    "ease": "inOut"
+   },
+   {
+    "t": 25.4,
+    "pitch": 0,
+    "blink": 1
+   },
+   {
+    "t": 26.299999999999997,
+    "blink": 1
+   },
+   {
+    "t": 26.7,
+    "blink": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 29.0,
+    "smile": 0
+   },
+   {
+    "t": 29.7,
+    "smile": 0.12
+   },
+   {
+    "t": 30.6,
+    "flap": 0
+   },
+   {
+    "t": 31.4,
+    "flap": 0.22,
+    "ease": "inOut"
+   },
+   {
+    "t": 36.8,
+    "flap": 0.1
+   },
+   {
+    "t": 38.2,
+    "flap": 0.28,
+    "ease": "inOut"
+   },
+   {
+    "t": 39.6,
+    "flap": 0.05,
+    "ease": "inOut"
+   }
+  ],
+  "tease": [
+   {
+    "t": 0,
+    "life": 1,
+    "wingEyes": 0,
+    "thirdEye": 0,
+    "blink": 0
+   },
+   {
+    "t": 0.15,
+    "wingEyes": 0
+   },
+   {
+    "t": 1.05,
+    "wingEyes": 1,
+    "ease": "linear"
+   },
+   {
+    "t": 1.0,
+    "thirdEye": 0
+   },
+   {
+    "t": 1.35,
+    "thirdEye": 1,
+    "ease": "out"
+   }
+  ],
+  "g0": [
+   {
+    "t": 0,
+    "life": 1
+   },
+   {
+    "t": 31.6,
+    "smile": 0.1
+   }
+  ],
+  "g1": [
+   {
+    "t": 0,
+    "life": 1
+   },
+   {
+    "t": 31.6,
+    "wink": 0,
+    "smile": 0
+   },
+   {
+    "t": 32.2,
+    "wink": 0
+   },
+   {
+    "t": 32.5,
+    "wink": 1,
+    "ease": "inOut"
+   },
+   {
+    "t": 33.2,
+    "wink": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 33.800000000000004,
+    "smile": 0
+   },
+   {
+    "t": 34.2,
+    "smile": 0.9,
+    "ease": "inOut"
+   },
+   {
+    "t": 35.2,
+    "smile": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 35.6,
+    "blink": 0
+   },
+   {
+    "t": 35.800000000000004,
+    "blink": 1
+   },
+   {
+    "t": 36.050000000000004,
+    "blink": 0
+   }
+  ],
+  "g2": [
+   {
+    "t": 0,
+    "life": 1
+   },
+   {
+    "t": 31.6,
+    "yaw": 0,
+    "pitch": 0
+   },
+   {
+    "t": 32.7,
+    "yaw": 0.55,
+    "pitch": -0.1
+   },
+   {
+    "t": 34.0,
+    "yaw": -0.5,
+    "pitch": 0.12
+   },
+   {
+    "t": 35.2,
+    "yaw": 0.25,
+    "pitch": 0
+   },
+   {
+    "t": 36.4,
+    "yaw": 0
+   }
+  ],
+  "g3": [
+   {
+    "t": 0,
+    "life": 1
+   },
+   {
+    "t": 31.6,
+    "smile": 0.1
+   }
+  ],
+  "g4": [
+   {
+    "t": 0,
+    "life": 1
+   },
+   {
+    "t": 31.6,
+    "wingEyes": 1
+   },
+   {
+    "t": 32.1,
+    "wingEyes": 1
+   },
+   {
+    "t": 33.6,
+    "wingEyes": 0,
+    "ease": "linear"
+   },
+   {
+    "t": 34.1,
+    "wingEyes": 0
+   },
+   {
+    "t": 35.800000000000004,
+    "wingEyes": 1,
+    "ease": "linear"
+   }
+  ],
+  "g5": [
+   {
+    "t": 0,
+    "life": 1
+   },
+   {
+    "t": 31.6,
+    "flap": 0
+   },
+   {
+    "t": 32.800000000000004,
+    "flap": 0.35
+   },
+   {
+    "t": 34.0,
+    "flap": 0
+   },
+   {
+    "t": 35.2,
+    "flap": 0.35
+   },
+   {
+    "t": 36.4,
+    "flap": 0.05
+   }
+  ]
+ },
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1.0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 1.49,
+   "zoom": 1.0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 1.5,
+   "zoom": 1.0,
+   "x": -255.0,
+   "y": 91.0,
+   "ease": "linear"
+  },
+  {
+   "t": 2.75,
+   "zoom": 1.06,
+   "x": -255.0,
+   "y": 91.0,
+   "ease": "inOut"
+  },
+  {
+   "t": 3.0,
+   "zoom": 1.16,
+   "x": -5,
+   "y": 100,
+   "ease": "out"
+  },
+  {
+   "t": 4.19,
+   "zoom": 1.32,
+   "x": -5,
+   "y": 60,
+   "ease": "inOut"
+  },
+  {
+   "t": 4.2,
+   "zoom": 2.3,
+   "x": 104.3878260869565,
+   "y": -71.6345652173913,
+   "ease": "linear"
+  },
+  {
+   "t": 13.0,
+   "zoom": 2.392,
+   "x": 100.3878260869565,
+   "y": -74.6345652173913,
+   "ease": "inOut"
+  },
+  {
+   "t": 19.59,
+   "zoom": 2.392,
+   "x": 100.3878260869565,
+   "y": -74.6345652173913
+  },
+  {
+   "t": 19.6,
+   "zoom": 3.0,
+   "x": 0,
+   "y": -101,
+   "ease": "linear"
+  },
+  {
+   "t": 25.099999999999998,
+   "zoom": 3.25,
+   "x": 0,
+   "y": -110,
+   "ease": "inOut"
+  },
+  {
+   "t": 25.389999999999997,
+   "zoom": 3.25,
+   "x": 0,
+   "y": -110
+  },
+  {
+   "t": 25.4,
+   "zoom": 1.9,
+   "x": 0,
+   "y": -70,
+   "ease": "linear"
+  },
+  {
+   "t": 29.5,
+   "zoom": 1.0,
+   "x": 0,
+   "y": -40,
+   "ease": "out"
+  },
+  {
+   "t": 31.59,
+   "zoom": 1.02,
+   "x": 0,
+   "y": -40,
+   "ease": "inOut"
+  },
+  {
+   "t": 31.6,
+   "zoom": 1.0,
+   "x": 0,
+   "y": 0,
+   "ease": "linear"
+  },
+  {
+   "t": 36.79,
+   "zoom": 1.0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 36.8,
+   "zoom": 1.0,
+   "x": 0,
+   "y": -40,
+   "ease": "linear"
+  },
+  {
+   "t": 41.0,
+   "zoom": 1.07,
+   "x": 0,
+   "y": -55,
+   "ease": "inOut"
+  }
+ ],
+ "lines": [
+  {
+   "text": "Every candle you lit — I remember every one.",
+   "t": 5.0,
+   "dur": 2.32,
+   "visemes": "voice-x/01.json"
+  },
+  {
+   "text": "Now it's my turn to be your light.",
+   "t": 29.6,
+   "dur": 2.13,
+   "visemes": "voice-x/02.json"
+  },
+  {
+   "text": "",
+   "actor": "g0",
+   "t": 32.0,
+   "dur": 2.32,
+   "visemes": "voice-x/01.json",
+   "hideCaption": true
+  },
+  {
+   "text": "",
+   "actor": "g0",
+   "t": 34.6,
+   "dur": 2.13,
+   "visemes": "voice-x/02.json",
+   "hideCaption": true
+  },
+  {
+   "text": "",
+   "actor": "g3",
+   "t": 32.1,
+   "dur": 2.13,
+   "visemes": "voice-x/02.json",
+   "hideCaption": true
+  },
+  {
+   "text": "",
+   "actor": "g3",
+   "t": 34.5,
+   "dur": 2.32,
+   "visemes": "voice-x/01.json",
+   "hideCaption": true
+  }
+ ],
+ "overlays": [
+  {
+   "t0": 0,
+   "t1": 31.6,
+   "in": 0.01,
+   "out": 0.01,
+   "html": "\n<style>\n.cap{font-family:'Avenir Next','Helvetica Neue',sans-serif!important;font-weight:600!important;letter-spacing:.01em!important;font-size:34px!important;\n     text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)!important;color:#f4f1ea!important}\n@property --n{syntax:'<integer>';inherits:true;initial-value:0}\n.hud{position:absolute;color:#f4f1ea;font:500 15px/1.3 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}\n.hud b{color:#f2d08a;font-weight:700}.hud i{font-style:normal;color:#9fdcff}.dim{opacity:.6}\n.corner{position:absolute;width:30px;height:30px;border:0 solid rgba(244,241,234,.85)}\n.disp{position:absolute;font-family:Didot,'Bodoni 72',serif;color:#f4f1ea;white-space:nowrap;letter-spacing:.01em}\n.gold{color:#f2d08a}\n.rule{position:absolute;height:1px;background:rgba(244,241,234,.7)}\n</style><div class=\"corner\" style=\"left:36px;top:34px;border-left-width:2px;border-top-width:2px\"></div><div class=\"corner\" style=\"right:36px;top:34px;border-right-width:2px;border-top-width:2px\"></div><div class=\"corner\" style=\"left:36px;bottom:34px;border-left-width:2px;border-bottom-width:2px\"></div><div class=\"corner\" style=\"right:36px;bottom:34px;border-right-width:2px;border-bottom-width:2px\"></div><div class=\"hud\" style=\"left:84px;top:40px\">VIBE-PUPPET <b>v4</b> <span class=\"dim\">· ONE PICTURE → A WHOLE CHARACTER</span></div><div class=\"hud\" style=\"right:84px;top:40px\">CANDELA <span style=\"font-family:PingFang SC;letter-spacing:.1em\">烛照</span> <span class=\"dim\">· CASE 03</span></div><div class=\"hud\" style=\"left:84px;bottom:40px;--n:calc(0 + var(--p) * 948);counter-reset:f var(--n)\"><span class=\"dim\">FRAME</span> <span style=\"display:inline-block;min-width:70px\"><span class=\"fc\"></span></span> <span class=\"dim\">· 30 FPS · 1920×1080 · RENDERED FROM CODE</span></div><style>.fc::after{content:counter(f)}</style><div class=\"hud\" style=\"right:84px;bottom:40px\"><span class=\"dim\">NANO BANANA 3 ON</span> <b>FLOWITH</b> <span class=\"dim\">· PIXIJS RIG</span></div>"
+  },
+  {
+   "t0": 36.8,
+   "t1": 41.0,
+   "in": 0.3,
+   "out": 0.01,
+   "html": "\n<style>\n.cap{font-family:'Avenir Next','Helvetica Neue',sans-serif!important;font-weight:600!important;letter-spacing:.01em!important;font-size:34px!important;\n     text-shadow:0 2px 14px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.9)!important;color:#f4f1ea!important}\n@property --n{syntax:'<integer>';inherits:true;initial-value:0}\n.hud{position:absolute;color:#f4f1ea;font:500 15px/1.3 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}\n.hud b{color:#f2d08a;font-weight:700}.hud i{font-style:normal;color:#9fdcff}.dim{opacity:.6}\n.corner{position:absolute;width:30px;height:30px;border:0 solid rgba(244,241,234,.85)}\n.disp{position:absolute;font-family:Didot,'Bodoni 72',serif;color:#f4f1ea;white-space:nowrap;letter-spacing:.01em}\n.gold{color:#f2d08a}\n.rule{position:absolute;height:1px;background:rgba(244,241,234,.7)}\n</style><div class=\"corner\" style=\"left:36px;top:34px;border-left-width:2px;border-top-width:2px\"></div><div class=\"corner\" style=\"right:36px;top:34px;border-right-width:2px;border-top-width:2px\"></div><div class=\"corner\" style=\"left:36px;bottom:34px;border-left-width:2px;border-bottom-width:2px\"></div><div class=\"corner\" style=\"right:36px;bottom:34px;border-right-width:2px;border-bottom-width:2px\"></div><div class=\"hud\" style=\"left:84px;top:40px\">VIBE-PUPPET <b>v4</b> <span class=\"dim\">· ONE PICTURE → A WHOLE CHARACTER</span></div><div class=\"hud\" style=\"right:84px;top:40px\">CANDELA <span style=\"font-family:PingFang SC;letter-spacing:.1em\">烛照</span> <span class=\"dim\">· CASE 03</span></div><div class=\"hud\" style=\"left:84px;bottom:40px;--n:calc(1104 + var(--p) * 126);counter-reset:f var(--n)\"><span class=\"dim\">FRAME</span> <span style=\"display:inline-block;min-width:70px\"><span class=\"fc\"></span></span> <span class=\"dim\">· 30 FPS · 1920×1080 · RENDERED FROM CODE</span></div><style>.fc::after{content:counter(f)}</style><div class=\"hud\" style=\"right:84px;bottom:40px\"><span class=\"dim\">NANO BANANA 3 ON</span> <b>FLOWITH</b> <span class=\"dim\">· PIXIJS RIG</span></div>"
+  },
+  {
+   "t0": 0,
+   "t1": 0.5,
+   "in": 0.01,
+   "out": 0.01,
+   "html": "<div style=\"position:absolute;inset:0;background:#000;opacity:calc(1 - var(--p))\"></div>"
+  },
+  {
+   "t0": 1.5,
+   "t1": 1.75,
+   "in": 0.01,
+   "out": 0.01,
+   "html": "<div style=\"position:absolute;inset:0;background:#fff8e8;opacity:calc(1 - var(--p))\"></div>"
+  },
+  {
+   "t0": 0.2,
+   "t1": 1.5,
+   "in": 0.2,
+   "out": 0.05,
+   "html": "<div class=\"hud\" style=\"left:84px;bottom:118px\"><span class=\"dim\">WING EYES</span> <b>8</b> <span class=\"dim\">· OPENING IN TURN</span></div>"
+  },
+  {
+   "t0": 1.5,
+   "t1": 4.15,
+   "in": 0.25,
+   "out": 0.25,
+   "html": "<div class=\"hud\" style=\"left:84px;top:78px\"><b>01</b> <span class=\"dim\">/</span> ONE PICTURE</div><div class=\"rule\" style=\"left:84px;top:104px;width:calc(220px * min(1, var(--p) * 6))\"></div>"
+  },
+  {
+   "t0": 1.6,
+   "t1": 2.85,
+   "in": 0.3,
+   "out": 0.12,
+   "html": "<div class=\"disp\" style=\"left:120px;bottom:150px;font-size:132px;line-height:1\">One picture.</div><div class=\"hud\" style=\"left:126px;bottom:118px\"><span class=\"dim\">1 IMAGE IN</span> <b>→</b> 25 LAYERS <span class=\"dim\">· MESHES · DEPTH · PHYSICS</span></div>",
+   "slide": 24
+  },
+  {
+   "t0": 2.92,
+   "t1": 4.15,
+   "in": 0.12,
+   "out": 0.2,
+   "html": "<div class=\"disp gold\" style=\"left:120px;bottom:150px;font-size:132px;line-height:1;font-style:italic\">→ alive.</div><div class=\"hud\" style=\"left:126px;bottom:118px\"><span class=\"dim\">AT REST, EVERY PIXEL</span> <b>= THE PICTURE</b> <span class=\"dim\">· Δ 0.00 / 255</span></div>",
+   "slide": -18
+  },
+  {
+   "t0": 1.7,
+   "t1": 2.85,
+   "in": 0.3,
+   "out": 0.2,
+   "html": "<div class=\"hud\" style=\"right:84px;top:130px;text-align:right;line-height:1.9\"><span class=\"dim\">LAYERS</span> <b>25</b><br><span class=\"dim\">FORMS</span> <i>2</i><br><span class=\"dim\">REST ERROR</span> <b>0 / 2752 CELLS</b><br><span class=\"dim\">SOURCE</span> 2720 × 4096</div>"
+  },
+  {
+   "t0": 4.3,
+   "t1": 12.95,
+   "in": 0.25,
+   "out": 0.25,
+   "html": "<div class=\"hud\" style=\"left:84px;top:78px\"><b>02</b> <span class=\"dim\">/</span> SHE SPEAKS</div><div class=\"rule\" style=\"left:84px;top:104px;width:calc(220px * min(1, var(--p) * 6))\"></div>"
+  },
+  {
+   "t0": 5.0,
+   "t1": 7.0,
+   "in": 0.3,
+   "out": 0.25,
+   "html": "<svg width=\"1920\" height=\"1080\" style=\"position:absolute;inset:0;overflow:visible\"><circle cx=\"778\" cy=\"464\" r=\"10\" style=\"r:calc(10px * min(1, var(--p) * 8))\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"2\"/><circle cx=\"778\" cy=\"464\" r=\"3\" fill=\"#f2d08a\"/><path d=\"M778,464 L1150,445.524 L1182,445.524\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"1.6\" pathLength=\"1\" style=\"stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1, var(--p) * 5))\"/></svg><div class=\"disp\" style=\"left:1190px;top:415.524px;font-size:44px;line-height:1.05;white-space:normal;width:660px\">Eyes cut from the picture itself</div><div class=\"hud\" style=\"left:1192px;top:521.524px;line-height:1.7\"><span class=\"dim\">NOT REDRAWN</span> · <b>1:1</b> <span class=\"dim\">WITH THE MASTER</span></div>"
+  },
+  {
+   "t0": 7.0,
+   "t1": 9.0,
+   "in": 0.3,
+   "out": 0.25,
+   "html": "<svg width=\"1920\" height=\"1080\" style=\"position:absolute;inset:0;overflow:visible\"><circle cx=\"817\" cy=\"455\" r=\"10\" style=\"r:calc(10px * min(1, var(--p) * 8))\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"2\"/><circle cx=\"817\" cy=\"455\" r=\"3\" fill=\"#f2d08a\"/><path d=\"M817,455 L1150,437.0715 L1182,437.0715\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"1.6\" pathLength=\"1\" style=\"stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1, var(--p) * 5))\"/></svg><div class=\"disp\" style=\"left:1190px;top:407.0715px;font-size:44px;line-height:1.05;white-space:normal;width:660px\">The lid falls. The make-up stays.</div><div class=\"hud\" style=\"left:1192px;top:513.0715px;line-height:1.7\"><span class=\"dim\">UPPER LASH = A LID MESH</span> · <b>BLINK</b></div>"
+  },
+  {
+   "t0": 9.0,
+   "t1": 11.0,
+   "in": 0.3,
+   "out": 0.25,
+   "html": "<svg width=\"1920\" height=\"1080\" style=\"position:absolute;inset:0;overflow:visible\"><circle cx=\"969\" cy=\"787\" r=\"10\" style=\"r:calc(10px * min(1, var(--p) * 8))\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"2\"/><circle cx=\"969\" cy=\"787\" r=\"3\" fill=\"#f2d08a\"/><path d=\"M969,787 L1150,769.3754999999999 L1182,769.3754999999999\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"1.6\" pathLength=\"1\" style=\"stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1, var(--p) * 5))\"/></svg><div class=\"disp\" style=\"left:1190px;top:739.3754999999999px;font-size:44px;line-height:1.05;white-space:normal;width:660px\">Long hair hangs from the shoulders</div><div class=\"hud\" style=\"left:1192px;top:845.3754999999999px;line-height:1.7\"><span class=\"dim\">TURN THE HEAD, THE ENDS STAY</span> · <b>PHYSICS</b></div>"
+  },
+  {
+   "t0": 11.0,
+   "t1": 13.0,
+   "in": 0.3,
+   "out": 0.25,
+   "html": "<svg width=\"1920\" height=\"1080\" style=\"position:absolute;inset:0;overflow:visible\"><circle cx=\"873\" cy=\"290\" r=\"10\" style=\"r:calc(10px * min(1, var(--p) * 8))\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"2\"/><circle cx=\"873\" cy=\"290\" r=\"3\" fill=\"#f2d08a\"/><path d=\"M873,290 L1150,271.8855 L1182,271.8855\" fill=\"none\" stroke=\"#f2d08a\" stroke-width=\"1.6\" pathLength=\"1\" style=\"stroke-dasharray:1;stroke-dashoffset:calc(1 - min(1, var(--p) * 5))\"/></svg><div class=\"disp\" style=\"left:1190px;top:241.88549999999998px;font-size:44px;line-height:1.05;white-space:normal;width:660px\">The halo passes behind her head</div><div class=\"hud\" style=\"left:1192px;top:347.8855px;line-height:1.7\"><span class=\"dim\">RAIL OVER THE HAIR, RING BEHIND</span> · <b>DEPTH</b></div>"
+  },
+  {
+   "t0": 13.05,
+   "t1": 19.55,
+   "in": 0.25,
+   "out": 0.25,
+   "html": "<div class=\"hud\" style=\"left:84px;top:78px\"><b>03</b> <span class=\"dim\">/</span> PIXEL LOCK</div><div class=\"rule\" style=\"left:84px;top:104px;width:calc(220px * min(1, var(--p) * 6))\"></div>"
+  },
+  {
+   "t0": 13.0,
+   "t1": 19.6,
+   "in": 0.2,
+   "out": 0.15,
+   "html": "<div style=\"position:absolute;inset:0;background:#07080d\"></div><div style=\"position:absolute;left:150px;top:150px;width:700px;height:770px;overflow:hidden;outline:1px solid rgba(244,241,234,.35)\"><img src=\"/cases/candela/x/heat-before.jpg\" style=\"position:absolute;inset:0;width:700px;height:770px\"><img src=\"/cases/candela/x/heat-after.jpg\" style=\"position:absolute;inset:0;width:700px;height:770px;clip-path:inset(0 0 calc((1 - clamp(0, (var(--p) - 0.1667) / 0.4848, 1)) * 100%) 0)\"><div style=\"position:absolute;left:0;right:0;top:calc(clamp(0, (var(--p) - 0.1667) / 0.4848, 1) * 100%);height:2px;background:#9fdcff;box-shadow:0 0 16px #9fdcff;opacity:calc(1 - clamp(0, (var(--p) - 0.1667) / 0.4848, 1) * clamp(0, (var(--p) - 0.1667) / 0.4848, 1) * clamp(0, (var(--p) - 0.1667) / 0.4848, 1))\"></div></div><div class=\"hud\" style=\"left:150px;top:934px\"><span class=\"dim\">ERROR MAP AT REST ·</span> <span style=\"color:#ff5470\">RED</span> <span class=\"dim\">= OFF THE PICTURE</span></div><div class=\"hud\" style=\"left:960px;top:180px\"><span class=\"dim\">64 PX CELLS MORE THAN 10/255 OFF THE PICTURE</span></div><div class=\"disp\" style=\"left:952px;top:206px;font-size:250px;line-height:1;--n:calc((1 - clamp(0, (var(--p) - 0.1667) / 0.4848, 1)) * 191);counter-reset:k var(--n)\"><span class=\"kc\"></span><span style=\"font-size:60px;opacity:.55\"> / 2752</span></div><style>.kc::after{content:counter(k)}</style><div class=\"hud\" style=\"left:960px;top:505px;line-height:2;opacity:calc(1 - clamp(0, (var(--p) - 0.1667) / 0.4848, 1))\"><span style=\"color:#ff5470\">■</span> PARTS AS THE MODEL DREW THEM</div><div class=\"hud\" style=\"left:960px;top:540px;line-height:2;opacity:clamp(0, (var(--p) - 0.1667) / 0.4848, 1)\"><b>■</b> LOCKED TO THE PICTURE <span class=\"dim\">· cut/lock.mjs</span></div><div class=\"hud\" style=\"left:960px;top:600px;line-height:1.9\"><span class=\"dim\">npm run audit →</span> <b>PASS</b> <span class=\"dim\">0 / 2752 · BOTH FORMS</span></div>"
+  },
+  {
+   "t0": 17.55,
+   "t1": 19.55,
+   "in": 0.4,
+   "out": 0.15,
+   "html": "<div class=\"disp\" style=\"left:952px;top:690px;font-size:66px;line-height:1.12\">Every pixel at rest<br><span class=\"gold\" style=\"font-style:italic\">= the picture.</span></div>",
+   "slide": 16
+  },
+  {
+   "t0": 19.65,
+   "t1": 31.5,
+   "in": 0.25,
+   "out": 0.25,
+   "html": "<div class=\"hud\" style=\"left:84px;top:78px\"><b>04</b> <span class=\"dim\">/</span> TRANSFORMATION</div><div class=\"rule\" style=\"left:84px;top:104px;width:calc(220px * min(1, var(--p) * 6))\"></div>"
+  },
+  {
+   "t0": 21.6,
+   "t1": 25.0,
+   "in": 0.3,
+   "out": 0.2,
+   "html": "<div class=\"hud\" style=\"left:84px;bottom:118px\"><span class=\"dim\">CANDLES</span> <b>6</b> <span class=\"dim\">· LIT ONE BY ONE ON THE HALO AS IT FLOATS</span></div>"
+  },
+  {
+   "t0": 26.1,
+   "t1": 30.0,
+   "in": 0.5,
+   "out": 0.4,
+   "html": "<div class=\"disp gold\" style=\"left:110px;top:360px;font-size:104px;line-height:.98;letter-spacing:calc(.02em + .05em * var(--p));text-shadow:0 0 40px rgba(0,0,0,.9)\">SERAPH<br>BLAZE</div><div class=\"hud\" style=\"left:116px;top:584px;line-height:1.9\"><span class=\"dim\">SECOND FORM</span><br>ITS OWN RIG · <b>40 PARTS</b><br><span class=\"dim\">THE SWAP IS ONE FRAME</span></div>",
+   "slide": 12
+  },
+  {
+   "t0": 26.6,
+   "t1": 29.4,
+   "in": 0.3,
+   "out": 0.3,
+   "html": "<div class=\"hud\" style=\"right:84px;top:130px;text-align:right;line-height:1.9\"><span class=\"dim\">WING EYES</span> <b>8</b> <span class=\"dim\">· OPEN IN TURN</span><br><span class=\"dim\">THIRD EYE</span> <b>LAST</b><br><span class=\"dim\">WINGS</span> 4 PAIRS · 1 ROOT</div>"
+  },
+  {
+   "t0": 31.6,
+   "t1": 36.8,
+   "in": 0.15,
+   "out": 0.15,
+   "html": "<div style=\"position:absolute;left:640px;top:0;width:1px;height:1080px;background:rgba(244,241,234,.45)\"></div><div style=\"position:absolute;left:1280px;top:0;width:1px;height:1080px;background:rgba(244,241,234,.45)\"></div><div class=\"hud\" style=\"left:24px;top:24px;line-height:1.6;text-shadow:0 1px 8px #000\"><b>TALK</b><br><span class=\"dim\" style=\"font-size:13px\">lip-sync from the voice</span></div><div class=\"hud\" style=\"left:664px;top:24px;line-height:1.6;text-shadow:0 1px 8px #000\"><b>BLINK · WINK · SMILE</b><br><span class=\"dim\" style=\"font-size:13px\">the upper lid comes down</span></div><div class=\"hud\" style=\"left:1304px;top:24px;line-height:1.6;text-shadow:0 1px 8px #000\"><b>TURN · HAIR</b><br><span class=\"dim\" style=\"font-size:13px\">physics, hanging from the shoulders</span></div><div class=\"hud\" style=\"left:24px;top:584px;line-height:1.6;text-shadow:0 1px 8px #000\"><b>SERAPH · TALK</b><br><span class=\"dim\" style=\"font-size:13px\">same voice, second rig</span></div><div class=\"hud\" style=\"left:664px;top:584px;line-height:1.6;text-shadow:0 1px 8px #000\"><b>EIGHT WING EYES</b><br><span class=\"dim\" style=\"font-size:13px\">they shut and open in turn</span></div><div class=\"hud\" style=\"left:1304px;top:584px;line-height:1.6;text-shadow:0 1px 8px #000\"><b>FOUR PAIRS OF WINGS</b><br><span class=\"dim\" style=\"font-size:13px\">beating from one root</span></div><div style=\"position:absolute;left:0;right:0;top:516px;height:48px;background:rgba(7,8,13,.82);border-top:1px solid rgba(244,241,234,.45);border-bottom:1px solid rgba(244,241,234,.45)\"></div><div class=\"hud\" style=\"left:0;right:0;top:531px;text-align:center;font-size:17px;letter-spacing:.3em\"><b>05</b> <span class=\"dim\">/</span> 2 FORMS <span class=\"dim\">·</span> <b>1 PICTURE EACH</b> <span class=\"dim\">·</span> 0 PX OFF</div>"
+  },
+  {
+   "t0": 36.85,
+   "t1": 41.0,
+   "in": 0.6,
+   "out": 0.01,
+   "html": "<div style=\"position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%, rgba(6,6,10,.62) 0%, rgba(6,6,10,.86) 75%)\"></div><div class=\"disp\" style=\"left:0;right:0;top:330px;text-align:center;font-size:150px;line-height:1\">vibe-puppet <span class=\"gold\" style=\"font-style:italic\">v4</span></div><div class=\"hud\" style=\"left:0;right:0;top:500px;text-align:center;font-size:19px;letter-spacing:.28em\">ONE PICTURE <b>→</b> A WHOLE CHARACTER</div><div class=\"hud\" style=\"left:0;right:0;top:600px;text-align:center;font-size:17px;line-height:2.2\"><span class=\"dim\">OPEN SOURCE ·</span> github.com/flowith-ai/vibe-puppet<br><span class=\"dim\">MAKE YOURS ON</span> <b>FLOWITH</b> <span class=\"dim\">· flowith.io</span></div>",
+   "slide": 14
+  },
+  {
+   "t0": 5.0,
+   "t1": 7.55,
+   "in": 0.25,
+   "out": 0.25,
+   "html": "<div style=\"position:absolute;left:0;right:0;bottom:178px;text-align:center;font:500 26px/1 'Songti SC',serif;letter-spacing:.12em;color:rgba(244,241,234,.8);text-shadow:0 2px 12px #000\">你点的蜡烛，每一支我都记得。</div>"
+  },
+  {
+   "t0": 29.6,
+   "t1": 32.0,
+   "in": 0.25,
+   "out": 0.25,
+   "html": "<div style=\"position:absolute;left:0;right:0;bottom:178px;text-align:center;font:500 26px/1 'Songti SC',serif;letter-spacing:.12em;color:rgba(244,241,234,.8);text-shadow:0 2px 12px #000\">现在，轮到我照亮你。</div>"
+  }
+ ],
+ "fxAlpha": [
+  {
+   "t": 0,
+   "a": 0.8
+  },
+  {
+   "t": 1.49,
+   "a": 0.8
+  },
+  {
+   "t": 1.5,
+   "a": 0,
+   "ease": "linear"
+  },
+  {
+   "t": 25.389999999999997,
+   "a": 0
+  },
+  {
+   "t": 25.7,
+   "a": 1
+  },
+  {
+   "t": 31.59,
+   "a": 1
+  },
+  {
+   "t": 31.6,
+   "a": 0,
+   "ease": "linear"
+  },
+  {
+   "t": 36.79,
+   "a": 0
+  },
+  {
+   "t": 37.4,
+   "a": 1
+  }
+ ],
+ "fx": {
+  "grade": {
+   "contrast": 1.05,
+   "saturation": 1.05,
+   "gamma": 1,
+   "brightness": 1
+  },
+  "bloom": {
+   "threshold": 0.92,
+   "strength": 0.45,
+   "blur": 10
+  },
+  "vignette": 0.3,
+  "grain": 0.03,
+  "particles": [
+   {
+    "kind": "sparkle",
+    "count": 60,
+    "colors": [
+     "#ffb347",
+     "#ff8a2a",
+     "#ffd27a"
+    ],
+    "size": [
+     6,
+     18
+    ],
+    "speed": [
+     0,
+     -60
+    ],
+    "spread": 0.6,
+    "alpha": [
+     0.4,
+     0.95
+    ],
+    "sway": 18,
+    "layer": "front",
+    "seed": 5
+   },
+   {
+    "kind": "bokeh",
+    "count": 18,
+    "colors": [
+     "#ff9a3c",
+     "#ffcf80"
+    ],
+    "size": [
+     30,
+     90
+    ],
+    "speed": [
+     2,
+     -14
+    ],
+    "alpha": [
+     0.08,
+     0.22
+    ],
+    "layer": "front",
+    "seed": 9
+   }
+  ]
+ },
+ "music": {
+  "src": "music/score.wav",
+  "volume": 0.9,
+  "duck": 3
+ },
+ "sfx": [
+  {
+   "src": "voice-x/script.wav",
+   "t": 5.0,
+   "offset": 0.0,
+   "len": 2.7,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "voice-x/script.wav",
+   "t": 29.6,
+   "offset": 3.55,
+   "len": 2.45,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "x/sfx.wav",
+   "t": 0,
+   "outputTime": true,
+   "volume": 0.75
+  }
+ ]
+}

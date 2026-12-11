@@ -2,7 +2,7 @@
 //  wingPairs: the wings part cut into pairs by the angle they leave the root at (each pair beats on its own, a little
 //             after the one above), the root found where the wings meet behind the body
 //  firePart:  the flames of a part (bright, warm, saturated) as a layer drawn again over it, added: the runtime
-//             flickers it and makes it waver like heat; frozen it is invisible, so the rig at rest stays the picture
+//             flickers it; frozen it is invisible, so the rig at rest stays the picture
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // the root: on the middle line, the height from which the wings leave at the most clearly separate angles

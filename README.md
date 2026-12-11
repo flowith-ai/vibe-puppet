@@ -18,7 +18,25 @@ a mini game, a 2.5D official site, an animated sticker pack — and a trailer th
 | **Motion comic** | **Mini game** | **Official site** | **Stickers** |
 | <a href="docs/media/comic.mp4"><img src="docs/media/comic.jpg" width="190"></a> | <a href="docs/media/game.mp4"><img src="docs/media/game.jpg" width="190"></a> | <a href="docs/media/site.mp4"><img src="docs/media/site.jpg" width="190"></a> | <img src="docs/media/stickers.jpg" width="190"> |
 
-Two original characters: **Vela** (a star-gazing idol, everything above) and **Shen** (a late-night radio host, the same pipeline on a different picture).
+Three original characters: **Vela** (a star-gazing idol, everything above), **Shen** (a late-night radio host, the same pipeline on a different picture) and **Candela** (a candle-crowned moth seraph with a second form, below).
+
+## New in v4 · Candela: the rig *is* the picture
+
+<p align="center"><a href="docs/media/candela.mp4"><img src="docs/media/candela.gif" width="560" alt="Candles light on her halo one by one, a gold flash, and her second form, Seraph Blaze, opens eight eyes on her wings"></a></p>
+<p align="center"><b>▶ <a href="docs/media/candela.mp4">Watch the 41-second film</a></b> (1920 × 1080; every frame rendered from code): her layers pulled apart, four things a lock makes possible, an error map going from 191 to 0, the transformation, both forms side by side.</p>
+
+A detailed picture (make-up around the eyes, layered wings, a halo, long hair) used to come apart the moment it moved: the model redraws every part a little differently from the picture. v4 locks the rig to the picture and measures it:
+
+- **Pixel lock** (`build-rig.mjs --lock`, `cut/lock.mjs`): the eyes, brows and lips are cut from the picture itself; every pixel that shows at rest is made the picture's; what each part hides (the face under the hair, the wing under the dress) is filled so it can move. Frozen, the rig *is* the picture.
+- **Audit as the gate** (`npm run audit -- cases/<n>`): 64 px cells more than 10/255 off the picture at rest — Candela's parts as the model drew them: **191 of 2,752**; locked: **0**, in both forms. Plus 20 poses at full size, a blink / gaze / turn sequence and an owner map, to look at before anything is filmed.
+- **Forms** (`forms` in a film): a second form is its own rig cut from its own picture, never a cross-fade. Candles light one by one on the floating halo, a gold flash peaks, the rigs swap on that one frame (heads aligned, never both half there), the camera pulls back, eight eyes open on the wings in turn, the third eye last. A mandorla mask (`oval`) sits the 2:3 rig in a 16:9 frame.
+- **Rich rigs** (`layers.json`): several wings from one root cut into pairs by angle (`wingPairs`), wings held still under the figure (`wingPin`), a part's fire flickering (`glow`), a crown that does not float, a hero pose's limits (`limits`), eyes drawn on wings that open (`cut/wing-eyes.mjs`), a third eye with its shut forehead built in, `cut.mjs --face-crop` for sharper, cheaper face parts.
+
+| The picture · model-drawn parts · locked | Everyday form, 20 poses | Seraph Blaze, 20 poses |
+|:-:|:-:|:-:|
+| <a href="docs/media/candela-lock.jpg"><img src="docs/media/candela-lock.jpg" width="300"></a> | <a href="docs/media/candela-poses.jpg"><img src="docs/media/candela-poses.jpg" width="260"></a> | <a href="docs/media/candela-seraph-poses.jpg"><img src="docs/media/candela-seraph-poses.jpg" width="260"></a> |
+
+The everyday form moves through the whole range (turns ±0.6, nods, blinks, winks, happy eyes, gaze, talk, hair, wings, halo). Seraph Blaze is a **hero pose**: a picture this dense (four wing pairs, fire through the hair, a crown of candles) only holds together near the pose it was painted in, so that rig talks, its wings beat, its fire flickers and its eleven eyes open — but it does not turn its head, sway or blink (`limits` in its `layers.json`; a closed-eye picture of that form would let it blink). Candela, both forms, the transformation and the film: about 4,700 Flowith credits (≈ $4.7) on her canvas — about 1,360 exploring the design, 2,980 for the two rigs with their redos, 350 of sound (175 of it a discarded track).
 
 ## What one picture becomes
 
@@ -34,6 +52,8 @@ Two original characters: **Vela** (a star-gazing idol, everything above) and **S
 | **Mini game** | Star Run: she rides a comet cloud over a looping sky; painted sprites; deterministic, recordable | `play/assets.mjs`, `play/runner.html` | ≈ 100–150 |
 | **Official site** | A 2.5D site: NB3 depth maps turn the scene into a space that tears at its depth edges instead of stretching, over layers repainted behind it; the pointer is a light that relights the room with cast shadows (hers too); it opens as a point cloud with live distances and turns into the picture nearest first; scrolling pushes in toward her; parts exploding in 3D, a point-cloud portrait, the holo card, the 360° world, the comic in depth, a sticker wall, gl-transitions between sections (Three.js · GSAP · Lenis) | `site/scene25d.mjs`, `site/ldi.mjs`, `site/index.html`, `site/record.mjs`, `tools/build-pages.mjs` (the live demo) | depth + wide ≈ 150 |
 | **Sticker pack** | Eight 2-second loops with captions, transparent GIF and animated WebP, plus a sheet | `stickers/make.mjs` | free |
+| **Pixel lock + audit** | The rig at rest made the picture pixel for pixel, and measured: an error map, 20 poses at full size, the eyes' sequence, which part owns each pixel | `cut/lock.mjs`, `tools/audit.mjs` | free |
+| **Forms** | A second form as its own rig; candles lit one by one, a gold flash, the swap on one frame, wings and eyes opening | `forms` / `candles` in a film, `cut/wings.mjs`, `cut/wing-eyes.mjs` | the second picture's parts |
 | **Trailer** | 47 s of code: a cyan dither read-out of the picture, its 13 layers exploding in 3D with callouts, a fly-in to her alive in her world, a wall of every format, a galaxy of 168 tiles around her planet. Three.js scenes, gl-transitions cuts, GSAP-timed type and HUD, a sound-design track synthesised on the score's beat grid | `showcase/` · `tools/music.mjs`, `tools/beats.mjs` | music ≈ 4/s |
 
 Vela, everything above: about 2,300 Flowith credits (≈ $2.3), most of it the character, the scene and the one 5-second video-model shot.
@@ -58,7 +78,7 @@ Vela, everything above: about 2,300 Flowith credits (≈ $2.3), most of it the c
 ```sh
 git clone https://github.com/flowith-ai/vibe-puppet && cd vibe-puppet
 npm install                         # pixi.js, puppeteer-core, sharp, mediapipe (needs Chrome + ffmpeg on the machine)
-npm test                            # 36 offline checks
+npm test                            # 44 offline checks
 npm run serve                       # then open http://127.0.0.1:5177/site/index.html  (or holo/, play/vtuber.html, play/runner.html?game=cases/vela/game)
 node film/render.mjs cases/vela/film.json            # → cases/vela/out/film.mp4
 npm run trailer-prep && npm run showcase             # the 47-second trailer (showcase/, see docs/TRAILER.md)
@@ -70,7 +90,8 @@ Make your own (a Flowith account; the CLI signs in with a browser link):
 FLOWITH_HOME=.cw npx -y @flowith/canvas-cowork@2 login      # sign-in kept in .cw/ (git-ignored)
 node cut/master.mjs cases/me/puppet --n 4 --prompt "an original character: …"   # 4 candidates, ≈ 200
 node cut/cut.mjs cases/me/puppet --pick 2                     # cut candidate 2 into parts, ≈ 650
-node cut/fit.mjs cases/me/puppet && node cut/build-rig.mjs cases/me/puppet && node tools/pose-sheet.mjs cases/me
+node cut/fit.mjs cases/me/puppet && node cut/build-rig.mjs cases/me/puppet --lock
+npm run audit -- cases/me                       # the gate: PASS rest 0, then look at out/audit-puppet/ (poses, eyes, owners) at 1:1
 node cut/scene.mjs cases/me/scene --prompt "where they live: …"                 # ≈ 200
 cp cases/vela/film.json cases/me/film.json      # write the lines and the voice style
 node voice/say.mjs cases/me/film.json && node tools/voice-check.mjs cases/me/film.json && node film/render.mjs cases/me/film.json
@@ -93,6 +114,8 @@ Every step has a measurement, and the checks run on the real output, not on inte
 | Stunts cut back invisibly | first/last frame of the shot vs the film's frame (mean \|Δ\|) | meteor 2.0 / 2.2 |
 | Panoramas loop | `world/seam.mjs`: colour step across the wrap ÷ the picture's own column step | world 1.01 · game sky 3.71 → 0.97 after repair |
 | Cuts on the beat | `tools/beats.mjs`: onset autocorrelation + dynamic-programming beat tracking | trailer score 139.95 BPM; every cut and every sound-design hit is placed on that grid |
+| The rig at rest is the picture | `npm run audit`: 64 px cells more than 10/255 off `master.png`, frozen | Candela: model-drawn parts 191 / 2,752 → locked **0 / 2,752**, both forms |
+| A transformation never double-exposes | every frame around the swap of `cases/candela/transform.json` | one rig or the other on each frame; the swap sits on the flash's peak |
 | Frames are reproducible | `npm test` renders the same frame twice | Σ\|Δ\| = 0 |
 | Loudness | two-pass loudnorm, `ffmpeg -af ebur128=peak=true` | −14.0 LUFS, true peak −1.4 dBFS |
 

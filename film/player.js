@@ -97,6 +97,8 @@ for (const A of film.actors || (film.puppet ? [{ ...film.puppet, id: 'main' }] :
   // fade: [from, to] as fractions of the puppet's height — its lower body fades out (for back rows, insets);
   // edges: a fraction of the canvas over which all four sides fade out (wings the picture cuts at its border)
   if (A.fade || A.edges || A.oval) pup.mask = edgeMask(pup, c, A);
+  // clip: [x, y, w, h] in the film's world: the actor is only seen inside that box (a cell of a grid)
+  if (A.clip) { const cc = new Container(), i = world.getChildIndex(holder); world.addChildAt(cc, i); cc.addChild(holder); const g = new Graphics(); g.rect(...A.clip).fill({ color: 0xffffff }); world.addChild(g); cc.mask = g; }
   // forms: the same character as another rig (a transformation), from F.t on. Its head is put where this one's is;
   // it appears at the peak of a flash (F.fx: "ignite" | "flash"), its wings grow out from their root, then the eyes on
   // the wings and in the forehead open one after another (F.unfold, F.eyes [start, duration], F.third, in seconds)

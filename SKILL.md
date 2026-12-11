@@ -39,7 +39,9 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
    box around the face at 1K (`--redo face_base` for the face itself).
    More in `layers.json`, for a rich picture (`cases/candela/puppet-climax/layers.json`): `wingPairs: true` (several wings from one root, cut into
    pairs by angle; `wingRoot: [x, y]` pins the root), `wingPhase` (0: the pairs beat as one), `wingPin: 260` (wings held still under the figure,
-   beating only beyond it), `stillHair: true`, `limits: { yaw, pitch, roll, flap }` (a hero pose the picture can only hold so far),
+   beating only beyond it), `stillHair: true`, `limits: { yaw, pitch, roll, flap, gazeX, blink, … }` (clamps any pose key: a hero pose the picture
+   can only hold so far — set a key to 0 when the audit's sheets show that motion tearing; without a closed-eye picture, `blink: 0`),
+   `snapBlink: true` (eyes open or shut, never half-way),
    `crown: true` (a halo that does not float), `glow: { back_hair: 0.35 }` (a part's fire flickers), `solid: true` (no see-through cracks inside
    the figure; for still hair on a dark ground). Eyes drawn on wings: edit the master to close them (one paid edit), then
    `node cut/wing-eyes.mjs cases/<n>/puppet <shut.png>` before building; they open with `wingEyes`. A third eye gets its shut forehead built in.

@@ -183,6 +183,9 @@ const glowOf = {};
 for (const [n, a] of Object.entries(LAYERS.glow || {})) {
   if (!raw[n]) continue;
   const f = firePart(raw[n], W, H); if (!f) continue;
+  // not on the face: a lower part showing through it (around a third eye) would flicker as a patch on her skin
+  const fb = raw.face_base ? await alphaBounds(raw.face_base, W, H) : null;
+  if (fb) { const m = 24; for (let y = Math.max(0, fb.y - m); y < Math.min(H, fb.y + fb.h + m); y++) for (let x = Math.max(0, fb.x - m); x < Math.min(W, fb.x + fb.w + m); x++) f[(y * W + x) * 4 + 3] = 0; }
   const bb = await alphaBounds(raw[n], W, H);
   for (const [x, y] of [[bb.x, bb.y], [bb.x + bb.w - 1, bb.y], [bb.x, bb.y + bb.h - 1], [bb.x + bb.w - 1, bb.y + bb.h - 1]]) { const i = (y * W + x) * 4; f[i] = f[i + 1] = f[i + 2] = 0; f[i + 3] = Math.max(f[i + 3], 9); }
   raw[`${n}_glow`] = f; glowOf[`${n}_glow`] = { parent: n, alpha: a };
@@ -218,6 +221,13 @@ if (raw.third_eye && fs.existsSync(path.join(dir, 'master.png'))) {
   raw.third_eye_shut = out;
 }
 
+// a brow never covers the eye's opening: pixels there that the lock gave the brow (the iris's own colour, at rest the
+// picture all the same) would stay when the eye shuts. The white and the iris under it hold them
+if (raw.brows && raw.eye_whites) {
+  const b = raw.brows = Buffer.from(raw.brows); let n = 0;
+  for (let p = 0; p < W * H; p++) if (b[p * 4 + 3] && (raw.eye_whites[p * 4 + 3] > 30 || raw.irises?.[p * 4 + 3] > 30)) { b[p * 4 + 3] = 0; n++; }
+  if (n) console.error(`  brows: ${n} px over the eyes' opening left to the eyes`);
+}
 // closed and happy eyes are drawn new by the model, which leaves a catchlight's white speck in a shut eye: small
 // bright specks inside them are filled from the colours around them
 for (const n of ['eyes_closed', 'eyes_happy']) {
@@ -389,6 +399,8 @@ const rig = {
   ...(wingEyes.length ? { wingEyeCount: wingEyes.length } : {}),
   // layers.json "limits": { "yaw": 0.06 }: how far this rig turns (the runtime clamps the pose there)
   ...(LAYERS.limits ? { limits: LAYERS.limits } : {}),
+  // layers.json "snapBlink": true: the eyes are open or shut, never between
+  ...(LAYERS.snapBlink ? { snapBlink: true } : {}),
   ...(wingPin ? { wingPin } : {}),
   ...(mouthChoice ? { mouth: mouthChoice } : {}),
   ...(alt.size ? { outfits: ['base', ...new Set(parts.filter(p => p.outfit && p.outfit !== 'base').map(p => p.outfit))] } : {}),

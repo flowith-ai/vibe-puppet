@@ -216,6 +216,12 @@ export class Puppet extends Container {
     return [L.cx + (x - L.cx) * S.sx, y];
   }
 
+  // how shut an eye is (a wink shuts one side); data.snapBlink: open or shut, never between (an anime blink, for a rig
+  // whose lids only hold together at rest and closed)
+  blinkOf(P, side) {
+    const b = Math.max(P.blink || 0, side === 'l' ? -Math.min(0, P.wink || 0) : side === 'r' ? Math.max(0, P.wink || 0) : 0);
+    return this.data.snapBlink ? (b > 0.5 ? 1 : 0) : b;
+  }
   resetPhysics() { this.time = 0; for (const s of this.sim.values()) Object.assign(s, { ox: 0, oy: 0, vx: 0, vy: 0, last: null }); }
   impulse(dx, dy) { for (const s of this.sim.values()) { s.vx += dx; s.vy += dy; } }
   setIrisMask(on) { for (const side in this.masks) { const iris = this.items.find(i => i.p.id === `iris_${side}`); if (iris) { if (on) iris.s.setMask({ mask: this.masks[side].mk, channel: 'alpha' }); else iris.s.mask = null; } this.masks[side].mk.visible = on; } this._maskOn = on; }
@@ -232,7 +238,7 @@ export class Puppet extends Container {
       if (it.rigid) {
         // per-eye blink (a wink shuts one side); smile swaps in the happy closed eyes when the rig has them
         const side = /_l$/.test(p.id) ? 'l' : /_r$/.test(p.id) ? 'r' : null;
-        const bl = Math.max(P.blink, side === 'l' ? -Math.min(0, P.wink || 0) : side === 'r' ? Math.max(0, P.wink || 0) : 0);
+        const bl = this.blinkOf(P, side);
         let [rx, ry] = it.rest;
         if (p.role === 'iris') { const e = this.data.eyes.size; rx += P.gazeX * e * 0.16; ry += P.gazeY * e * 0.1; }
         if (p.eyelid === 'upper') ry += bl * (p.drop || 0);
@@ -250,7 +256,7 @@ export class Puppet extends Container {
         continue;
       }
       if (it.lid) {
-        const side = /_l$/.test(p.id) ? 'l' : 'r', bl = Math.max(P.blink, side === 'l' ? -Math.min(0, P.wink || 0) : Math.max(0, P.wink || 0));
+        const side = /_l$/.test(p.id) ? 'l' : 'r', bl = this.blinkOf(P, side);
         const happy = this.happy && (P.smile || 0) > 0.5;
         it.m.visible = !happy && bl <= 0.62;
         if (!it.m.visible) continue;
@@ -316,7 +322,8 @@ export class Puppet extends Container {
       if (te !== null) { it.m.alpha = Math.min(1, te * 2); it.m.visible = te > 0.01; if (!it.m.visible) continue; }
       // the forehead under it, shut: there until the eye is all but open (it covers what the eye hid in the picture)
       if (p.role === 'thirdEyeShut') { it.m.alpha = 1 - ss3((ss3(P.thirdEye ?? 1) - 0.75) / 0.25); it.m.visible = it.m.alpha > 0.01; if (!it.m.visible) continue; }
-      // a part's fire: flickers and wavers like heat (still when the puppet is still, so a frozen frame is the picture)
+      // a part's fire: flickers (still when the puppet is still, so a frozen frame is the picture); it does not move off
+      // the part it burns on, or the fire painted over the face and the hair would tear away from it
       const gl = p.glow ? clamp(P.idle ?? 1, 0, 1) : 0;
       if (p.glow) {
         const ph = (p.x + p.y) * 0.013, fl = 0.55 + 0.25 * Math.sin(T * 7.3 + ph) + 0.12 * Math.sin(T * 13.7 + ph * 2.1) + 0.08 * Math.sin(T * 23.9 + ph * 3.3);
@@ -326,7 +333,6 @@ export class Puppet extends Container {
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy + haloDy;
         if (te !== null) x = p.x + p.w / 2 + (x - p.x - p.w / 2) * Math.max(0.04, te);
-        if (gl) { x += Math.sin(y * 0.031 + T * 5.3) * R * 0.012 * gl; y -= (0.5 + 0.5 * Math.sin(x * 0.027 + T * 3.1)) * R * 0.016 * gl; }
         if (wing) {
           // data.wingPin: held still under the figure, turning only out beyond it
           const WP = this.data.wingPin, pin = WP ? WP.v[clamp(Math.floor(r[i + 1] / WP.grid), 0, WP.h - 1) * WP.w + clamp(Math.floor(r[i] / WP.grid), 0, WP.w - 1)] : 1;

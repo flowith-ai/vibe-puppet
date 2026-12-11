@@ -1,0 +1,36 @@
+{
+ "title": "Candela · voice",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "duration": 9,
+ "voiceDir": "voice-x",
+ "voice": {
+  "style": "成熟的女声，低沉、温柔、带一点神性和慵懒的笑意，像在烛光里贴近耳边说话，语速偏慢，咬字清楚。第一句轻柔怀念，“每一支”稍微放慢；第二句停顿后再说，平静而笃定，带着光",
+  "start": 0.3,
+  "gap": 0.8,
+  "card": "0a4053f8",
+  "_sig": "[\"seed\",\"成熟的女声，低沉、温柔、带一点神性和慵懒的笑意，像在烛光里贴近耳边说话，语速偏慢，咬字清楚。第一句轻柔怀念，“每一支”稍微放慢；第二句停顿后再说，平静而笃定，带着光\",[\"你点的蜡烛，每一支我都记得。\",\"现在，轮到我照亮你。\"]]"
+ },
+ "lines": [
+  {
+   "text": "Every candle you lit — I remember every one.",
+   "say": "你点的蜡烛，每一支我都记得。",
+   "t": 0.3,
+   "dur": 2.32,
+   "visemes": "voice-x/01.json"
+  },
+  {
+   "text": "Now it's my turn to be your light.",
+   "say": "现在，轮到我照亮你。",
+   "t": 3.85,
+   "dur": 2.13,
+   "visemes": "voice-x/02.json"
+  }
+ ],
+ "voiceTrack": {
+  "src": "voice-x/script.wav",
+  "t": 0.3
+ }
+}

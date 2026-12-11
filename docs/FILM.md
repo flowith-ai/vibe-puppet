@@ -29,7 +29,7 @@ Lines without audio timing get an estimate from their length, so a draft plays b
 | `background` | `{ color, layers: [{ src, depth, scale, blur }] }` — depth 0 (far, still) … 1 (near, moves with the camera); `blur` is depth of field in px |
 | `foreground` | `{ layers }` drawn in front of the puppets |
 | `bgAlpha`, `fgAlpha`, `fxAlpha`, `dim` | keys `{ t, a }`: fade the scene in, fade the particles, darken the scene behind the puppet |
-| `puppet` or `actors` | one puppet, or several `[{ id, src, x, y, scale, seed, wind, path, xray, rim, mouth, alpha, t0, t1, fade, edges, oval, forms, candles, ignite }]`; x / y place the canvas centre; the first-listed is drawn first. `rim`: up to two rim lights `[{ from: [x, y], color, width, strength }]`. `mouth: "shapes"` switches between mouth pictures instead of the continuous mouth. Masks and transformations: below |
+| `puppet` or `actors` | one puppet, or several `[{ id, src, x, y, scale, seed, wind, path, xray, rim, mouth, alpha, t0, t1, fade, edges, oval, clip, forms, candles, ignite }]`; x / y place the canvas centre; the first-listed is drawn first. `rim`: up to two rim lights `[{ from: [x, y], color, width, strength }]`. `mouth: "shapes"` switches between mouth pictures instead of the continuous mouth. Masks and transformations: below |
 | `head` / `tracks` | keys for the main puppet / per actor id (below) |
 | `camera` | keys `{ t, zoom, x, y, rot, ease }` |
 | `captions` | `{ bottom, size }` as fractions of the height |
@@ -84,6 +84,7 @@ spoken (`cue`) and wrapped at phrase breaks (`comic/wrap.js`). Camera keys can n
   is thrown out from her head (`ring`: its seconds, `false` for none). There is never a cross-fade: one rig or the other, never both half there.
   After the swap the wings grow out from their root over `unfold` s (0: there at once — use 0 for a dense rig whose wings tear when scaled),
   the eyes on the wings open one after another over `eyes: [start, seconds]`, the third eye over `third: [start, seconds]`.
+- `clip: [x, y, w, h]` (in the film's frame, at camera zoom 1): the actor is only seen inside that box — a cell of a grid.
 - `candles: [[x, y], …]` (wick tips on the rig's canvas) and `ignite: [t0, t1]`: flames lit one after another, riding on the halo as it floats.
 
 ## Head keys

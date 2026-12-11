@@ -1,0 +1,444 @@
+{
+ "seconds": 41.0,
+ "events": [
+  {
+   "at": 0.0,
+   "kind": "impact",
+   "gain": 0.8,
+   "len": 2.0,
+   "seed": 11
+  },
+  {
+   "at": 0.15,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 1900,
+   "seed": 100
+  },
+  {
+   "at": 0.2625,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 2060,
+   "seed": 101
+  },
+  {
+   "at": 0.375,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 2220,
+   "seed": 102
+  },
+  {
+   "at": 0.48750000000000004,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 2380,
+   "seed": 103
+  },
+  {
+   "at": 0.6,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 2540,
+   "seed": 104
+  },
+  {
+   "at": 0.7125,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 2700,
+   "seed": 105
+  },
+  {
+   "at": 0.8250000000000001,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 2860,
+   "seed": 106
+  },
+  {
+   "at": 0.9375,
+   "kind": "tick",
+   "gain": 0.26,
+   "freq": 3020,
+   "seed": 107
+  },
+  {
+   "at": 1.0,
+   "kind": "riser",
+   "gain": 0.4,
+   "len": 0.5,
+   "seed": 110
+  },
+  {
+   "at": 1.5,
+   "kind": "impact",
+   "gain": 1.0,
+   "len": 1.8,
+   "seed": 111
+  },
+  {
+   "at": 1.5,
+   "kind": "glitch",
+   "gain": 0.3,
+   "seed": 112
+  },
+  {
+   "at": 1.52,
+   "kind": "whoosh",
+   "gain": 0.45,
+   "len": 0.6,
+   "up": true,
+   "seed": 12
+  },
+  {
+   "at": 1.95,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 2600,
+   "seed": 20
+  },
+  {
+   "at": 2.02,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 2690,
+   "seed": 21
+  },
+  {
+   "at": 2.09,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 2780,
+   "seed": 22
+  },
+  {
+   "at": 2.16,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 2870,
+   "seed": 23
+  },
+  {
+   "at": 2.23,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 2960,
+   "seed": 24
+  },
+  {
+   "at": 2.3,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 3050,
+   "seed": 25
+  },
+  {
+   "at": 2.37,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 3140,
+   "seed": 26
+  },
+  {
+   "at": 2.44,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 3230,
+   "seed": 27
+  },
+  {
+   "at": 2.51,
+   "kind": "tick",
+   "gain": 0.12,
+   "freq": 3320,
+   "seed": 28
+  },
+  {
+   "at": 2.62,
+   "kind": "riser",
+   "gain": 0.35,
+   "len": 0.28,
+   "seed": 13
+  },
+  {
+   "at": 2.9,
+   "kind": "impact",
+   "gain": 0.75,
+   "len": 1.4,
+   "seed": 14
+  },
+  {
+   "at": 2.9,
+   "kind": "glitch",
+   "gain": 0.25,
+   "seed": 15
+  },
+  {
+   "at": 4.18,
+   "kind": "whoosh",
+   "gain": 0.45,
+   "len": 0.5,
+   "up": false,
+   "seed": 16
+  },
+  {
+   "at": 5.0,
+   "kind": "tick",
+   "gain": 0.22,
+   "freq": 3200,
+   "seed": 30
+  },
+  {
+   "at": 7.0,
+   "kind": "tick",
+   "gain": 0.22,
+   "freq": 3200,
+   "seed": 31
+  },
+  {
+   "at": 9.0,
+   "kind": "tick",
+   "gain": 0.22,
+   "freq": 3200,
+   "seed": 32
+  },
+  {
+   "at": 11.0,
+   "kind": "tick",
+   "gain": 0.22,
+   "freq": 3200,
+   "seed": 33
+  },
+  {
+   "at": 13.0,
+   "kind": "shutter",
+   "gain": 0.4,
+   "seed": 40
+  },
+  {
+   "at": 13.0,
+   "kind": "glitch",
+   "gain": 0.2,
+   "seed": 41
+  },
+  {
+   "at": 14.1,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 50
+  },
+  {
+   "at": 14.299999999999999,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 51
+  },
+  {
+   "at": 14.5,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 52
+  },
+  {
+   "at": 14.7,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 53
+  },
+  {
+   "at": 14.9,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 54
+  },
+  {
+   "at": 15.1,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 55
+  },
+  {
+   "at": 15.3,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 56
+  },
+  {
+   "at": 15.5,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 57
+  },
+  {
+   "at": 15.7,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 58
+  },
+  {
+   "at": 15.9,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 59
+  },
+  {
+   "at": 16.1,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 60
+  },
+  {
+   "at": 16.3,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 61
+  },
+  {
+   "at": 16.5,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 62
+  },
+  {
+   "at": 16.7,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 63
+  },
+  {
+   "at": 16.9,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 64
+  },
+  {
+   "at": 17.1,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 65
+  },
+  {
+   "at": 17.3,
+   "kind": "tick",
+   "gain": 0.08,
+   "freq": 1800,
+   "seed": 66
+  },
+  {
+   "at": 17.55,
+   "kind": "impact",
+   "gain": 0.4,
+   "len": 1.2,
+   "seed": 60
+  },
+  {
+   "at": 19.58,
+   "kind": "whoosh",
+   "gain": 0.4,
+   "len": 0.5,
+   "up": false,
+   "seed": 61
+  },
+  {
+   "at": 21.599999999999998,
+   "kind": "tick",
+   "gain": 0.3,
+   "freq": 1500,
+   "seed": 70
+  },
+  {
+   "at": 22.119999999999997,
+   "kind": "tick",
+   "gain": 0.3,
+   "freq": 1700,
+   "seed": 71
+  },
+  {
+   "at": 22.639999999999997,
+   "kind": "tick",
+   "gain": 0.3,
+   "freq": 1900,
+   "seed": 72
+  },
+  {
+   "at": 23.16,
+   "kind": "tick",
+   "gain": 0.3,
+   "freq": 2100,
+   "seed": 73
+  },
+  {
+   "at": 23.68,
+   "kind": "tick",
+   "gain": 0.3,
+   "freq": 2300,
+   "seed": 74
+  },
+  {
+   "at": 24.2,
+   "kind": "tick",
+   "gain": 0.3,
+   "freq": 2500,
+   "seed": 75
+  },
+  {
+   "at": 23.7,
+   "kind": "riser",
+   "gain": 0.55,
+   "len": 1.7,
+   "seed": 80
+  },
+  {
+   "at": 25.4,
+   "kind": "impact",
+   "gain": 1.0,
+   "len": 2.6,
+   "seed": 81
+  },
+  {
+   "at": 25.45,
+   "kind": "whoosh",
+   "gain": 0.5,
+   "len": 1.2,
+   "up": true,
+   "seed": 82
+  },
+  {
+   "at": 31.6,
+   "kind": "shutter",
+   "gain": 0.4,
+   "seed": 90
+  },
+  {
+   "at": 31.6,
+   "kind": "glitch",
+   "gain": 0.25,
+   "seed": 91
+  },
+  {
+   "at": 36.8,
+   "kind": "impact",
+   "gain": 0.6,
+   "len": 2.6,
+   "seed": 92
+  }
+ ]
+}
