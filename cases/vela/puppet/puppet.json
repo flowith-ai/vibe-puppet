@@ -51,7 +51,11 @@
     "wide": 0.89,
     "aspect": 0.87
    }
-  ]
+  ],
+  "corners": {
+   "closed": 979,
+   "open": 17
+  }
  },
  "parts": [
   {

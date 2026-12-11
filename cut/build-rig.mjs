@@ -4,6 +4,7 @@
 import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
+import { mouthCorners } from './mouth-corners.mjs';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: build-rig.mjs <puppetDir>'); process.exit(1); }
@@ -206,4 +207,5 @@ const rig = {
   parts,
 };
 fs.writeFileSync(path.join(dir, 'puppet.json'), JSON.stringify(rig, null, 1));
+if (mouthChoice) { const c = await mouthCorners(dir); if (c) console.error(`  mouth corners: closed y ${c.closed}, open ${c.open} into its picture`); }
 console.log(`puppet.json: ${parts.length} parts, canvas ${W}x${H}, visemes ${parts.filter(p => p.viseme).map(p => p.viseme).join('')}`);

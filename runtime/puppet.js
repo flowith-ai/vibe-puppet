@@ -92,7 +92,7 @@ export class Puppet extends Container {
       for (const it of this.items) if (it.p.viseme !== undefined) it.m.visible = false;
     } else if (closed && pick) {
       const c = closed.p, o = pick.p;
-      this.mouth = { closed, open: pick, cx: c.x + c.w / 2, line: c.y + c.h * 0.5, wClosed: c.w, ow: o.w, oh: o.h, ocx: o.x + o.w / 2, otop: o.y };
+      this.mouth = { closed, open: pick, cx: c.x + c.w / 2, line: c.y + c.h * 0.5, wClosed: c.w, ow: o.w, oh: o.h, ocx: o.x + o.w / 2, otop: o.y, corners: data.mouth?.corners };
       for (const it of this.items) if (it.p.viseme !== undefined && it !== closed && it !== pick) it.m.visible = false;
     }
     this.happy = this.items.find(i => i.p.role === 'eyesHappy');
@@ -212,7 +212,9 @@ export class Puppet extends Container {
             it.m.alpha = ss(0.05, 0.11, op); it.m.visible = it.m.alpha > 0.01;
             const w = (M.wClosed * 0.92 + (M.ow - M.wClosed * 0.92) * Math.sqrt(op)) * (fm >= 0 ? 1 + 0.06 * fm : 1 + 0.3 * fm);
             const h = M.oh * Math.max(0.16, op) * (fm < 0 ? 1 - 0.22 * fm : 1 - 0.12 * fm);
-            mo = [w / M.ow, h / M.oh, M.line - h * 0.12];
+            // hang the open mouth from the closed mouth's corners (they drop a little as it opens), so a smile opens
+            // where it is; without measured corners, from just above the middle of the closed mouth
+            mo = [w / M.ow, h / M.oh, M.corners ? M.corners.closed + h * 0.06 - M.corners.open * (h / M.oh) : M.line - h * 0.12];
           } else continue;
         }
       }
