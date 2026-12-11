@@ -25,7 +25,7 @@ Lines without audio timing get an estimate from their length, so a draft plays b
 | `canvas` | the Flowith canvas voices and stunts are made on |
 | `voice` | `{ style, start, gap, voices: [card] }` — `style` is how it is said; `voices` reuses a voice from an earlier take |
 | `voiceDir` | folder for this film's voice (default `voice`) |
-| `lines` | `[{ text, say?, actor?, lipsync?, hideCaption? }]` — `say` is spoken when it differs from the caption; `lipsync: false` for a voice-over with the mouth shut. `voice/say.mjs` gives each line a `visemes` file `{ keys, rate, open, form }`: the continuous mouth track (opening and lip form, 100 per second) |
+| `lines` | `[{ text, say?, actor?, lipsync?, hideCaption?, mouthScale? }]` — `say` is spoken when it differs from the caption; `lipsync: false` for a voice-over with the mouth shut; `mouthScale` (default 1) scales how wide the mouth opens, for a calm line on a rig whose drawn open mouth is wide. `voice/say.mjs` gives each line a `visemes` file `{ keys, rate, open, form }`: the continuous mouth track (opening and lip form, 100 per second) |
 | `background` | `{ color, layers: [{ src, depth, scale, blur }] }` — depth 0 (far, still) … 1 (near, moves with the camera); `blur` is depth of field in px |
 | `foreground` | `{ layers }` drawn in front of the puppets |
 | `bgAlpha`, `fgAlpha`, `fxAlpha`, `dim` | keys `{ t, a }`: fade the scene in, fade the particles, darken the scene behind the puppet |

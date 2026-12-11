@@ -33,7 +33,7 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
    The model's parts then only supply what is hidden until the rig moves. `layers.json` `{ "z": { "wings": 1.5, "halo": -1 } }` restacks
    parts the character wears differently (wings draped over the back hair, a halo that passes behind the head).
    **The gate**: `npm run audit -- cases/<n> [--rig puppet]` must print `PASS rest: 0 of … cells` (no 64 px cell of the frozen rig more than 10
-   off `master.png`), and its 20-pose sheet, eye sequence and owner map (`cases/<n>/out/audit-<rig>/`) are looked at at 1:1 before a film is made.
+   off `master.png`), and its seam map (`seams-face.jpg`: the rig half a pixel off, as films draw it), 20-pose sheet, eye sequence and owner map (`cases/<n>/out/audit-<rig>/`) are looked at at 1:1 before a film is made.
    A rig that fails is not handed over: fix the part (recut, `--redo`), never the threshold.
    Face parts sharper and cheaper: after the whole-picture cut, `node cut/cut.mjs cases/<n>/puppet --face-crop` cuts the face parts again from a
    box around the face at 1K (`--redo face_base` for the face itself).

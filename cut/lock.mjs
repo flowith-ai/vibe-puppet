@@ -632,6 +632,76 @@ export function lockRest(raw, m, W, H, order, { log = console.error, tau = 6, fi
       P[o][p * 4 + 3] = 255; write(p, o, 1); made++;
     }
     if (made) log(`  rest lock: ${made} px see-through inside the figure made solid`); }
+  // no seam along an edge: under the edge of a part that covers another at rest, the part below goes on for UNDER px,
+  // opaque, in the colour it shows next to it. The still does not change (the cover is opaque there), but a film draws
+  // the rig at a fractional scale and offset, where the cover's edge pixel is sampled half see-through: if the part
+  // below ended exactly there (or had other colours there), the background showed as a thin line, around a patch of
+  // face or a mouth. tools/audit.mjs renders the rig half a pixel off to find these
+  // With solid only: a rig whose parts hardly move against each other (a hero pose, still hair). Where a head turns,
+  // the cover moves away by more than UNDER and what was carried on shows as a band the picture does not have
+  { const UNDER = solid ? 2 : 0, vis = new Int8Array(N).fill(-1); let n = 0;
+    for (let p = 0; p < N && UNDER; p++) for (let k = L - 1; k >= 0; k--) if (effA(k, p) > 0.5) { vis[p] = k; break; }
+    const free = order.map((_, k) => !fix[k] && k !== iIr && !fl[k]);
+    for (let q = 0; q < N && UNDER; q++) {
+      const j = vis[q]; if (j <= 0) continue;
+      const x = q % W, y = (q / W) | 0;
+      // the nearest pixel around where a lower part shows
+      let best = -1, bd = 99;
+      for (let dy = -UNDER; dy <= UNDER; dy++) for (let dx = -UNDER; dx <= UNDER; dx++) {
+        const d = dx * dx + dy * dy; if (!d || d >= bd || d > UNDER * UNDER + 1) continue;
+        const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+        const p = Y * W + X, k = vis[p]; if (k < 0 || k >= j || !free[k]) continue;
+        best = p; bd = d;
+      }
+      if (best < 0) continue;
+      const k = vis[best], i = q * 4, b = best * 4;
+      const far = u => Math.max(Math.abs(P[u][i] - P[k][b]), Math.abs(P[u][i + 1] - P[k][b + 1]), Math.abs(P[u][i + 2] - P[k][b + 2])) > 24;
+      // that part, and whatever lies between it and the cover here (a dress drawn black under a patch of face): from
+      // the top down, each hidden entirely at rest by the parts over it is made the colour shown next to it
+      for (let u = k; u < j; u++) {
+        let tu = 1; for (let w = u + 1; w < L; w++) tu *= 1 - effA(w, q);
+        if (tu > 0.02) continue;
+        if (u === k) { if (P[k][i + 3] >= 250 && !far(k)) continue; for (let c = 0; c < 3; c++) P[k][i + c] = P[k][b + c]; P[k][i + 3] = 255; n++; }
+        else if (free[u] && P[u][i + 3] > 5 && far(u)) { for (let c = 0; c < 3; c++) P[u][i + c] = P[k][b + c]; n++; }
+      }
+    }
+    if (n) log(`  rest lock: ${n} px carried on under the edges of the parts over them (no seam at a fractional offset)`);
+    // the same under a part that half covers: what the model painted black where nothing was meant to show (a dress
+    // under the face) was made up for by a lighter colour on the part over it. At a fractional offset that balance
+    // breaks and the black shows as cracks. It becomes the picture's colour, and the part over it is solved again so
+    // the still stays the same (never the face's clean skin: it is meant to differ from the picture under hair)
+    let nb = 0;
+    for (let q = 0; q < N && solid; q++) {
+      const i = q * 4; if (Math.max(m[i], m[i + 1], m[i + 2]) < 90) continue;
+      // from the top: the parts that half cover, down to the first that covers (u)
+      let t = 1, u = -1, j = -1, wj = 0;
+      for (let k = L - 1; k >= 0; k--) {
+        const a = effA(k, q); if (a <= 0.02) continue;
+        if (a >= 0.9) { u = k; break; }
+        if (free[k] && t * a > wj) { j = k; wj = t * a; }   // the half cover that weighs most takes up the change
+        t *= 1 - a;
+      }
+      if (u < 0 || j < 0 || t < 0.02 || t > 0.98 || !free[u] || skin[u]) continue;
+      if (Math.max(P[u][i], P[u][i + 1], P[u][i + 2]) > 40) continue;
+      const wu = t * effA(u, q), c3 = [0, 1, 2].map(c => P[j][i + c] - wu * (m[i + c] - P[u][i + c]) / wj);
+      if (c3.some(v => v < -3 || v > 258)) continue;
+      for (let c = 0; c < 3; c++) { P[u][i + c] = m[i + c]; P[j][i + c] = clamp(Math.round(c3[c]), 0, 255); } nb++;
+    }
+    if (nb) log(`  rest lock: ${nb} px of black under a part that half covers it made the picture's colour`);
+    // last, pixel for pixel: wherever the still is still off the picture (a sliver of the model's white hair left on
+    // the forehead, which no step above took), the top part there is recoloured so that it is not. A 64 px cell's
+    // mean hides a sliver like that; a close-up does not
+    let nf = 0;
+    for (let q = 0; q < N; q++) {
+      const i = q * 4; if (OV.some(o => o && o[i + 3])) continue;
+      comp(q, L, C); if (Math.max(Math.abs(C[0] - m[i]), Math.abs(C[1] - m[i + 1]), Math.abs(C[2] - m[i + 2])) <= 16) continue;
+      let T = -1; for (let k = L - 1; k >= 0; k--) if (effA(k, q) > 0.02) { T = k; break; }
+      if (T < 0 || !free[T]) continue; const a = effA(T, q); if (a < 0.5) continue;
+      comp(q, T, B); const c3 = [0, 1, 2].map(c => (m[i + c] - (1 - a) * B[c]) / a);
+      if (c3.some(v => v < -3 || v > 258)) continue;
+      for (let c = 0; c < 3; c++) P[T][i + c] = clamp(Math.round(c3[c]), 0, 255); nf++;
+    }
+    if (nf) log(`  rest lock: ${nf} px still off the picture recoloured on the part on top`); }
   const over = [];
   for (const [k, n] of order.entries()) if (OV[k]) { let c = 0; for (let p = 0; p < N; p++) if (OV[k][p * 4 + 3]) c++; if (c) { raw[`${n}_over`] = OV[k]; over.push(`${n}_over`); log(`  rest lock: ${c} px of ${n} over the parts above it → ${n}_over`); } }
   return { bg, stats, over };

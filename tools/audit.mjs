@@ -20,19 +20,19 @@ const faceBox = clampBox(hx - 1.1 * R, hy - 1.25 * R, 2.2 * R, 2.1 * R);
 const eyeBox = (() => { const l = rig.eyes.l, r = rig.eyes.r, s = rig.eyes.size; return clampBox(l[0] - s * 1.1, l[1] - s * 0.9, r[0] - l[0] + s * 2.2, s * 1.6); })();
 
 // render the given poses (head keys) at 1:1, one still each; returns the PNG paths in order
-async function render(name, poses, { vis } = {}) {
+async function render(name, poses, { vis, shift = 0 } = {}) {
   const K = ['yaw', 'pitch', 'roll', 'brow', 'blink', 'smile', 'wink', 'gx', 'gy', 'body', 'flap', 'halo'];
   const head = poses.flatMap((p, i) => [0.01, 0.99].map(d => ({ t: i + d, ...Object.fromEntries(K.map(k => [k, p[k] || 0])), life: p.life || 0, wind: p.wind || 0, ...(d < 0.5 ? { ease: 'linear' } : {}) })));
-  const film = { fps: 30, width: W, height: H, duration: poses.length, background: { color: '#' + (await bgHex()) }, puppet: { src: RIG, x: W / 2, y: H / 2, scale: 1, seed: 3 }, head, lines: [] };
+  const film = { fps: 30, width: W, height: H, duration: poses.length, background: { color: '#' + (await bgHex()) }, puppet: { src: RIG, x: W / 2 + shift, y: H / 2 + shift, scale: 1, seed: 3 }, head, lines: [] };
   if (vis) {
     const rate = 100, open = [], form = []; poses.forEach(p => { for (let k = 0; k < rate; k++) { open.push(p.o || 0); form.push(p.f || 0); } });
-    fs.writeFileSync(path.join(dir, `.audit-${name}-vis.json`), JSON.stringify({ keys: [{ t: 0, v: 'X' }], rate, open, form }));
-    film.lines = [{ t: 0, text: '', visemes: `.audit-${name}-vis.json`, dur: poses.length, hideCaption: true }];
+    fs.writeFileSync(path.join(dir, `.audit-${RIG}-${name}-vis.json`), JSON.stringify({ keys: [{ t: 0, v: 'X' }], rate, open, form }));
+    film.lines = [{ t: 0, text: '', visemes: `.audit-${RIG}-${name}-vis.json`, dur: poses.length, hideCaption: true }];
   }
-  const fp = path.join(dir, `.audit-${name}.json`); fs.writeFileSync(fp, JSON.stringify(film));
+  const fp = path.join(dir, `.audit-${RIG}-${name}.json`); fs.writeFileSync(fp, JSON.stringify(film));
   const one = i => new Promise((res, rej) => execFile('node', ['film/render.mjs', fp, path.join(out, `${name}.mp4`), '--still', String(i + (poses[i].life ? 0.3 : 0.5))], { maxBuffer: 1e7 }, (e, so) => e ? rej(e) : res(so.trim().split('\n').pop())));
   const files = []; for (let i = 0; i < poses.length; i += 4) files.push(...await Promise.all(poses.slice(i, i + 4).map((_, k) => one(i + k))));
-  for (const f of [fp, path.join(dir, `.audit-${name}-vis.json`)]) fs.rmSync(f, { force: true });
+  for (const f of [fp, path.join(dir, `.audit-${RIG}-${name}-vis.json`)]) fs.rmSync(f, { force: true });
   return files;
 }
 let BG = null;
@@ -63,19 +63,40 @@ const result = { rig: RIG, canvas: [W, H] };
   // a picture painted on a background with its own shading (rays, a vignette): where the rig shows nothing and the
   // picture is within a few levels of the background colour, that is background, not a part the rig lost
   const bgc = (await bgHex()).match(/../g).map(h => parseInt(h, 16)), near = (B, i) => Math.max(Math.abs(B[i] - bgc[0]), Math.abs(B[i + 1] - bgc[1]), Math.abs(B[i + 2] - bgc[2]));
-  let bgSkipped = 0;
+  let bgSkipped = 0, px40 = 0, face40 = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 3, k = ((y / C) | 0) * gw + ((x / C) | 0);
     let e = (Math.abs(A[i] - M[i]) + Math.abs(A[i + 1] - M[i + 1]) + Math.abs(A[i + 2] - M[i + 2])) / 3;
     if (e && near(A, i) <= 2 && near(M, i) <= 16) { e = 0; bgSkipped++; }
     err[k] += e; cnt[k]++;
+    if (Math.max(Math.abs(A[i] - M[i]), Math.abs(A[i + 1] - M[i + 1]), Math.abs(A[i + 2] - M[i + 2])) > 40 && e) { px40++; if (x >= faceBox.left && y >= faceBox.top && x < faceBox.left + faceBox.width && y < faceBox.top + faceBox.height) face40++; }
     const g = (M[i] + M[i + 1] + M[i + 2]) / 9; heat[i] = Math.min(255, g + e * 3); heat[i + 1] = g; heat[i + 2] = g;
   }
   const cells = [...err].map((e, k) => ({ e: e / cnt[k], x: (k % gw) * C, y: ((k / gw) | 0) * C })).sort((a, b) => b.e - a.e);
   await sharp(heat, { raw: { width: W, height: H, channels: 3 } }).resize(Math.min(1360, W)).jpeg({ quality: 85 }).toFile(path.join(out, 'rest-diff.jpg'));
   fs.renameSync(still, path.join(out, 'rest.png'));
-  result.rest = { backgroundPx: bgSkipped, over10: cells.filter(c => c.e > 10).length, over20: cells.filter(c => c.e > 20).length, cells: cells.length, worst: cells.slice(0, 6).map(c => ({ ...c, e: +c.e.toFixed(1) })) };
+  result.rest = { backgroundPx: bgSkipped, px40, face40, over10: cells.filter(c => c.e > 10).length, over20: cells.filter(c => c.e > 20).length, cells: cells.length, worst: cells.slice(0, 6).map(c => ({ ...c, e: +c.e.toFixed(1) })) };
   result.pass = result.rest.over10 === 0;
+}
+// 1b. no seams between the parts: a film draws the rig at a fractional scale and offset, where each part's texture is
+// sampled between its pixels. Rendered half a pixel off, the rig must match the picture sampled the same way (the mean
+// of each 2 × 2): a part that ends exactly under the edge of the part over it lets the background through there, a
+// thin line around a face patch or a mouth that the whole-pixel still above cannot show
+{
+  const [still] = await render('seams', [{}], { shift: 0.5 });
+  const A = await sharp(still).removeAlpha().raw().toBuffer(), M = await sharp(master).removeAlpha().resize(W, H).raw().toBuffer();
+  const T = 20, heat = Buffer.alloc(W * H * 3); let n = 0, face = 0;
+  const inFace = (x, y) => x >= faceBox.left && y >= faceBox.top && x < faceBox.left + faceBox.width && y < faceBox.top + faceBox.height;
+  for (let y = 1; y < H; y++) for (let x = 1; x < W; x++) {
+    const i = (y * W + x) * 3; let e = 0;
+    for (let c = 0; c < 3; c++) { const r = (M[i + c] + M[i - 3 + c] + M[i - W * 3 + c] + M[i - W * 3 - 3 + c]) / 4; e = Math.max(e, Math.abs(A[i + c] - r)); }
+    const g = (M[i] + M[i + 1] + M[i + 2]) / 9; heat[i] = g; heat[i + 1] = Math.min(255, g + (e > T ? 200 : 0)); heat[i + 2] = g;
+    if (e > T) { n++; if (inFace(x, y)) face++; }
+  }
+  await sharp(heat, { raw: { width: W, height: H, channels: 3 } }).extract(faceBox).jpeg({ quality: 88 }).toFile(path.join(out, 'seams-face.jpg'));
+  await sharp(heat, { raw: { width: W, height: H, channels: 3 } }).resize(Math.min(1360, W)).jpeg({ quality: 85 }).toFile(path.join(out, 'seams.jpg'));
+  fs.renameSync(still, path.join(out, 'seams.png'));
+  result.seams = { px: n, face, threshold: T };
 }
 // 2. which part shows each pixel at rest
 {
@@ -112,4 +133,4 @@ if (ONLY !== 'rest') {
 }
 for (const f of fs.readdirSync(out)) if (f.endsWith('.mp4')) fs.rmSync(path.join(out, f));
 console.log(JSON.stringify(result, null, 1));
-console.error(`${result.pass ? 'PASS' : 'FAIL'} rest: ${result.rest.over10} of ${result.rest.cells} cells off by more than 10 → ${out}`);
+console.error(`${result.pass ? 'PASS' : 'FAIL'} rest: ${result.rest.over10} of ${result.rest.cells} cells off by more than 10, ${result.rest.px40} px by more than 40 (${result.rest.face40} on the face); seams half a pixel off: ${result.seams.px} px (${result.seams.face} on the face) → ${out}`);

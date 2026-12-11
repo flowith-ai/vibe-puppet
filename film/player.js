@@ -214,7 +214,9 @@ function visemeAt(t, actorId) {
     for (const k of L.vis) { if (k.t <= lt) v = k.v; else break; }
     let open, form;
     if (L.mouth) { const q = lt * L.mouth.rate, i = Math.floor(q), f = q - i, at = (a, j) => a[Math.min(a.length - 1, Math.max(0, j))] ?? 0;
-      open = at(L.mouth.open, i) * (1 - f) + at(L.mouth.open, i + 1) * f; form = at(L.mouth.form, i) * (1 - f) + at(L.mouth.form, i + 1) * f; }
+      open = at(L.mouth.open, i) * (1 - f) + at(L.mouth.open, i + 1) * f; form = at(L.mouth.form, i) * (1 - f) + at(L.mouth.form, i + 1) * f;
+      // mouthScale: how wide the loudest syllable opens (a calm line on a rig whose drawn open mouth is a wide one)
+      open *= L.mouthScale ?? 1; }
     return { v, line: L, lt, open, form };
   }
   return null;
@@ -236,6 +238,15 @@ async function seek(frame) {
   const cam = film.camera || [];
   const zoom = track(cam, t, 'zoom', 1), cx = track(cam, t, 'x', 0), cy = track(cam, t, 'y', 0), rot = track(cam, t, 'rot', 0);
   world.pivot.set(W / 2 + cx, H / 2 + cy); world.position.set(W / 2, H / 2); world.scale.set(zoom); world.rotation = rot;
+  // the finishing filters work on the screen: Pixi reads filterArea in the world's own coordinates, so a fixed
+  // (0, 0, W, H) moved with the camera and left the bare background as a band at the edge (a camera lowered 40 px
+  // under a dark veil showed a grey strip along the top) and the vignette off centre. Each frame it is the screen
+  if (world.filters?.length) {
+    const c = Math.cos(rot), s = Math.sin(rot), xs = [], ys = [];
+    for (const [X, Y] of [[0, 0], [W, 0], [0, H], [W, H]]) { const dx = (X - W / 2) / zoom, dy = (Y - H / 2) / zoom; xs.push(W / 2 + cx + dx * c + dy * s); ys.push(H / 2 + cy - dx * s + dy * c); }
+    const x0 = Math.floor(Math.min(...xs)) - 1, y0 = Math.floor(Math.min(...ys)) - 1;
+    world.filterArea = new Rectangle(x0, y0, Math.ceil(Math.max(...xs)) + 1 - x0, Math.ceil(Math.max(...ys)) + 1 - y0);
+  }
   dimG.alpha = track(film.dim || [], t, 'a', 0);
   if (flashS) {   // rises over 0.5 s to cover the frame on the swap, holds a moment, falls off over 1.1 s
     let a = 0; for (const F of flashes) { const d = t - F.t, rise = F.rise ?? 0.5, fall = F.fall ?? 1.1; if (d > -rise && d < 0) a = Math.max(a, Math.pow((d + rise) / rise, 2.2)); else if (d >= 0 && d < fall) a = Math.max(a, d < 0.07 ? 1 : Math.pow(1 - (d - 0.07) / (fall - 0.07), 1.6)); }

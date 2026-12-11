@@ -120,7 +120,9 @@ if (LOCK && fs.existsSync(path.join(dir, 'master.png'))) {
   const { data: m } = await sharp(path.join(dir, 'master.png')).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
   const faces = facesFromPicture(raw, m, W, H, midX);
   const restShown = n => !n.includes('@') && n !== 'eyes_closed' && n !== 'eyes_happy' && !(n.startsWith('mouth_') && n !== 'mouth_X');
-  const zOf = n => Z[n] ?? roleOf(n).z + (n === 'irises' ? 0.1 : 0);
+  // the same stack as the rig's below (a third eye sits just over the brows, under the front hair): locked in any
+  // other order, the still is the picture only for the lock, and a strand of the model's hair stays on the forehead
+  const zOf = n => Z[n] ?? (n === 'third_eye' ? (Z.brow ?? roleOf('brow').z) + 0.5 : roleOf(n).z + (n === 'irises' ? 0.1 : 0));
   const order = Object.keys(raw).filter(restShown).sort((a, b) => zOf(a) - zOf(b));
   console.error(`  rest order: ${order.join(' < ')}`);
   lockRest(raw, m, W, H, order, { fixed: faces ? ['eye_whites', 'irises', 'lashes', 'lashes_lower', 'brows', 'mouth_X'] : [], ...(LAYERS.crown ? { float: [] } : {}), solid: !!LAYERS.solid });

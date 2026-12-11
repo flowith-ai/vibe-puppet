@@ -864,7 +864,8 @@
    "text": "Now it's my turn to be your light.",
    "t": 29.6,
    "dur": 2.13,
-   "visemes": "voice-x/02.json"
+   "visemes": "voice-x/02.json",
+   "mouthScale": 0.6
   },
   {
    "text": "",
@@ -888,7 +889,8 @@
    "t": 32.1,
    "dur": 2.13,
    "visemes": "voice-x/02.json",
-   "hideCaption": true
+   "hideCaption": true,
+   "mouthScale": 0.6
   },
   {
    "text": "",
@@ -896,7 +898,8 @@
    "t": 34.5,
    "dur": 2.32,
    "visemes": "voice-x/01.json",
-   "hideCaption": true
+   "hideCaption": true,
+   "mouthScale": 0.6
   }
  ],
  "overlays": [
