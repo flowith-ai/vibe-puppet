@@ -30,6 +30,7 @@ export const DEFAULT_PARAMS = () => ({
   ox: 0, oy: 0,                       // whole-puppet travel in canvas px, for hair inertia only
   flap: 0,                            // wings (rigs that have them): -1 folded … 0 slow breathing … 1 spread high
   haloLift: 0,                        // halo (rigs that have one): extra float in face radii (it flares up when she is happy)
+  outfit: 'base',                     // rigs with outfits (puppet.json "outfits"): which one she wears
 });
 
 export class Puppet extends Container {
@@ -199,6 +200,7 @@ export class Puppet extends Container {
         it.s.scale.set(1 - Math.abs(P.yaw) * 0.08, open ? 1 - bl * 0.9 : 1);
         continue;
       }
+      if (p.outfit) { const on = p.outfit === (P.outfit || 'base'); it.m.visible = on; if (!on) continue; }
       const M = this.mouth;
       let mo = null; // continuous mouth: [scaleX, scaleY, top] for the open shape
       const LS = p.lip ? this.lipState(P) : null;

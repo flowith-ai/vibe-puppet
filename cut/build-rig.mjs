@@ -79,7 +79,9 @@ if (raw.face_base && fs.existsSync(path.join(dir, 'master.png'))) {
   const { data: m } = await sharp(path.join(dir, 'master.png')).ensureAlpha().resize(W, H, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
   const f = raw.face_base = Buffer.from(raw.face_base);
   const cover = new Uint8Array(W * H);
-  for (const [n, d] of Object.entries(raw)) {
+  for (const [n0, d] of Object.entries(raw)) {
+    if (n0.includes('@')) continue; // another outfit's part: not there at rest
+    const n = n0;
     if (n === 'face_base' || n === 'body' || n === 'back_hair' || n === 'wings' || n === 'eyes_closed' || n === 'eyes_happy' || (n.startsWith('mouth_') && n !== 'mouth_X')) continue;
     for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] > 24) cover[p] = 1;
   }
@@ -151,16 +153,24 @@ function roleOf(id) {
   for (const [prefix, role] of ORDER) if (id === prefix || id.startsWith(prefix + '_') || id.startsWith(prefix)) return { role, z: ORDER.findIndex(o => o[0] === prefix) };
   return { role: 'accessory', z: ORDER.length };
 }
+// outfits: a part cut from the same picture in other clothes is "<slot>@<outfit>" (body@wax); the part it replaces
+// belongs to the outfit "base", and the runtime shows one outfit at a time (P.outfit)
+const alt = new Set(parts.filter(p => p.id.includes('@')).map(p => p.id.split('@')[0]));
+for (const p of parts) {
+  const [slot, outfit] = p.id.split('@');
+  if (outfit) Object.assign(p, { slot, outfit }); else if (alt.has(p.id)) Object.assign(p, { slot: p.id, outfit: 'base' });
+}
 for (const p of parts) {
   const { role, z } = roleOf(p.id);
+  const sid = p.slot || p.id;
   p.role = role; p.z = z;
   p.src = `rig/${p.id}.png`;
   p.group = role === 'body' || role === 'wings' ? 'body' : 'head';
   if (p.id.startsWith('mouth_')) p.viseme = p.id.slice(6);
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
   // depth: how much a part moves when the head turns (outline 0, features forward, back hair backward)
-  p.depth = { hair: p.id === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05 }[role] ?? 0;
-  if (role === 'hair') p.physics = { pin: p.id === 'back_hair' ? 0.3 : 0.22, stiffness: p.id === 'back_hair' ? 7 : 10, damping: 0.86, wind: p.id === 'back_hair' ? 5 : 3.5 };
+  p.depth = { hair: sid === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05 }[role] ?? 0;
+  if (role === 'hair') p.physics = { pin: sid === 'back_hair' ? 0.3 : 0.22, stiffness: sid === 'back_hair' ? 7 : 10, damping: 0.86, wind: sid === 'back_hair' ? 5 : 3.5 };
 }
 parts.sort((a, b) => a.z - b.z);
 
@@ -204,6 +214,7 @@ const rig = {
   },
   eyes: { l: center(eyeL), r: center(eyeR), size: eyeL ? Math.max(eyeL.w, eyeL.h) : 60 },
   ...(mouthChoice ? { mouth: mouthChoice } : {}),
+  ...(alt.size ? { outfits: ['base', ...new Set(parts.filter(p => p.outfit && p.outfit !== 'base').map(p => p.outfit))] } : {}),
   parts,
 };
 fs.writeFileSync(path.join(dir, 'puppet.json'), JSON.stringify(rig, null, 1));

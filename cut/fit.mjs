@@ -59,14 +59,23 @@ function edgesOf(d, alphaToo) {
   }
   return e;
 }
-const ME = edgesOf(M, false);
-const DT = (() => { // two-pass chamfer distance transform of the master's edges, capped
+// distance to the nearest edge of a master picture; an outfit's parts (raw/body@wax.png) align to their own master (master@wax.png)
+function dtOf(Mb) {
+  const ME = edgesOf(Mb, false);
   const D = new Float32Array(W * H).fill(1e4);
   for (let p = 0; p < W * H; p++) if (ME[p]) D[p] = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = y * W + x; if (x > 0) D[p] = Math.min(D[p], D[p - 1] + 1); if (y > 0) { D[p] = Math.min(D[p], D[p - W] + 1); if (x > 0) D[p] = Math.min(D[p], D[p - W - 1] + 1.4); if (x < W - 1) D[p] = Math.min(D[p], D[p - W + 1] + 1.4); } }
   for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const p = y * W + x; if (x < W - 1) D[p] = Math.min(D[p], D[p + 1] + 1); if (y < H - 1) { D[p] = Math.min(D[p], D[p + W] + 1); if (x < W - 1) D[p] = Math.min(D[p], D[p + W + 1] + 1.4); if (x > 0) D[p] = Math.min(D[p], D[p + W - 1] + 1.4); } }
   return D;
-})();
+}
+const DTS = { '': dtOf(M) };
+let DT = DTS[''];
+const outfitOf = n => n.includes('@') ? n.split('@')[1] : '';
+async function useMasterOf(n) {
+  const o = outfitOf(n), f = path.join(dir, `master@${o}.png`);
+  if (o && !DTS[o] && fs.existsSync(f)) DTS[o] = dtOf(await load(f));
+  DT = DTS[o] || DTS[''];
+}
 function align(d, R = 32) {
   const e = edgesOf(d, true), pts = [];
   for (let p = 0; p < W * H; p++) if (e[p]) pts.push(p % W, (p / W) | 0);
@@ -162,6 +171,7 @@ function despeck(d) {
 for (const n of names) { const k = despeck(parts[n]); if (k) report[n].specks = k; }
 for (const n of names) {
   if (DRAWN_NEW[n]) continue;
+  await useMasterOf(n);
   const a = align(parts[n]);
   report[n].edgeDist = +a.base.toFixed(2);
   if (a.s < a.base - 0.05 && (a.dx || a.dy)) { parts[n] = shift(parts[n], a.dx, a.dy); report[n].shift = [a.dx, a.dy]; report[n].edgeDist = +a.s.toFixed(2); }
