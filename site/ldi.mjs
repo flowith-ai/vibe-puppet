@@ -44,6 +44,26 @@ function pushPull(V, conf, W, H, C) {
   return V;
 }
 
+// a box blur (three passes ≈ Gaussian) of the repainted pixels only; the picture's own pixels stay as they are
+function smoothHoles(V, hole, W, H, C, r) {
+  const tmp = new Float32Array(V.length), src = new Float32Array(V);
+  const pass = (from, to, horiz) => {
+    const n = horiz ? W : H, lines = horiz ? H : W, acc = new Float64Array(C);
+    for (let l = 0; l < lines; l++) {
+      const at = k => (horiz ? l * W + k : k * W + l) * C;
+      acc.fill(0);
+      for (let k = -r; k <= r; k++) { const q = at(Math.min(n - 1, Math.max(0, k))); for (let c = 0; c < C; c++) acc[c] += from[q + c]; }
+      for (let k = 0; k < n; k++) {
+        const o = at(k); for (let c = 0; c < C; c++) to[o + c] = acc[c] / (2 * r + 1);
+        const qa = at(Math.min(n - 1, k + r + 1)), qr = at(Math.max(0, k - r)); for (let c = 0; c < C; c++) acc[c] += from[qa + c] - from[qr + c];
+      }
+    }
+  };
+  let a = src, b = tmp;
+  for (let i = 0; i < 3; i++) { pass(a, b, true); pass(b, a, false); }
+  for (let p = 0; p < W * H; p++) if (hole[p]) for (let c = 0; c < C; c++) V[p * C + c] = a[p * C + c];
+}
+
 export async function backLayers(picFile, depthFile, outPrefix, { layers = 3, step = 0.06, margin = 0.025, grow = 3 } = {}) {
   const { data: pic, info } = await sharp(picFile).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, N = W * H;
@@ -85,6 +105,7 @@ export async function backLayers(picFile, depthFile, outPrefix, { layers = 3, st
     const V = new Float32Array(N * 4), conf = new Float32Array(N);
     for (let p = 0; p < N; p++) { V[p * 4] = pic[p * 3]; V[p * 4 + 1] = pic[p * 3 + 1]; V[p * 4 + 2] = pic[p * 3 + 2]; V[p * 4 + 3] = d[p]; conf[p] = hole[p] ? 0 : 1; }
     pushPull(V, conf, W, H, 4);
+    smoothHoles(V, hole, W, H, 4, 6);   // push-pull leaves faint blocks; soften the repainted part only
     const rgb = Buffer.alloc(N * 3), dd = Buffer.alloc(N);
     let n = 0;
     for (let p = 0; p < N; p++) {

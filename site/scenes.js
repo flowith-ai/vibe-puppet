@@ -175,10 +175,10 @@ export async function buildHero(S, base, src, mode) {
     // little; scrolling zooms toward her face
     const k0 = eio(clamp(it / 1.4, 0, 1)), [px, py] = c.pointer;
     const idle = [Math.sin(t * 0.31) * 0.035, Math.sin(t * 0.23 + 1) * 0.025];
-    const zoom = 1 + 0.8 * e;
+    const zoom = 1 + 0.9 * e;
     camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(FOV / 2)) / zoom)); camera.updateProjectionMatrix();
     const io = wide ? [1.3, 0.5, 2.4, 0.6] : [0.55, 0.35, 1.5, 0.25];   // where the intro starts (aside, above, back) and looks
-    camera.position.set(px * 0.12 + idle[0] - (1 - k0) * io[0], -py * 0.08 + idle[1] + (1 - k0) * io[1], -0.6 * e + (1 - k0) * io[2] + ok * 0.35);
+    camera.position.set(px * 0.12 + idle[0] - (1 - k0) * io[0], -py * 0.08 + idle[1] + (1 - k0) * io[1], -0.22 * e + (1 - k0) * io[2] + ok * 0.35);
     camera.lookAt((1 - k0) * io[3], faceY * e, -Dp);
     const pxu = c.Hpx / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     // the light: on the pointer's line of sight, at most DL away, and always a little in front of what is there

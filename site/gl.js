@@ -46,8 +46,10 @@ float hash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx
 void main() {
   float d = dAt(vUv, 0.0);
   float a = 1.0;
+  // slices: soft where they start, and the one below runs on, opaque, under that soft edge (were both soft
+  // there, the layers behind would show through the seam)
   if (uSlice.x > 0.0) a *= smoothstep(uSlice.x - 0.008, uSlice.x + 0.008, d);
-  if (uSlice.y < 1.0) a *= 1.0 - smoothstep(uSlice.y - 0.008, uSlice.y + 0.008, d);
+  if (uSlice.y < 1.0) a *= step(d, uSlice.y + 0.012);
   if (uEdge.y > 0.0) a *= smoothstep(uEdge.x, uEdge.y, abs(vUv.x - 0.5));
   if (uUseMask > 0.5) a *= texture(uMask, vUv).a;
   a *= smoothstep(uReveal - 0.012, uReveal + 0.012, d);               // nearest first
@@ -61,7 +63,8 @@ void main() {
   float bias = uDof * abs(distOf(d) - uFocus) / max(uFocus, 0.001);
   vec3 albedo = texture(uMap, vUv, min(bias, 4.0)).rgb;
   vec3 col = albedo * uAmbient;
-  if (uLightK > 0.0) {
+  float recv = smoothstep(0.07, 0.2, d);   // the sky is at infinity: the light neither reaches it nor shades it
+  if (uLightK > 0.0 && recv > 0.0) {
     vec3 P = posAt(vUv, 0.0);
     // normals from a softened depth map, so edges catch the light as a rim instead of a seam
     vec2 e = uTexel * 5.0;
@@ -78,8 +81,9 @@ void main() {
     if (uShadow > 0.5) {
       // from a little off the surface (no self-shadowing), with a fixed offset (noise reads as grain on lit things)
       vec3 P0 = P + N * 0.18;
+      float j = 0.5 + 0.6 * (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5);   // a little interleaved jitter: no bands
       for (int i = 0; i < SHADOW_STEPS; i++) {
-        float s = (float(i) + 0.5) / float(SHADOW_STEPS);
+        float s = (float(i) + j) / float(SHADOW_STEPS);
         vec3 Q = mix(P0, uLightPos, 0.03 + s * 0.94);
         float dq = -Q.z;
         vec2 quv = (Q.xy / dq - uOffset) / uFrame + 0.5;
@@ -96,7 +100,7 @@ void main() {
       }
     }
     float sh = 1.0 - occ * 0.88;
-    col += albedo * uLightColor * (uLightK * diff * att * sh) + uLightColor * (uSpec * spec * att * sh);
+    col += recv * (albedo * uLightColor * (uLightK * diff * att * sh) + uLightColor * (uSpec * spec * att * sh));
   }
   float l2 = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l2), col, uSat) * uTint * uBright;
