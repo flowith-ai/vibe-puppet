@@ -14,9 +14,9 @@ fs.mkdirSync(outDir, { recursive: true });
 
 // Draw order and roles. A part file may be "brows" (both sides) or "brow_l"/"brow_r".
 const ORDER = [
-  ['back_hair', 'hair'], ['body', 'body'], ['face_base', 'face'],
+  ['wings', 'wings'], ['back_hair', 'hair'], ['body', 'body'], ['face_base', 'face'],
   ['eye_white', 'eyeWhite'], ['iris', 'iris'], ['lash', 'lash'], ['eyes_closed', 'eyesClosed'], ['eyes_happy', 'eyesHappy'],
-  ['brow', 'brow'], ['mouth', 'mouth'], ['front_hair', 'hair'], ['accessory', 'accessory'],
+  ['brow', 'brow'], ['mouth', 'mouth'], ['front_hair', 'hair'], ['halo', 'halo'], ['accessory', 'accessory'],
 ];
 const SPLIT = { eye_whites: 'eye_white', irises: 'iris', lashes: 'lash', brows: 'brow', eyes_closed: 'eyes_closed', eyes_happy: 'eyes_happy' };
 
@@ -80,7 +80,7 @@ if (raw.face_base && fs.existsSync(path.join(dir, 'master.png'))) {
   const f = raw.face_base = Buffer.from(raw.face_base);
   const cover = new Uint8Array(W * H);
   for (const [n, d] of Object.entries(raw)) {
-    if (n === 'face_base' || n === 'body' || n === 'back_hair' || n === 'eyes_closed' || n === 'eyes_happy' || (n.startsWith('mouth_') && n !== 'mouth_X')) continue;
+    if (n === 'face_base' || n === 'body' || n === 'back_hair' || n === 'wings' || n === 'eyes_closed' || n === 'eyes_happy' || (n.startsWith('mouth_') && n !== 'mouth_X')) continue;
     for (let p = 0; p < W * H; p++) if (d[p * 4 + 3] > 24) cover[p] = 1;
   }
   // grow the covered areas a little, and keep off the face's own outline
@@ -155,11 +155,11 @@ for (const p of parts) {
   const { role, z } = roleOf(p.id);
   p.role = role; p.z = z;
   p.src = `rig/${p.id}.png`;
-  p.group = role === 'body' ? 'body' : 'head';
+  p.group = role === 'body' || role === 'wings' ? 'body' : 'head';
   if (p.id.startsWith('mouth_')) p.viseme = p.id.slice(6);
   if (/_l$/.test(p.id)) p.side = 'l'; if (/_r$/.test(p.id)) p.side = 'r';
   // depth: how much a part moves when the head turns (outline 0, features forward, back hair backward)
-  p.depth = { hair: p.id === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0 }[role] ?? 0;
+  p.depth = { hair: p.id === 'back_hair' ? -0.1 : 0.3, face: 0, eyeWhite: 0.3, iris: 0.34, lash: 0.32, eyesClosed: 0.32, eyesHappy: 0.32, brow: 0.36, mouth: 0.28, accessory: 0.2, body: 0, wings: 0, halo: -0.05 }[role] ?? 0;
   if (role === 'hair') p.physics = { pin: p.id === 'back_hair' ? 0.3 : 0.22, stiffness: p.id === 'back_hair' ? 7 : 10, damping: 0.86, wind: p.id === 'back_hair' ? 5 : 3.5 };
 }
 parts.sort((a, b) => a.z - b.z);

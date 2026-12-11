@@ -28,6 +28,8 @@ export const DEFAULT_PARAMS = () => ({
   wink: 0,                            // -1 left eye shut … 1 right eye shut
   bounce: 0,                          // vertical body offset in canvas px (jumps, nods)
   ox: 0, oy: 0,                       // whole-puppet travel in canvas px, for hair inertia only
+  flap: 0,                            // wings (rigs that have them): -1 folded … 0 slow breathing … 1 spread high
+  haloLift: 0,                        // halo (rigs that have one): extra float in face radii (it flares up when she is happy)
 });
 
 export class Puppet extends Container {
@@ -45,8 +47,8 @@ export class Puppet extends Container {
         const it = { p, s, rigid: true, rest: [p.x + p.w * 0.5, p.y + p.h * s.anchor.y] };
         this.addChild(s); this.items.push(it);
       } else {
-        const isHair = p.role === 'hair';
-        const vx = isHair ? 12 : p.lip ? 16 : 8, vy = isHair ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
+        const isHair = p.role === 'hair', soft = isHair || p.role === 'wings';
+        const vx = soft ? 14 : p.lip ? 16 : 8, vy = soft ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
         const m = new MeshPlane({ texture: t, verticesX: vx, verticesY: vy });
         m.autoResize = false;
         const pos = m.geometry.positions;
@@ -223,8 +225,17 @@ export class Puppet extends Container {
       const r = it.rest, o = it.out;
       const st = this.sim.get(p.id);
       const browDy = p.role === 'brow' ? -P.brow * this.data.eyes.size * 0.22 : 0;
+      // wings open and close slowly about their root between the shoulder blades; a halo floats
+      const R = this.data.pivots.faceRadius;
+      const wing = p.role === 'wings' ? { rx: this.data.pivots.head[0], ry: this.data.pivots.neck[1] + R * 0.5, half: p.w / 2,
+        a: 0.03 * Math.sin(T * 2 * Math.PI / 4.8) + P.breath * 0.012 + 0.16 * (P.flap || 0) } : null;
+      const haloDy = p.role === 'halo' ? -R * (0.035 * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
-        let x = r[i], y = r[i + 1] + browDy;
+        let x = r[i], y = r[i + 1] + browDy + haloDy;
+        if (wing) {
+          const dx = x - wing.rx, dy = y - wing.ry, side = Math.sign(dx), t = -side * wing.a * Math.pow(clamp(Math.abs(dx) / wing.half, 0, 1), 0.7);
+          x = wing.rx + dx * Math.cos(t) - dy * Math.sin(t); y = wing.ry + dx * Math.sin(t) + dy * Math.cos(t);
+        }
         if (mo) { x = M.ocx + (x - M.ocx) * mo[0]; y = mo[2] + (y - M.otop) * mo[1]; }
         if (LS) [x, y] = this.lipPoint(LS, p.lip, x, y, v, it);
         if (jaw && y > M.line) y += jaw * clamp((y - M.line) / (this.data.pivots.faceRadius * 0.25), 0, 1);

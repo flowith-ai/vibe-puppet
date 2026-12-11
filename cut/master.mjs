@@ -29,7 +29,7 @@ await Promise.all(Array.from({ length: n }, async (_, k) => {
   const r = await cw(['image', prompt, '--model', MODEL, '--ratio', '2:3', '--size', SIZE, '--title', `${name} · master ${i + 1}`, ...C]);
   const c = r?.cards?.[0];
   if (!c?.card || c.status === 'failed') { console.error(`  ✗ candidate ${i + 1}: ${JSON.stringify(r).slice(0, 300)}`); return; }
-  log.candidates[i] = { card: c.card, credits: c.credits }; save();
+  log.candidates[i] = { card: c.card, credits: c.credits, prompt: log.prompt, look: log.look }; save();   // per candidate: runs with different prompts share the sheet
   const tmp = path.join(dir, '.dl', c.card); fs.mkdirSync(tmp, { recursive: true });
   for (let a = 1; a <= 4; a++) {
     await cw(['save', c.card, '--out', tmp, ...C], { quiet: true }).catch(() => {});

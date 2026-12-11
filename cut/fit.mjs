@@ -248,7 +248,7 @@ for (const n of names) {
 }
 
 // recompose with open eyes and closed mouth, compare with the master where the rig draws
-const ORDER = ['back_hair', 'body', 'face_base', 'eye_whites', 'irises', 'lashes', 'brows', 'mouth_X', 'front_hair'];
+const ORDER = ['wings', 'back_hair', 'body', 'face_base', 'eye_whites', 'irises', 'lashes', 'brows', 'mouth_X', 'front_hair', 'halo'];
 const comp = Buffer.alloc(W * H * 4);
 for (const n of ORDER) {
   const d = parts[n]; if (!d) continue;

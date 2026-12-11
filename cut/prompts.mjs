@@ -25,6 +25,21 @@ export const PARTS = {
   front_hair: `Keep only the hair in front of the face: the bangs, the side locks and any strands falling in front of the shoulders, with hair accessories. Remove the face, the back hair, the body and everything else. ${KEEP}`,
 };
 
+// Optional parts for characters that have them (cut.mjs --extra wings,halo): each gets its own layer and its own motion
+// (wings open and close slowly about their root, a halo floats and changes colour with the mood), and the other
+// parts are told to leave it out.
+export const EXTRA = {
+  wings: { what: 'the wings', prompt: `Keep only the wings behind the character: remove the person, the head, the hair, the clothes, any halo and everything else. Paint in the parts of the wings hidden behind the body and the hair so every wing is complete, with the wing roots meeting at the middle of the upper back. ${KEEP}` },
+  halo: { what: 'the floating halo above the head', prompt: `Keep only the floating halo above the head, with any flame or light inside it. Remove the person, the hair, the wings and everything else. Paint in any part of the halo hidden behind the hair. ${KEEP}` },
+};
+// the base parts with the extras taken out of them
+export function partsWith(extras = []) {
+  const ex = extras.filter(e => EXTRA[e]);
+  if (!ex.length) return PARTS;
+  const also = ` Also remove ${ex.map(e => EXTRA[e].what).join(' and ')}: they are separate parts.`;
+  return { ...Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, v + also])), ...Object.fromEntries(ex.map(e => [e, EXTRA[e].prompt])) };
+}
+
 // scene: an empty background split into depth layers for parallax
 export const SCENE = desc => `${desc}. Empty scene with no people or characters, vertical 9:16 composition, cinematic lighting, rich depth with a clear foreground, middle ground and far background, high detail.`;
 export const SCENE_LAYERS = {

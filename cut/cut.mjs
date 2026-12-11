@@ -3,12 +3,13 @@
 //   node cut/cut.mjs <puppetDir> --prompt "an original anime girl, silver bob, …"   (make the master first)
 //   node cut/cut.mjs <puppetDir> --image my-character.png                           (cut your own picture)
 //   options: --model <id> (default gemini-nano-banana-3) --size 1K|2K --canvas <ref|url> --only a,b --concurrency 4
+//            --extra wings,halo (parts of their own for wings and a floating halo; remembered in cut-log.json)
 // Then: node cut/fit.mjs <puppetDir> && node cut/build-rig.mjs <puppetDir>
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
 import { cw } from './cw.mjs';
-import { MASTER, PARTS } from './prompts.mjs';
+import { MASTER, partsWith } from './prompts.mjs';
 
 const argv = process.argv.slice(2);
 const dir = argv[0];
@@ -71,6 +72,8 @@ console.error(`master ${log.cards.master.card}`);
 // parts, a few at a time
 // --redo a,b: make those parts again (e.g. after looking at qa.png)
 for (const p of opt('redo')?.split(',') || []) { delete log.cards[p]; fs.rmSync(path.join(dir, 'raw', p + '.png'), { force: true }); }
+if (opt('extra')) { log.extras = opt('extra').split(','); saveLog(); }
+const PARTS = partsWith(log.extras);
 const todo = Object.keys(PARTS).filter(p => (!only || only.includes(p)) && !fs.existsSync(path.join(dir, 'raw', p + '.png')));
 let next = 0;
 async function worker() {
