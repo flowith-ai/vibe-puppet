@@ -68,6 +68,9 @@ if (framesDir) {
 const base = path.dirname(filmPath);
 const ainputs = [], filters = [];
 const T0 = from / FPS;
+// every input is padded with silence to the film's length: amix in ffmpeg 9 sometimes ends the whole mix when an
+// early input ends, and -shortest would then cut the picture (or the tail would go silent)
+const PAD = ((to - from + 1) / FPS + 0.5).toFixed(3);
 function place(src, filmStart, { volume = 1, film = true, offset = 0, len = null } = {}) {
   const parts = film ? TM.pieces(filmStart) : [{ from: offset, to: len !== null ? offset + len : null, at: filmStart }];
   for (const p of parts) {
@@ -75,7 +78,7 @@ function place(src, filmStart, { volume = 1, film = true, offset = 0, len = null
     if (p.to !== null && p.from + skip >= p.to) continue;
     ainputs.push(path.join(base, src)); const k = ainputs.length;
     const trim = `atrim=start=${(p.from + skip).toFixed(3)}${p.to !== null ? `:end=${p.to.toFixed(3)}` : ''}`;
-    filters.push(`[${k}:a]${trim},asetpts=PTS-STARTPTS,adelay=${Math.max(0, Math.round((p.at - T0) * 1000))}:all=1,volume=${volume}[a${k}]`);
+    filters.push(`[${k}:a]${trim},asetpts=PTS-STARTPTS,adelay=${Math.max(0, Math.round((p.at - T0) * 1000))}:all=1,volume=${volume},apad=whole_dur=${PAD}[a${k}]`);
   }
 }
 if (film.voiceTrack) place(film.voiceTrack.src, film.voiceTrack.t, { volume: film.voiceTrack.volume ?? 1 });
@@ -90,7 +93,7 @@ let musicK = null;
 if (film.music) {
   const M = film.music, at = Math.max(0, (M.at || 0) - T0), skip = (M.start || 0) + Math.max(0, T0 - (M.at || 0));
   ainputs.push(path.join(base, M.src)); const k = ainputs.length;
-  filters.push(`[${k}:a]atrim=start=${skip},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=${M.fadeIn ?? (M.at ? 1.2 : 0.01)},adelay=${Math.round(at * 1000)}:all=1,volume=${M.volume ?? 0.3},afade=t=out:st=${Math.max(0, (to - from) / FPS - 1.5)}:d=1.5[a${k}]`);
+  filters.push(`[${k}:a]atrim=start=${skip},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=${M.fadeIn ?? (M.at ? 1.2 : 0.01)},adelay=${Math.round(at * 1000)}:all=1,volume=${M.volume ?? 0.3},afade=t=out:st=${Math.max(0, (to - from) / FPS - 1.5)}:d=1.5,apad=whole_dur=${PAD}[a${k}]`);
   musicK = k;
 }
 const ff = ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-i', '-'];

@@ -59,6 +59,11 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
    a locked part that owns the picture's grey background shows it as boxes and specks on any other film background; this takes it back out.
    Look at the 1:1 sheet zoomed on each one, on the film's own background.
    Turn the head only as far as the 1:1 sheets stay whole (a dense picture tears past ±0.35: set `limits.yaw`).
+   Then look at the jaw and the sides of the neck in the turned poses at 2×: a second jaw line, a pale sliver of hair down the neck, a piece
+   of collar moving with the hair, a light wedge under the chin. `"neckFollow": { "y": [jaw, collar], "half": 170, "fall": 90 }` in
+   `puppet.json` turns the neck with the head from the jaw (canvas y) down to nothing at the collar; `node cut/underlay.mjs
+   cases/<n>/puppet --box x,y,w,h --trim 16 --shade` (a box around the face and neck) takes the jaw line and collar out of the front
+   hair, gives the hair behind it the picture's strands and the hidden neck the shadow under the chin. The audit must still pass.
 5. Scene: `node cut/scene.mjs cases/<n>/scene --prompt "<place>"` → far / room / near layers.
 
 ## Talking film (the VTuber template)
@@ -108,6 +113,8 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
 
 ## Before you hand over
 
-`ffmpeg -i out.mp4 -af ebur128=peak=true -f null -` ≈ −14 LUFS, true peak ≤ −1; `ffmpeg -v error -i out.mp4 -f null -` prints nothing; a contact sheet
+`ffmpeg -i out.mp4 -af ebur128=peak=true -f null -` ≈ −14 LUFS, true peak ≤ −1; `ffmpeg -v error -i out.mp4 -f null -` prints nothing; the
+length (`ffprobe -show_entries format=duration`) is the film's, and `-af silencedetect=n=-45dB:d=0.6` finds no gap where a sound should play
+(both mixers pad every input to the film's length: ffmpeg 9's `amix` can otherwise end the mix early and cut the film); a contact sheet
 (`ffmpeg -i out.mp4 -vf "fps=1/2,scale=150:-1,tile=12x2" -frames:v 1 sheet.png`) looked at; `npm test` passes after code changes;
 every rig in it passes `npm run audit`.

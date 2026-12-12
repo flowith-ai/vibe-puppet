@@ -64,7 +64,11 @@ export class Puppet extends Container {
         this.addChild(s); this.items.push(it);
       } else {
         const isHair = p.role === 'hair' && !!p.physics, soft = p.role === 'hair' || p.role === 'wings' || p.role === 'wingEye' || !!p.glow, warpFace = p.role === 'face' && data.faceDepth;
-        const vx = soft || warpFace ? 14 : p.lip ? 16 : 8, vy = soft || warpFace ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
+        // data.neckFollow: the body's grid is dense down its length (a row every 32 px), so its neck can bend with the
+        // head over the few dozen pixels between the jaw and the collar
+        const neckBody = p.role === 'body' && data.neckFollow;
+        const vx = soft || warpFace || neckBody ? (neckBody ? 16 : 14) : p.lip ? 16 : 8,
+          vy = neckBody ? Math.max(8, Math.ceil(p.h / 32)) : soft || warpFace ? 16 : p.lip === 'inner' ? 8 : p.lip ? 6 : 8;
         const m = new MeshPlane({ texture: t, verticesX: vx, verticesY: vy });
         m.autoResize = false;
         const pos = m.geometry.positions;
@@ -359,6 +363,7 @@ export class Puppet extends Container {
       const flu = p.flutter && kd > 0 ? (() => { const tb = (T + dph) % 5.5, burst = tb < 0.66 ? 0.1 * Math.pow(Math.sin(tb * Math.PI / 0.22), 2) * Math.sin(Math.PI * tb / 0.66) : 0;
         return { rx: p.flutter.root[0], top: p.flutter.top, bot: p.flutter.bottom, s: kd * (0.025 * Math.sin(T * 2 * Math.PI / 2.3 + dph) + burst) }; })() : null;
       const haloDy = p.role === 'halo' && !p.still ? -R * (0.035 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
+      const neckBody = p.role === 'body' && this.data.neckFollow;
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy + haloDy;
         if (te !== null) x = p.x + p.w / 2 + (x - p.x - p.w / 2) * Math.max(0.04, te);
@@ -386,6 +391,14 @@ export class Puppet extends Container {
           y = pyn + ax * Math.sin(g) + ay * Math.cos(g) + st.oy * w * 0.6;
         }
         let [wx, wy] = this.warp(x, y, it.dv ? it.dv[v] : p.depth, p.group, P);
+        // data.neckFollow { y: [full, none], half, fall }: the neck turns with the head under the jaw and not at all at
+        // the collar (canvas y), within half (± px of the neck pivot), fading out over fall px beside it. A neck that
+        // stayed with the body while the jaw turned showed its own outline past the jaw and a wedge of the skin under it
+        if (neckBody) {
+          const NF = this.data.neckFollow, [y0, y1] = NF.y, nx = this.data.pivots.neck[0];
+          const w = ss3((y1 - r[i + 1]) / (y1 - y0)) * clamp(1 - (Math.abs(r[i] - nx) - NF.half) / NF.fall, 0, 1);
+          if (w > 0) { const [hx, hy] = this.warp(x, y, 0, 'head', P); wx += (hx - wx) * w; wy += (hy - wy) * w; }
+        }
         // long hair (data.hangHair): below the chin it hangs from the shoulders, so a turn of the head moves its
         // ends less (the strands over the chest and arms stay with the body instead of sliding over it)
         if (this.data.hangHair && p.role === 'hair') {

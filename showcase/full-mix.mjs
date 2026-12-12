@@ -69,11 +69,13 @@ parts.forEach((p, i) => {
   inputs.push('-i', path.join(dir, p.src));
   const fi = p.fi ?? (p.bed ? (p.at < 0.01 ? 0.05 : 0.5) : 0.02), fo = p.fo ?? (p.bed ? 0.7 : 0.08);
   filters.push(`[${i}:a]atrim=start=${p.offset}:end=${p.offset + p.len},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,` +
-    `afade=t=in:st=0:d=${fi},afade=t=out:st=${Math.max(0, p.len - fo)}:d=${fo},adelay=${Math.round(p.at * 1000)}:all=1,volume=${p.volume}[a${i}]`);
+    `afade=t=in:st=0:d=${fi},afade=t=out:st=${Math.max(0, p.len - fo)}:d=${fo},adelay=${Math.round(p.at * 1000)}:all=1,volume=${p.volume},apad=whole_dur=${END + 0.5}[a${i}]`);
   labels.push(`[a${i}]`);
 });
 inputs.push('-i', sfxWav);
-filters.push(`[${parts.length}:a]aformat=sample_rates=48000:channel_layouts=stereo[sfx]`);
+// every part runs to the end (silence after it): with parts ending early, amix sometimes ended the whole mix with
+// the first of them (the same command: 35 s one run, 142 s the next)
+filters.push(`[${parts.length}:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur=${END + 0.5}[sfx]`);
 if (PLAN.bgm) {
   // the score under it all, pressed down while anything else sounds (voices, effects, a case's own track)
   const beds = parts.map((p, i) => p.bed ? `[a${i}]` : null).filter(Boolean), fg = parts.map((p, i) => p.bed ? null : `[a${i}]`).filter(Boolean);
@@ -85,6 +87,8 @@ if (PLAN.bgm) {
 filters.push(`${labels.join('')}[sfx]amix=inputs=${labels.length + 1}:normalize=0:dropout_transition=0,atrim=end=${END},afade=t=out:st=${END - 1.2}:d=1.2[mix]`);
 const raw = out.replace(/\.wav$/, '.raw.wav');
 execFileSync('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', filters.join(';'), '-map', '[mix]', '-ar', '48000', raw]);
+const got = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', raw], { encoding: 'utf8' }));
+if (Math.abs(got - END) > 0.25) throw new Error(`the mix is ${got.toFixed(2)} s, the film ${END.toFixed(2)} s`);
 const m = execFileSync('sh', ['-c', `ffmpeg -hide_banner -i "${raw}" -af loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p'`], { encoding: 'utf8' });
 const j = JSON.parse(m);
 execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-af', `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,aresample=192000,alimiter=limit=0.7:attack=2:release=60:level=false,aresample=48000`, out]); // a true-peak guard: the cases' own tracks are already loud
