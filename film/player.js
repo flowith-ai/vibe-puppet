@@ -224,7 +224,12 @@ function visemeAt(t, actorId) {
 }
 const capEl = document.createElement('div'); capEl.className = 'cap'; overlay.appendChild(capEl);
 const cap = film.captions || {};
+// captions: { bottom, size, inset (each side, a fraction of the width: keep clear of a phone app's buttons) };
+// a line's sub: the same line in a second language, smaller, under it
 Object.assign(capEl.style, { bottom: (cap.bottom ?? 0.12) * H + 'px', fontSize: (cap.size || 0.034) * H + 'px' });
+if (cap.inset !== undefined) capEl.style.left = capEl.style.right = cap.inset * 100 + '%';
+const capSub = document.createElement('span'); capSub.className = 'sub';
+if (cap.subSize) capSub.style.fontSize = cap.subSize * H + 'px';
 const ovEls = (film.overlays || []).map(o => { const d = document.createElement('div'); d.innerHTML = o.html; d.style.cssText = `position:absolute;inset:0;${o.css || ''}`; overlay.appendChild(d); return { o, d }; });
 
 // ---------- seek ----------
@@ -300,6 +305,7 @@ async function seek(frame) {
   // captions
   const vm = (film.lines || []).find(L => t >= L.t && t <= L.t + L.dur + 0.15);
   capEl.textContent = vm && !vm.hideCaption ? vm.text : '';
+  if (vm && !vm.hideCaption && vm.sub) { capSub.textContent = vm.sub; capEl.appendChild(capSub); }
   capEl.style.opacity = vm ? 1 : 0;
   for (const { o, d } of ovEls) {
     const on = t >= o.t0 && t < o.t1;

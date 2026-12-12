@@ -104,9 +104,10 @@ export function particleTexture(kind) {
 
 // spec: { kind: 'bokeh'|'sparkle'|'dust'|'rain'|'petal', count, colors: ['#fff'], size: [min, max] px,
 //         speed: [vx, vy] px/s, spread: 0..1 (speed variety), twinkle: Hz, alpha: [min, max], seed, blend: 'add'|'normal' }
+//         t: [t0, t1] (any kind): when they are there (they fade in and out over 0.6 s at its ends)
 // kind 'moth': a picture's own moth (src: a sprite, the player loads it) rising out of an area: [x, y, w, h] (film px),
-//   each one living life: [min, max] s, fading in and out, beating its wings (flap: beats/s) and drifting; t: [t0, t1]
-//   when they fly (they fade in and out at its ends). Each comes back from another spot of the area
+//   each one living life: [min, max] s, fading in and out, beating its wings (flap: beats/s) and drifting.
+//   Each comes back from another spot of the area
 export class Particles extends Container {
   constructor(spec, W, H) {
     super();
@@ -126,10 +127,11 @@ export class Particles extends Container {
     }
   }
   at(t) {
-    const { W, H } = this, m = 80;
+    const { W, H } = this, m = 80, [t0, t1] = this.spec.t || [-1e9, 1e9];
+    const win = Math.max(0, Math.min(1, (t - t0) / 0.6, (t1 - t) / 0.6));   // spec.t: [t0, t1], any kind: fades in and out at its ends
+    this.visible = win > 0;
     if (this.spec.kind === 'moth') {
-      const [ax, ay, aw, ah] = this.spec.area || [0, H * 0.6, W, H * 0.4], [t0, t1] = this.spec.t || [-1e9, 1e9];
-      const win = Math.max(0, Math.min(1, (t - t0) / 0.6, (t1 - t) / 0.6)), fr = v => v - Math.floor(v);
+      const [ax, ay, aw, ah] = this.spec.area || [0, H * 0.6, W, H * 0.4], fr = v => v - Math.floor(v);
       for (const q of this.p) {
         const c = t / q.life + q.off, n = Math.floor(c), u = c - n, age = u * q.life;
         const x0 = ax + fr(Math.sin(n * 12.9898 + q.i * 78.233) * 43758.5453) * aw, y0 = ay + fr(Math.sin(n * 39.346 + q.i * 11.135) * 24634.634) * ah;
@@ -143,7 +145,7 @@ export class Particles extends Container {
     for (const q of this.p) {
       const x = q.x0 + q.vx * t + Math.sin(t * 0.7 + q.ph) * q.sway, y = q.y0 + q.vy * t;
       q.s.position.set(((x % (W + 2 * m)) + (W + 2 * m)) % (W + 2 * m) - m, ((y % (H + 2 * m)) + (H + 2 * m)) % (H + 2 * m) - m);
-      q.s.alpha = q.a * (this.spec.twinkle === 0 ? 1 : 0.55 + 0.45 * Math.sin(t * q.tw * 6.283 + q.ph));
+      q.s.alpha = q.a * win * (this.spec.twinkle === 0 ? 1 : 0.55 + 0.45 * Math.sin(t * q.tw * 6.283 + q.ph));
       if (this.spec.kind === 'petal' || this.spec.kind === 'sparkle') q.s.rotation = q.rot * t + q.ph;
     }
   }

@@ -66,9 +66,15 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
 1. Copy `cases/vela/film.json` (stream: chat overlays, LIVE badge) or `cases/shen/film.json` (radio, music coming in). Write lines that sound like a person
    talking — short, with a turn in them, no slogans. `voice.style` says how (mood, pace, where to smile).
 2. `node voice/say.mjs cases/<n>/film.json` — must print `segments` = `lines`. Then `node tools/voice-check.mjs cases/<n>/film.json`: every line must pass
-   (whisper hears what the caption says). A line that fails: rephrase it or redo the take.
+   (whisper hears what the caption says; `--lang en` for English lines). A line that fails: rephrase it or redo the take. If the words are all
+   there but split into the wrong lines (lines with pauses of their own), set `voice.breaks: [s, …]` (where the lines part, seconds into
+   `script.wav`; whisper-cli `-ml 1` gives the word times) and run `say.mjs` again: no new take is paid for.
 3. Stills first (`node film/render.mjs … --still 3.2`), then the film. Music: `node tools/music.mjs cases/<n>/film.json --seconds 30 --prompt "…" --out music/bed.wav`,
    `"music": { "src", "volume", "duck": 4 }` so the voice sits on top.
+   Two languages: a line's `sub` is its caption in the other one (smaller, under it; `\n` breaks a line where it should); lines from several
+   takes go in as `sfx` slices of each `script.wav` (`offset`, `len`) with that take's `visemes` (`cases/candela/vertical.json`: a vertical
+   demo, a Chinese and English stream, then the transformation). For phones (9:16): `captions.inset` keeps them clear of the app's buttons (0.12 each side), nothing in the bottom
+   20 % or the top 180 px. Particles of any kind take `t: [t0, t1]` (embers only after a transformation).
 4. Lip-sync check if anything looks off: render a locked-off copy (`cases/vela/lipsync-test.json`) and `node tools/lipsync-score.mjs out.mp4 --box x,y,w,h` —
    correlation above 0.8, no open mouth in silence.
 

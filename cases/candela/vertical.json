@@ -1,0 +1,1347 @@
+{
+ "title": "Candela · vertical demo",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "duration": 56.91,
+ "background": {
+  "color": "#0b0706",
+  "layers": [
+   {
+    "src": "stream/bg.jpg",
+    "depth": 0.04,
+    "scale": 1.15
+   }
+  ]
+ },
+ "dimColor": "#180906",
+ "dim": [
+  {
+   "t": 0,
+   "a": 1
+  },
+  {
+   "t": 2.4,
+   "a": 1
+  },
+  {
+   "t": 2.4099999999999997,
+   "a": 0,
+   "ease": "linear"
+  },
+  {
+   "t": 43.0,
+   "a": 0
+  },
+  {
+   "t": 43.01,
+   "a": 1,
+   "ease": "linear"
+  }
+ ],
+ "actors": [
+  {
+   "id": "tease",
+   "src": "puppet-climax",
+   "x": 540,
+   "y": 1040,
+   "scale": 0.6,
+   "seed": 4,
+   "t0": 0,
+   "t1": 2.4,
+   "edges": 0.05,
+   "path": [
+    {
+     "t": 0,
+     "s": 0.6
+    },
+    {
+     "t": 2.4,
+     "s": 0.625,
+     "ease": "linear"
+    }
+   ]
+  },
+  {
+   "id": "main",
+   "src": "puppet",
+   "x": 540,
+   "y": 1000,
+   "scale": 0.44,
+   "seed": 6,
+   "t0": 2.4,
+   "rim": [
+    {
+     "from": [
+      0.9,
+      -0.5
+     ],
+     "color": "#ffb36b",
+     "width": 8,
+     "strength": 0.6
+    },
+    {
+     "from": [
+      -0.8,
+      -0.7
+     ],
+     "color": "#ffd27a",
+     "width": 6,
+     "strength": 0.4
+    }
+   ],
+   "candles": [
+    [
+     805,
+     260
+    ],
+    [
+     1013,
+     200
+    ],
+    [
+     1256,
+     160
+    ],
+    [
+     1500,
+     160
+    ],
+    [
+     1932,
+     255
+    ],
+    [
+     1735,
+     410
+    ]
+   ],
+   "ignite": [
+    39.205,
+    41.805
+   ],
+   "forms": [
+    {
+     "src": "puppet-climax",
+     "t": 43.01,
+     "fx": "ignite",
+     "edges": 0.05,
+     "unfold": 0,
+     "eyes": [
+      1.2,
+      1.8
+     ],
+     "third": [
+      3.0,
+      0.8
+     ]
+    }
+   ]
+  }
+ ],
+ "tracks": {
+  "tease": [
+   {
+    "t": 0,
+    "life": 1,
+    "wingEyes": 0,
+    "thirdEye": 0,
+    "blink": 0,
+    "flap": 0.2
+   },
+   {
+    "t": 0.3,
+    "wingEyes": 0
+   },
+   {
+    "t": 1.3,
+    "wingEyes": 1,
+    "ease": "linear"
+   },
+   {
+    "t": 1.3,
+    "thirdEye": 0
+   },
+   {
+    "t": 1.7,
+    "thirdEye": 1,
+    "ease": "out"
+   }
+  ],
+  "main": [
+   {
+    "t": 0,
+    "life": 1,
+    "yaw": 0,
+    "pitch": 0,
+    "roll": 0,
+    "gx": 0,
+    "gy": 0,
+    "smile": 0,
+    "brow": 0,
+    "blink": 1,
+    "body": 0,
+    "wink": 0
+   },
+   {
+    "t": 3.9,
+    "blink": 1
+   },
+   {
+    "t": 4.35,
+    "blink": 0,
+    "ease": "out"
+   },
+   {
+    "t": 4.4,
+    "smile": 0
+   },
+   {
+    "t": 5.2,
+    "smile": 0.25,
+    "ease": "inOut"
+   },
+   {
+    "t": 6.2,
+    "roll": 0
+   },
+   {
+    "t": 7.0,
+    "roll": 0.05,
+    "smile": 0.35,
+    "brow": 0.15,
+    "ease": "inOut"
+   },
+   {
+    "t": 10.0,
+    "roll": 0.02,
+    "brow": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 11.1,
+    "gx": 0,
+    "gy": 0,
+    "smile": 0.3
+   },
+   {
+    "t": 11.5,
+    "gx": -0.5,
+    "gy": 0.3,
+    "ease": "inOut"
+   },
+   {
+    "t": 12.6,
+    "gx": 0,
+    "gy": 0,
+    "smile": 0.42,
+    "ease": "inOut"
+   },
+   {
+    "t": 14.0,
+    "smile": 0.35,
+    "ease": "inOut"
+   },
+   {
+    "t": 14.58,
+    "yaw": 0,
+    "roll": 0.02,
+    "gx": 0,
+    "gy": 0
+   },
+   {
+    "t": 15.379999999999999,
+    "yaw": 0.24,
+    "pitch": 0.08,
+    "roll": -0.04,
+    "gx": 0.7,
+    "gy": 0.5,
+    "smile": 0.25,
+    "ease": "inOut"
+   },
+   {
+    "t": 17.48,
+    "yaw": -0.12,
+    "pitch": 0.02,
+    "roll": 0.02,
+    "gx": 0.2,
+    "gy": 0.1,
+    "smile": 0.45,
+    "ease": "inOut"
+   },
+   {
+    "t": 18.78,
+    "yaw": 0.06,
+    "gx": 0,
+    "gy": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 20.055,
+    "yaw": 0,
+    "pitch": 0,
+    "roll": 0
+   },
+   {
+    "t": 20.755,
+    "yaw": -0.2,
+    "pitch": -0.1,
+    "roll": 0.04,
+    "gx": -0.6,
+    "gy": -0.7,
+    "brow": 0.2,
+    "smile": 0.3,
+    "ease": "inOut"
+   },
+   {
+    "t": 23.455,
+    "yaw": -0.12,
+    "gx": -0.4,
+    "gy": -0.5,
+    "ease": "inOut"
+   },
+   {
+    "t": 24.044999999999998,
+    "yaw": 0,
+    "pitch": 0,
+    "roll": 0,
+    "gx": 0,
+    "gy": 0,
+    "brow": 0
+   },
+   {
+    "t": 24.744999999999997,
+    "yaw": 0.12,
+    "gx": 0.45,
+    "gy": -0.55,
+    "smile": 0.35,
+    "ease": "inOut"
+   },
+   {
+    "t": 25.944999999999997,
+    "gx": 0,
+    "gy": 0,
+    "yaw": 0.04,
+    "smile": 0.45,
+    "ease": "inOut"
+   },
+   {
+    "t": 28.305,
+    "body": 0,
+    "yaw": 0
+   },
+   {
+    "t": 29.305,
+    "body": 0.035,
+    "ease": "inOut"
+   },
+   {
+    "t": 30.404999999999998,
+    "body": -0.035,
+    "ease": "inOut"
+   },
+   {
+    "t": 31.404999999999998,
+    "body": 0.02,
+    "ease": "inOut"
+   },
+   {
+    "t": 32.205,
+    "body": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 33.105,
+    "wink": 0,
+    "smile": 0.3
+   },
+   {
+    "t": 33.355,
+    "wink": 1,
+    "smile": 0.4,
+    "ease": "inOut"
+   },
+   {
+    "t": 33.905,
+    "wink": 1
+   },
+   {
+    "t": 34.254999999999995,
+    "wink": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 34.835,
+    "smile": 0.4,
+    "roll": 0
+   },
+   {
+    "t": 35.435,
+    "smile": 0.85,
+    "roll": -0.05,
+    "ease": "out"
+   },
+   {
+    "t": 37.23500000000001,
+    "smile": 0.2,
+    "roll": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 41.91,
+    "pitch": 0.06,
+    "ease": "inOut"
+   },
+   {
+    "t": 42.61,
+    "pitch": 0.1,
+    "blink": 0,
+    "smile": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 42.96,
+    "blink": 1,
+    "ease": "inOut"
+   },
+   {
+    "t": 43.01,
+    "pitch": 0,
+    "blink": 1
+   },
+   {
+    "t": 43.91,
+    "blink": 1
+   },
+   {
+    "t": 44.309999999999995,
+    "blink": 0,
+    "ease": "inOut"
+   },
+   {
+    "t": 47.01,
+    "smile": 0
+   },
+   {
+    "t": 48.01,
+    "smile": 0.15,
+    "ease": "inOut"
+   },
+   {
+    "t": 51.14,
+    "flap": 0
+   },
+   {
+    "t": 52.339999999999996,
+    "flap": 0.25,
+    "ease": "inOut"
+   },
+   {
+    "t": 56.91,
+    "flap": 0.08,
+    "ease": "inOut"
+   }
+  ]
+ },
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1.0,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "t": 2.39,
+   "zoom": 1.06,
+   "x": 0,
+   "y": 0,
+   "ease": "linear"
+  },
+  {
+   "t": 2.4,
+   "zoom": 3.4,
+   "x": 165.4,
+   "y": -742.9,
+   "ease": "inOut"
+  },
+  {
+   "t": 3.4,
+   "zoom": 3.45,
+   "x": 165.4,
+   "y": -739.1,
+   "ease": "inOut"
+  },
+  {
+   "t": 5.0,
+   "zoom": 2.15,
+   "x": 10.6,
+   "y": -384.3,
+   "ease": "inOut"
+  },
+  {
+   "t": 6.3,
+   "zoom": 1.55,
+   "x": 5.3,
+   "y": -201.1,
+   "ease": "inOut"
+  },
+  {
+   "t": 13.6,
+   "zoom": 1.62,
+   "x": 5.3,
+   "y": -201.1,
+   "ease": "inOut"
+  },
+  {
+   "t": 14.68,
+   "zoom": 2.8,
+   "x": 48.4,
+   "y": -349.7,
+   "ease": "inOut"
+  },
+  {
+   "t": 18.98,
+   "zoom": 2.95,
+   "x": 52.8,
+   "y": -348.9,
+   "ease": "inOut"
+  },
+  {
+   "t": 19.855,
+   "zoom": 2.0,
+   "x": -73.0,
+   "y": -401.7,
+   "ease": "inOut"
+  },
+  {
+   "t": 23.455,
+   "zoom": 2.08,
+   "x": -74.8,
+   "y": -410.8,
+   "ease": "inOut"
+  },
+  {
+   "t": 23.945,
+   "zoom": 1.8,
+   "x": 88.0,
+   "y": -432.1,
+   "ease": "inOut"
+  },
+  {
+   "t": 27.445,
+   "zoom": 1.88,
+   "x": 88.0,
+   "y": -441.6,
+   "ease": "inOut"
+  },
+  {
+   "t": 28.005,
+   "zoom": 1.9,
+   "x": 26.4,
+   "y": 642.6,
+   "ease": "inOut"
+  },
+  {
+   "t": 31.505,
+   "zoom": 1.95,
+   "x": 26.4,
+   "y": 636.3,
+   "ease": "inOut"
+  },
+  {
+   "t": 32.805,
+   "zoom": 2.15,
+   "x": 10.6,
+   "y": -344.2,
+   "ease": "inOut"
+  },
+  {
+   "t": 34.105,
+   "zoom": 2.2,
+   "x": 10.6,
+   "y": -344.7,
+   "ease": "inOut"
+  },
+  {
+   "t": 35.235,
+   "zoom": 1.6,
+   "x": 5.3,
+   "y": -201.1,
+   "ease": "inOut"
+  },
+  {
+   "t": 39.205,
+   "zoom": 1.85,
+   "x": 10.6,
+   "y": -525.5,
+   "ease": "inOut"
+  },
+  {
+   "t": 42.81,
+   "zoom": 2.05,
+   "x": 10.6,
+   "y": -521.9,
+   "ease": "inOut"
+  },
+  {
+   "t": 43.0,
+   "zoom": 2.05,
+   "x": 10.6,
+   "y": -521.9,
+   "ease": "linear"
+  },
+  {
+   "t": 43.01,
+   "zoom": 1.45,
+   "x": 10,
+   "y": -250,
+   "ease": "linear"
+  },
+  {
+   "t": 47.11,
+   "zoom": 0.8,
+   "x": 10,
+   "y": -40,
+   "ease": "out"
+  },
+  {
+   "t": 56.91,
+   "zoom": 0.84,
+   "x": 10,
+   "y": -50,
+   "ease": "inOut"
+  }
+ ],
+ "fx": {
+  "grade": {
+   "contrast": 1.05,
+   "saturation": 1.05,
+   "gamma": 1
+  },
+  "bloom": {
+   "threshold": 0.92,
+   "strength": 0.45,
+   "blur": 10
+  },
+  "vignette": 0.35,
+  "grain": 0.025,
+  "particles": [
+   {
+    "kind": "bokeh",
+    "count": 16,
+    "colors": [
+     "#ff9a3c",
+     "#ffcf80",
+     "#ffb36b"
+    ],
+    "size": [
+     40,
+     120
+    ],
+    "speed": [
+     3,
+     -10
+    ],
+    "alpha": [
+     0.08,
+     0.2
+    ],
+    "layer": "back",
+    "seed": 6
+   },
+   {
+    "kind": "sparkle",
+    "count": 60,
+    "colors": [
+     "#ffb347",
+     "#ff8a2a",
+     "#ffd27a"
+    ],
+    "size": [
+     6,
+     18
+    ],
+    "speed": [
+     0,
+     -60
+    ],
+    "spread": 0.6,
+    "alpha": [
+     0.4,
+     0.95
+    ],
+    "sway": 18,
+    "layer": "front",
+    "seed": 5,
+    "t": [
+     43.21,
+     57.91
+    ]
+   },
+   {
+    "kind": "sparkle",
+    "count": 40,
+    "colors": [
+     "#ffb347",
+     "#ffd27a"
+    ],
+    "size": [
+     6,
+     16
+    ],
+    "speed": [
+     0,
+     -50
+    ],
+    "spread": 0.6,
+    "alpha": [
+     0.4,
+     0.9
+    ],
+    "sway": 16,
+    "layer": "front",
+    "seed": 3,
+    "t": [
+     -1,
+     2.4
+    ]
+   },
+   {
+    "kind": "moth",
+    "src": "x/fire-moth.png",
+    "layer": "front",
+    "count": 10,
+    "area": [
+     250,
+     1300,
+     580,
+     420
+    ],
+    "speed": [
+     0,
+     -110
+    ],
+    "spread": 0.6,
+    "size": [
+     34,
+     60
+    ],
+    "life": [
+     2.0,
+     3.2
+    ],
+    "flap": 2.6,
+    "alpha": [
+     0.75,
+     1
+    ],
+    "sway": 22,
+    "seed": 7,
+    "t": [
+     0.2,
+     2.4
+    ]
+   },
+   {
+    "kind": "moth",
+    "src": "x/fire-moth.png",
+    "layer": "front",
+    "count": 16,
+    "area": [
+     240,
+     1250,
+     600,
+     520
+    ],
+    "speed": [
+     0,
+     -100
+    ],
+    "spread": 0.6,
+    "size": [
+     36,
+     66
+    ],
+    "life": [
+     2.6,
+     4.8
+    ],
+    "flap": 2.6,
+    "alpha": [
+     0.75,
+     1
+    ],
+    "sway": 22,
+    "seed": 9,
+    "t": [
+     44.01,
+     57.91
+    ]
+   }
+  ]
+ },
+ "captions": {
+  "bottom": 0.215,
+  "size": 0.0215,
+  "subSize": 0.015,
+  "inset": 0.12
+ },
+ "lines": [
+  {
+   "text": "晚上好。蜡烛我先点一支，\n剩下的，等你们来。",
+   "sub": "Good evening. I'll light one candle first —\nthe rest wait for you.",
+   "t": 5.8,
+   "dur": 5.05,
+   "visemes": "voice-stream/01.json"
+  },
+  {
+   "text": "Hello, LA. You're up late too, hm?",
+   "sub": "洛杉矶的朋友，你也还没睡呀？",
+   "t": 11.6,
+   "dur": 2.58,
+   "visemes": "voice-vert/01.json"
+  },
+  {
+   "text": "这个？里面关着一只飞蛾。它不想出来。",
+   "sub": "This? There's a moth inside.\nIt doesn't want to come out.",
+   "t": 15.18,
+   "dur": 4.11,
+   "visemes": "voice-stream/02.json"
+  },
+  {
+   "text": "它啊，每晚都来，就停在那儿。",
+   "sub": "That one comes every night, and stays right there.",
+   "t": 20.455,
+   "dur": 3.09,
+   "visemes": "voice-stream/03.json"
+  },
+  {
+   "text": "Relax. This fire only burns\nwhat I let it.",
+   "sub": "放心，这火只烧我允许它烧的。",
+   "t": 24.545,
+   "dur": 2.96,
+   "visemes": "voice-vert/02.json"
+  },
+  {
+   "text": "This? A snuffer. For candles…\nand for anyone who talks too much.",
+   "sub": "这个？灭烛器。灭蜡烛……也灭话太多的人。",
+   "t": 28.505,
+   "dur": 5.43,
+   "visemes": "voice-vert/03.json"
+  },
+  {
+   "text": "急什么。火，要慢慢点。",
+   "sub": "What's the rush? A fire is lit slowly.",
+   "t": 35.035,
+   "dur": 3.87,
+   "visemes": "voice-stream/04.json"
+  },
+  {
+   "text": "现在，轮到我照亮你。",
+   "sub": "Now it's my turn to be your light.",
+   "t": 47.61,
+   "dur": 2.13,
+   "visemes": "voice-x/02.json"
+  },
+  {
+   "text": "Remember my name. Candela.",
+   "sub": "记住我的名字——烛照。",
+   "t": 50.54,
+   "dur": 2.07,
+   "visemes": "voice-vert/04.json"
+  }
+ ],
+ "music": {
+  "src": "music/vbed.wav",
+  "volume": 0.85,
+  "duck": 3
+ },
+ "overlays": [
+  {
+   "t0": 4.9,
+   "t1": 39.405,
+   "in": 0.5,
+   "out": 0.6,
+   "css": "",
+   "html": "<div style='position:absolute;left:44px;top:200px;display:flex;gap:12px;align-items:center'><div style='background:#e8432e;color:#fff;font:900 30px Avenir Next,sans-serif;padding:7px 16px;border-radius:10px;box-shadow:0 0 18px rgba(232,67,46,.6)'>● LIVE</div><div style='background:rgba(20,10,6,.6);color:#fff;font:700 28px PingFang SC,sans-serif;padding:7px 16px;border-radius:10px'>👀 4.1 万</div></div><div style='position:absolute;left:46px;top:266px;color:#f2d08a;font:600 26px PingFang SC,sans-serif;letter-spacing:.06em;text-shadow:0 2px 10px rgba(0,0,0,.7)'>烛照的烛光夜话 ✦ <span style=\"font:500 22px 'Songti SC',serif;letter-spacing:.1em;color:rgba(242,208,138,.8)\">Candlelight Talk</span></div>"
+  },
+  {
+   "t0": 5.2,
+   "t1": 8.0,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px #ffd27a'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffd27a;font-weight:800'>夜航船</span>　来了来了</div></div>"
+  },
+  {
+   "t0": 8.0,
+   "t1": 11.0,
+   "in": 0.001,
+   "out": 0.001,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px #ffd27a'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffd27a;font-weight:800'>夜航船</span>　来了来了</div></div>"
+  },
+  {
+   "t0": 11.0,
+   "t1": 14.48,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1088px;display:flex;gap:12px;align-items:center;opacity:0.62;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px #ffd27a'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffd27a;font-weight:800'>夜航船</span>　来了来了</div></div>"
+  },
+  {
+   "t0": 8.0,
+   "t1": 11.0,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ff9a3c;box-shadow:0 0 10px #ff9a3c'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ff9a3c;font-weight:800'>烛下</span>　晚上好！</div></div>"
+  },
+  {
+   "t0": 11.0,
+   "t1": 14.48,
+   "in": 0.001,
+   "out": 0.001,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ff9a3c;box-shadow:0 0 10px #ff9a3c'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ff9a3c;font-weight:800'>烛下</span>　晚上好！</div></div>"
+  },
+  {
+   "t0": 14.48,
+   "t1": 19.755,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1088px;display:flex;gap:12px;align-items:center;opacity:0.62;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ff9a3c;box-shadow:0 0 10px #ff9a3c'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ff9a3c;font-weight:800'>烛下</span>　晚上好！</div></div>"
+  },
+  {
+   "t0": 11.0,
+   "t1": 14.48,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#9fd3ff;box-shadow:0 0 10px #9fd3ff'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#9fd3ff;font-weight:800'>moonlit_ash</span>　hi from LA 👋</div></div>"
+  },
+  {
+   "t0": 14.48,
+   "t1": 19.755,
+   "in": 0.001,
+   "out": 0.001,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#9fd3ff;box-shadow:0 0 10px #9fd3ff'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#9fd3ff;font-weight:800'>moonlit_ash</span>　hi from LA 👋</div></div>"
+  },
+  {
+   "t0": 19.755,
+   "t1": 23.845,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1088px;display:flex;gap:12px;align-items:center;opacity:0.62;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#9fd3ff;box-shadow:0 0 10px #9fd3ff'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#9fd3ff;font-weight:800'>moonlit_ash</span>　hi from LA 👋</div></div>"
+  },
+  {
+   "t0": 14.48,
+   "t1": 19.755,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffb36b;box-shadow:0 0 10px #ffb36b'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffb36b;font-weight:800'>蛾子控</span>　耳坠是灯笼吗？</div></div>"
+  },
+  {
+   "t0": 19.755,
+   "t1": 23.845,
+   "in": 0.001,
+   "out": 0.001,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffb36b;box-shadow:0 0 10px #ffb36b'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffb36b;font-weight:800'>蛾子控</span>　耳坠是灯笼吗？</div></div>"
+  },
+  {
+   "t0": 23.845,
+   "t1": 27.805,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1088px;display:flex;gap:12px;align-items:center;opacity:0.62;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffb36b;box-shadow:0 0 10px #ffb36b'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffb36b;font-weight:800'>蛾子控</span>　耳坠是灯笼吗？</div></div>"
+  },
+  {
+   "t0": 19.755,
+   "t1": 23.845,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 10px #ff8a5c'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ff8a5c;font-weight:800'>小火苗</span>　冠上那只也是真的飞蛾？</div></div>"
+  },
+  {
+   "t0": 23.845,
+   "t1": 27.805,
+   "in": 0.001,
+   "out": 0.001,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 10px #ff8a5c'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ff8a5c;font-weight:800'>小火苗</span>　冠上那只也是真的飞蛾？</div></div>"
+  },
+  {
+   "t0": 27.805,
+   "t1": 34.135,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1088px;display:flex;gap:12px;align-items:center;opacity:0.62;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ff8a5c;box-shadow:0 0 10px #ff8a5c'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ff8a5c;font-weight:800'>小火苗</span>　冠上那只也是真的飞蛾？</div></div>"
+  },
+  {
+   "t0": 23.845,
+   "t1": 27.805,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#c8b6ff;box-shadow:0 0 10px #c8b6ff'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#c8b6ff;font-weight:800'>wick&wax</span>　doesn't the fire burn your hair??</div></div>"
+  },
+  {
+   "t0": 27.805,
+   "t1": 34.135,
+   "in": 0.001,
+   "out": 0.001,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#c8b6ff;box-shadow:0 0 10px #c8b6ff'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#c8b6ff;font-weight:800'>wick&wax</span>　doesn't the fire burn your hair??</div></div>"
+  },
+  {
+   "t0": 34.135,
+   "t1": 34.585,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1088px;display:flex;gap:12px;align-items:center;opacity:0.62;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#c8b6ff;box-shadow:0 0 10px #c8b6ff'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#c8b6ff;font-weight:800'>wick&wax</span>　doesn't the fire burn your hair??</div></div>"
+  },
+  {
+   "t0": 27.805,
+   "t1": 34.135,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#9fffc8;box-shadow:0 0 10px #9fffc8'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#9fffc8;font-weight:800'>night_owl</span>　what's hanging at your hip 👀</div></div>"
+  },
+  {
+   "t0": 34.135,
+   "t1": 34.585,
+   "in": 0.001,
+   "out": 0.001,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#9fffc8;box-shadow:0 0 10px #9fffc8'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#9fffc8;font-weight:800'>night_owl</span>　what's hanging at your hip 👀</div></div>"
+  },
+  {
+   "t0": 34.585,
+   "t1": 39.405,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1088px;display:flex;gap:12px;align-items:center;opacity:0.62;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#9fffc8;box-shadow:0 0 10px #9fffc8'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#9fffc8;font-weight:800'>night_owl</span>　what's hanging at your hip 👀</div></div>"
+  },
+  {
+   "t0": 34.135,
+   "t1": 34.585,
+   "in": 0.3,
+   "out": 0.001,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px #ffd27a'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffd27a;font-weight:800'>等变身</span>　变身！变身！</div></div>"
+  },
+  {
+   "t0": 34.585,
+   "t1": 39.405,
+   "in": 0.001,
+   "out": 0.35,
+   "slide": 0,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1162px;display:flex;gap:12px;align-items:center;opacity:0.82;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px #ffd27a'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#ffd27a;font-weight:800'>等变身</span>　变身！变身！</div></div>"
+  },
+  {
+   "t0": 34.585,
+   "t1": 39.405,
+   "in": 0.3,
+   "out": 0.35,
+   "slide": 18,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;top:1236px;display:flex;gap:12px;align-items:center;opacity:1;background:rgba(20,10,6,.6);border:1px solid rgba(242,208,138,.26);border-radius:18px;padding:10px 16px'><div style='flex:none;width:30px;height:30px;border-radius:50%;background:#9fd3ff;box-shadow:0 0 10px #9fd3ff'></div><div style='font:600 26px PingFang SC,sans-serif;color:#fff;line-height:1.25;white-space:nowrap'><span style='color:#9fd3ff;font-weight:800'>moonlit_ash</span>　TRANSFORM!! 🔥</div></div>"
+  },
+  {
+   "t0": 2.1,
+   "t1": 2.9,
+   "in": 0.3,
+   "out": 0.45,
+   "css": "",
+   "html": "<div style='position:absolute;inset:0;background:#000'></div>"
+  },
+  {
+   "t0": 52.71,
+   "t1": 57.91,
+   "in": 1.0,
+   "out": 0.01,
+   "slide": 16,
+   "css": "",
+   "html": "<div style='position:absolute;left:0;right:0;top:1150px;text-align:center;text-shadow:0 2px 24px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6)'><div style=\"font:600 124px/1 'Songti SC',serif;letter-spacing:.18em;color:#fff1d6\">烛照</div><div style=\"margin-top:22px;font:500 34px/1 'Songti SC',serif;letter-spacing:.62em;color:#f2d08a;padding-left:.62em\">CANDELA</div></div>"
+  },
+  {
+   "t0": 56.01,
+   "t1": 57.91,
+   "in": 0.9,
+   "out": 0.01,
+   "css": "",
+   "html": "<div style='position:absolute;inset:0;background:#000'></div>"
+  }
+ ],
+ "sfx": [
+  {
+   "src": "voice-stream/script.wav",
+   "t": 5.74,
+   "offset": 0,
+   "len": 5.41,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "voice-vert/script.wav",
+   "t": 11.54,
+   "offset": 0.03,
+   "len": 2.94,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "voice-stream/script.wav",
+   "t": 15.12,
+   "offset": 5.83,
+   "len": 4.47,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "voice-stream/script.wav",
+   "t": 20.395,
+   "offset": 10.76,
+   "len": 3.45,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "voice-vert/script.wav",
+   "t": 24.485,
+   "offset": 3.56,
+   "len": 3.32,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "voice-vert/script.wav",
+   "t": 28.445,
+   "offset": 7.54,
+   "len": 5.79,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "voice-stream/script.wav",
+   "t": 34.975,
+   "offset": 14.73,
+   "len": 4.23,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "voice-x/script.wav",
+   "t": 47.55,
+   "offset": 3.49,
+   "len": 2.49,
+   "outputTime": true,
+   "volume": 1.05
+  },
+  {
+   "src": "voice-vert/script.wav",
+   "t": 50.48,
+   "offset": 13.85,
+   "len": 2.43,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 0.0,
+   "outputTime": true,
+   "volume": 0.8
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 0.05,
+   "outputTime": true,
+   "volume": 0.7
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 0.55,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 1.15,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 1.6,
+   "outputTime": true,
+   "volume": 0.5
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 2.0,
+   "outputTime": true,
+   "volume": 0.45
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 2.65,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 14.63,
+   "outputTime": true,
+   "volume": 0.18
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 19.805,
+   "outputTime": true,
+   "volume": 0.18
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 21.755,
+   "outputTime": true,
+   "volume": 0.14
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 23.895,
+   "outputTime": true,
+   "volume": 0.18
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 27.955,
+   "outputTime": true,
+   "volume": 0.2
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 31.505,
+   "outputTime": true,
+   "volume": 0.16
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 39.205,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 39.725,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 40.245,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 40.765,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 41.285,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 41.805,
+   "outputTime": true,
+   "volume": 0.95
+  },
+  {
+   "src": "sfx/riser.wav",
+   "t": 40.01,
+   "outputTime": true,
+   "volume": 0.6
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 43.01,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 43.06,
+   "outputTime": true,
+   "volume": 0.8
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 44.21,
+   "outputTime": true,
+   "volume": 0.45
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 45.11,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 46.01,
+   "outputTime": true,
+   "volume": 0.55
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 52.24,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 52.96,
+   "outputTime": true,
+   "volume": 0.42
+  }
+ ]
+}

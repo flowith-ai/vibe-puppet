@@ -64,6 +64,12 @@ const pauses = (() => {
   return out;
 })();
 let segs = []; { let cur = 0; for (const P of pauses) { if (P.a - cur > 0.12) segs.push([cur, P.a, P]); cur = P.b; } if (total - cur > 0.12) segs.push([cur, total, null]); }
+// voice.breaks: [s, …] (one fewer than the lines, seconds into script.wav): where the lines part, when the fit below
+// gets a take wrong (lines with many pauses of their own: "This? A snuffer. For candles… and"); no new take is made
+if (V.breaks?.length === lines.length - 1) {
+  const B = [-Infinity, ...V.breaks, Infinity];
+  segs = lines.map((_, n) => { const r = segs.filter(([x, y]) => (x + y) / 2 > B[n] && (x + y) / 2 < B[n + 1]); if (!r.length) throw new Error(`no speech for line ${n + 1} between the breaks`); return [r[0][0], r.at(-1)[1]]; });
+}
 // fit the speech runs to the lines. Lines can have pauses inside them ("……", commas), so do not just merge
 // across the shortest pauses: choose the line breaks (dynamic programming over the pauses) so that each line's
 // share of the speaking time matches its share of the characters, preferring the longer pauses.

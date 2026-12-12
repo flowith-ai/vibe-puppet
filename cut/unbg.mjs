@@ -38,8 +38,16 @@ for (const id of arg('parts').split(',')) {
     const a0 = U[i + 3] / 255; if (a0 === 0) continue;
     if (BOX) { const q = i / 4, X = p.x + (q % info.width) / sx, Y = p.y + Math.floor(q / info.width) / sy; if (X < BOX[0] || Y < BOX[1] || X >= BOX[0] + BOX[2] || Y >= BOX[1] + BOX[3]) continue; }
     if (MODE === 'alpha') {
-      const lo2 = Math.min(U[i] - B[0], U[i + 1] - B[1], U[i + 2] - B[2]); if (lo2 < -8) continue;
-      const k = Math.max(0, ...[0, 1, 2].map(c => (U[i + c] - B[c]) / (255 - B[c])));
+      // a dark thing (a wick, an outline: no channel above the background) stays solid; a warm glow whose blue is
+      // under the background's is light all the same (left solid, it showed as dots, and the rim light lit them)
+      const lo2 = Math.min(U[i] - B[0], U[i + 1] - B[1], U[i + 2] - B[2]), hi2 = Math.max(U[i] - B[0], U[i + 1] - B[1], U[i + 2] - B[2]);
+      if (lo2 < -8 && hi2 < 3) continue;
+      // the least alpha that gives the pixel back over the background (each channel's colour within 0…255); a channel
+      // under the background's asks for at most 0.5 (a glow pixel with no blue at all would have to be solid: a lone
+      // dot the rim light lit; given back a few levels short in that one channel instead)
+      const up = Math.max(0, ...[0, 1, 2].map(c => U[i + c] >= B[c] ? (U[i + c] - B[c]) / (255 - B[c]) : 0));
+      const dn = Math.max(0, ...[0, 1, 2].map(c => U[i + c] < B[c] ? (B[c] - U[i + c]) / B[c] : 0));
+      const k = Math.max(up, Math.min(dn, 0.5));
       if (k < 0.004) { U[i + 3] = 0; cleared++; continue; } if (k >= 1) continue;
       for (let c = 0; c < 3; c++) U[i + c] = Math.max(0, Math.min(255, Math.round(B[c] + (U[i + c] - B[c]) / k)));
       U[i + 3] = Math.round(a0 * k * 255); soft++; continue;

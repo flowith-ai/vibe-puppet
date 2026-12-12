@@ -1,0 +1,54 @@
+{
+ "title": "Candela · vertical · English lines",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "voiceDir": "voice-vert",
+ "voice": {
+  "style": "成熟的女声，低沉、温柔、慵懒，带一点神性和笑意，像深夜在烛光里开播、和外国观众用英文聊天。全部用自然流利、母语般的英文说，发音清楚；语速偏慢，句尾轻轻收住。第一句带一点调侃的笑；第二句安抚、笃定；第三句说到 “talks too much” 时带一点坏笑；最后一句平静、庄重，在 “Candela” 前稍停",
+  "start": 0.6,
+  "gap": 0.9,
+  "voices": [
+   "0a4053f8"
+  ],
+  "card": "a7e3e64c",
+  "_sig": "[\"seed\",\"成熟的女声，低沉、温柔、慵懒，带一点神性和笑意，像深夜在烛光里开播、和外国观众用英文聊天。全部用自然流利、母语般的英文说，发音清楚；语速偏慢，句尾轻轻收住。第一句带一点调侃的笑；第二句安抚、笃定；第三句说到 “talks too much” 时带一点坏笑；最后一句平静、庄重，在 “Candela” 前稍停\",[\"Hello, LA. You're up late too, hm?\",\"Relax. This fire only burns what I let it.\",\"This? A snuffer. For candles… and for anyone who talks too much.\",\"Remember my name. Candela.\"]]",
+  "breaks": [
+   3.15,
+   7.18,
+   13.48
+  ]
+ },
+ "lines": [
+  {
+   "text": "Hello, LA. You're up late too, hm?",
+   "say": "Hello, LA. You're up late too, hm?",
+   "t": 0.69,
+   "dur": 2.58,
+   "visemes": "voice-vert/01.json"
+  },
+  {
+   "text": "Relax. This fire only burns what I let it.",
+   "say": "Relax. This fire only burns what I let it.",
+   "t": 4.22,
+   "dur": 2.96,
+   "visemes": "voice-vert/02.json"
+  },
+  {
+   "text": "This? A snuffer. For candles… and for anyone who talks too much.",
+   "say": "This? A snuffer. For candles… and for anyone who talks too much.",
+   "t": 8.2,
+   "dur": 5.43,
+   "visemes": "voice-vert/03.json"
+  },
+  {
+   "text": "Remember my name. Candela.",
+   "say": "Remember my name. Candela.",
+   "t": 14.51,
+   "dur": 2.07,
+   "visemes": "voice-vert/04.json"
+  }
+ ],
+ "voiceTrack": {
+  "src": "voice-vert/script.wav",
+  "t": 0.6
+ }
+}

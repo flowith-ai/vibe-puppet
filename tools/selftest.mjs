@@ -332,7 +332,8 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
     if (r >= 28 && r < 30 || r > 36 && r <= 38) return { c: [12, 8, 6], t: 'line' };
     if (r > 38 && r < 50) { const g = (50 - r) / 12; return { c: B.map((b, i) => Math.round(b + g * ([255, 190, 90][i] - b) * 0.25)), t: 'glow' }; }
     const f = Math.hypot((x - 130) / 14, (y - 60) / 30);
-    if (x >= 110 && f < 1) return { c: B.map((b, i) => Math.round(b + (1 - f) * ([255, 200, 120][i] - b))), t: 'flame' };
+    // a warm glow: its blue falls under the background's (it is light all the same, not an outline)
+    if (x >= 110 && f < 1) return { c: B.map((b, i) => Math.round(b + (1 - f) * ([255, 170, 12][i] - b))), t: 'flame' };
     return { c: B, t: 'bg' };
   };
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const { c } = kind(x, y); pic.set(c, (y * W + x) * 3); part.set([...c, 255], (y * W + x) * 4); }
