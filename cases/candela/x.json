@@ -1182,6 +1182,42 @@
     ],
     "layer": "front",
     "seed": 9
+   },
+   {
+    "kind": "moth",
+    "src": "x/fire-moth.png",
+    "layer": "front",
+    "count": 16,
+    "area": [
+     800,
+     880,
+     300,
+     220
+    ],
+    "speed": [
+     0,
+     -85
+    ],
+    "spread": 0.6,
+    "size": [
+     26,
+     50
+    ],
+    "life": [
+     2.6,
+     4.6
+    ],
+    "flap": 2.6,
+    "alpha": [
+     0.75,
+     1
+    ],
+    "sway": 18,
+    "seed": 9,
+    "t": [
+     26.2,
+     31.6
+    ]
    }
   ]
  },
@@ -1206,6 +1242,183 @@
    "len": 2.45,
    "outputTime": true,
    "volume": 1.0
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 0.0,
+   "outputTime": true,
+   "volume": 0.7
+  },
+  {
+   "src": "sfx/data.wav",
+   "t": 0.1,
+   "outputTime": true,
+   "volume": 0.35,
+   "len": 1.4
+  },
+  {
+   "src": "sfx/riser.wav",
+   "t": 0.0,
+   "outputTime": true,
+   "volume": 0.4,
+   "offset": 1.5,
+   "len": 1.5
+  },
+  {
+   "src": "sfx/burst.wav",
+   "t": 1.45,
+   "outputTime": true,
+   "volume": 0.85
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 2.3,
+   "outputTime": true,
+   "volume": 0.45
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 2.9,
+   "outputTime": true,
+   "volume": 0.45
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 3.15,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 3.6,
+   "outputTime": true,
+   "volume": 0.45
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 11.3,
+   "outputTime": true,
+   "volume": 0.25
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 12.45,
+   "outputTime": true,
+   "volume": 0.4
+  },
+  {
+   "src": "sfx/data.wav",
+   "t": 14.1,
+   "outputTime": true,
+   "volume": 0.3
+  },
+  {
+   "src": "sfx/data.wav",
+   "t": 15.7,
+   "outputTime": true,
+   "volume": 0.3
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 17.55,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 19.0,
+   "outputTime": true,
+   "volume": 0.4
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 21.6,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 22.12,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 22.64,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 23.16,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 23.68,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 24.2,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/riser.wav",
+   "t": 22.4,
+   "outputTime": true,
+   "volume": 0.6
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 25.4,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 25.45,
+   "outputTime": true,
+   "volume": 0.8
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 26.6,
+   "outputTime": true,
+   "volume": 0.45
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 27.4,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 28.4,
+   "outputTime": true,
+   "volume": 0.55
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 30.5,
+   "outputTime": true,
+   "volume": 0.4
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 31.05,
+   "outputTime": true,
+   "volume": 0.4
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 36.8,
+   "outputTime": true,
+   "volume": 0.6
   }
  ]
 }

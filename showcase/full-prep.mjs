@@ -32,7 +32,8 @@ if (!only || only.includes('parts')) {
   const pdir = path.join(dir, 'puppet', 'parts'), pout = path.join(OUT, 'parts');
   fs.rmSync(pout, { recursive: true, force: true }); fs.mkdirSync(pout, { recursive: true });
   gen.parts = [];
-  for (const f of fs.readdirSync(pdir).filter(f => f.endsWith('.png')).sort()) {
+  // full.json "parts": which of them the grid shows (it holds 15), in that order
+  for (const f of PLAN.parts ? PLAN.parts.map(p => p + '.png') : fs.readdirSync(pdir).filter(f => f.endsWith('.png')).sort()) {
     const buf = await sharp(path.join(pdir, f)).trim({ threshold: 1 }).resize(420, 420, { fit: 'inside' }).png().toBuffer();
     const m = await sharp(buf).metadata();
     fs.writeFileSync(path.join(pout, f), buf);

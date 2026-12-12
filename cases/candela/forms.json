@@ -1,0 +1,420 @@
+{
+ "title": "Candela: everyday → Seraph Blaze (long version)",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "duration": 15.0,
+ "background": {
+  "color": "#202022"
+ },
+ "dimColor": "#180906",
+ "dim": [
+  {
+   "t": 0,
+   "a": 0
+  },
+  {
+   "t": 4.99,
+   "a": 0
+  },
+  {
+   "t": 5.0,
+   "a": 1
+  }
+ ],
+ "head": [
+  {
+   "t": 0,
+   "pitch": 0,
+   "life": 1,
+   "smile": 0.1
+  },
+  {
+   "t": 3.9,
+   "pitch": 0.06,
+   "ease": "inOut"
+  },
+  {
+   "t": 4.6,
+   "pitch": 0.1,
+   "blink": 0,
+   "smile": 0,
+   "ease": "inOut"
+  },
+  {
+   "t": 4.95,
+   "blink": 1,
+   "ease": "inOut"
+  },
+  {
+   "t": 5.0,
+   "pitch": 0,
+   "blink": 1
+  },
+  {
+   "t": 5.9,
+   "blink": 1
+  },
+  {
+   "t": 6.3,
+   "blink": 0,
+   "ease": "inOut"
+  },
+  {
+   "t": 9.4,
+   "smile": 0
+  },
+  {
+   "t": 10.4,
+   "smile": 0.15,
+   "ease": "inOut"
+  },
+  {
+   "t": 12.2,
+   "flap": 0
+  },
+  {
+   "t": 13.2,
+   "flap": 0.25,
+   "ease": "inOut"
+  },
+  {
+   "t": 14.6,
+   "flap": 0.05,
+   "ease": "inOut"
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 3.0,
+   "x": 0,
+   "y": -101
+  },
+  {
+   "t": 4.8,
+   "zoom": 3.25,
+   "x": 0,
+   "y": -110,
+   "ease": "inOut"
+  },
+  {
+   "t": 4.99,
+   "zoom": 3.25,
+   "x": 0,
+   "y": -110
+  },
+  {
+   "t": 5.0,
+   "zoom": 1.9,
+   "x": 0,
+   "y": -70,
+   "ease": "linear"
+  },
+  {
+   "t": 9.1,
+   "zoom": 1.0,
+   "x": 0,
+   "y": -40,
+   "ease": "out"
+  },
+  {
+   "t": 15.0,
+   "zoom": 1.05,
+   "x": 0,
+   "y": -50,
+   "ease": "inOut"
+  }
+ ],
+ "actors": [
+  {
+   "id": "main",
+   "src": "puppet",
+   "x": 955,
+   "y": 691,
+   "scale": 0.21,
+   "seed": 3,
+   "candles": [
+    [
+     805,
+     260
+    ],
+    [
+     1013,
+     200
+    ],
+    [
+     1256,
+     160
+    ],
+    [
+     1500,
+     160
+    ],
+    [
+     1932,
+     255
+    ],
+    [
+     1735,
+     410
+    ]
+   ],
+   "ignite": [
+    1.6,
+    4.0
+   ],
+   "forms": [
+    {
+     "src": "puppet-climax",
+     "t": 5.0,
+     "fx": "ignite",
+     "edges": 0.05,
+     "unfold": 0,
+     "eyes": [
+      1.6,
+      1.8
+     ],
+     "third": [
+      3.5,
+      0.8
+     ],
+     "oval": [
+      0.47,
+      1.12,
+      0.4
+     ],
+     "fade": [
+      0.82,
+      0.98
+     ]
+    }
+   ]
+  }
+ ],
+ "fxAlpha": [
+  {
+   "t": 0,
+   "a": 0
+  },
+  {
+   "t": 5.0,
+   "a": 0
+  },
+  {
+   "t": 5.3,
+   "a": 1
+  }
+ ],
+ "fx": {
+  "grade": {
+   "contrast": 1.05,
+   "saturation": 1.05,
+   "gamma": 1,
+   "brightness": 1
+  },
+  "bloom": {
+   "threshold": 0.92,
+   "strength": 0.5,
+   "blur": 10
+  },
+  "vignette": 0.35,
+  "grain": 0.03,
+  "particles": [
+   {
+    "kind": "sparkle",
+    "count": 60,
+    "colors": [
+     "#ffb347",
+     "#ff8a2a",
+     "#ffd27a"
+    ],
+    "size": [
+     6,
+     18
+    ],
+    "speed": [
+     0,
+     -60
+    ],
+    "spread": 0.6,
+    "alpha": [
+     0.4,
+     0.95
+    ],
+    "sway": 18,
+    "layer": "front",
+    "seed": 5
+   },
+   {
+    "kind": "bokeh",
+    "count": 18,
+    "colors": [
+     "#ff9a3c",
+     "#ffcf80"
+    ],
+    "size": [
+     30,
+     90
+    ],
+    "speed": [
+     2,
+     -14
+    ],
+    "alpha": [
+     0.08,
+     0.22
+    ],
+    "layer": "front",
+    "seed": 9
+   },
+   {
+    "kind": "moth",
+    "src": "x/fire-moth.png",
+    "layer": "front",
+    "count": 18,
+    "area": [
+     790,
+     870,
+     330,
+     240
+    ],
+    "speed": [
+     0,
+     -90
+    ],
+    "spread": 0.6,
+    "size": [
+     28,
+     54
+    ],
+    "life": [
+     2.6,
+     4.8
+    ],
+    "flap": 2.6,
+    "alpha": [
+     0.75,
+     1
+    ],
+    "sway": 20,
+    "seed": 9,
+    "t": [
+     6.0,
+     16.0
+    ]
+   }
+  ]
+ },
+ "captions": {
+  "bottom": 0.085,
+  "size": 0.032
+ },
+ "lines": [
+  {
+   "text": "Now it's my turn to be your light.",
+   "t": 10.0,
+   "dur": 2.13,
+   "visemes": "voice-x/02.json"
+  }
+ ],
+ "overlays": [
+  {
+   "t0": 9.9,
+   "t1": 12.6,
+   "in": 0.25,
+   "out": 0.25,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:0;right:0;bottom:178px;text-align:center;font:500 26px/1 'Songti SC',serif;letter-spacing:.12em;color:rgba(244,241,234,.8);text-shadow:0 2px 12px #000\">现在，轮到我照亮你。</div>"
+  }
+ ],
+ "sfx": [
+  {
+   "src": "voice-x/script.wav",
+   "t": 10.0,
+   "offset": 3.55,
+   "len": 2.45,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 1.6,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 2.08,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 2.56,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 3.04,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 3.52,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/ignite.wav",
+   "t": 4.0,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/riser.wav",
+   "t": 2.0,
+   "outputTime": true,
+   "volume": 0.6
+  },
+  {
+   "src": "sfx/hit.wav",
+   "t": 5.0,
+   "outputTime": true,
+   "volume": 1.0
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 5.05,
+   "outputTime": true,
+   "volume": 0.8
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 6.6,
+   "outputTime": true,
+   "volume": 0.45
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 7.4,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 8.5,
+   "outputTime": true,
+   "volume": 0.55
+  },
+  {
+   "src": "sfx/wings.wav",
+   "t": 12.1,
+   "outputTime": true,
+   "volume": 0.4
+  }
+ ]
+}

@@ -11,6 +11,7 @@
 //  10. the rig at rest = the picture (cut/lock.mjs): redrawn parts locked back, a wing lobe, a halo rail over the hair
 //  11. several wings from one root, a solid lock (no cracks in the figure), the face box for --face-crop
 //  12. a pendant cut out of the hair it hangs over: the picture's own pixels, and hair (no metal) left under it
+//  13. unbg: the background a locked part owned is taken out (the rig at rest unchanged), and a glow goes see-through
 // Usage: npm test   (needs Chrome and ffmpeg)
 import fs from 'fs';
 import path from 'path';
@@ -317,6 +318,42 @@ const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
   }
   ok(err <= 1 && P.pendant && Math.abs(P.pendant.pivot[0] - 100) < 1, 'a pendant at rest: the hair and the pendant over it are the picture', `max error ${err}, ${covered} px cut out`);
   ok(covered > 13 * 160 && gold === 0, 'under a pendant, the hair it hung over (no metal or outline left to show when it swings)', `${gold} metal / outline px left of ${covered}`);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// 13. unbg ------------------------------------------------------------------------------------------
+{
+  // a locked halo part that owns the picture's grey background: a gold ring, a dark outline, a soft glow fading into the grey;
+  // and a flame whose glow (in its own box) goes see-through in alpha mode
+  const dir = fs.mkdtempSync('/tmp/vp-unbg-'), W = 160, H = 120, B = [32, 32, 33], pic = Buffer.alloc(W * H * 3), part = Buffer.alloc(W * H * 4);
+  const kind = (x, y) => {
+    const r = Math.hypot(x - 60, y - 60);
+    if (r >= 30 && r <= 36) return { c: [214, 168, 60], t: 'gold' };
+    if (r >= 28 && r < 30 || r > 36 && r <= 38) return { c: [12, 8, 6], t: 'line' };
+    if (r > 38 && r < 50) { const g = (50 - r) / 12; return { c: B.map((b, i) => Math.round(b + g * ([255, 190, 90][i] - b) * 0.25)), t: 'glow' }; }
+    const f = Math.hypot((x - 130) / 14, (y - 60) / 30);
+    if (x >= 110 && f < 1) return { c: B.map((b, i) => Math.round(b + (1 - f) * ([255, 200, 120][i] - b))), t: 'flame' };
+    return { c: B, t: 'bg' };
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const { c } = kind(x, y); pic.set(c, (y * W + x) * 3); part.set([...c, 255], (y * W + x) * 4); }
+  fs.mkdirSync(`${dir}/rig`);
+  await sharp(pic, { raw: { width: W, height: H, channels: 3 } }).png().toFile(`${dir}/master.png`);
+  await sharp(part, { raw: { width: W, height: H, channels: 4 } }).webp({ lossless: true }).toFile(`${dir}/rig/halo.webp`);
+  fs.writeFileSync(`${dir}/puppet.json`, JSON.stringify({ parts: [{ id: 'halo', role: 'halo', x: 0, y: 0, w: W, h: H, z: 0, src: 'rig/halo.webp' }] }));
+  execFileSync('node', ['cut/unbg.mjs', dir, '--parts', 'halo', '--box', '0,0,105,120'], { stdio: 'ignore' });
+  execFileSync('node', ['cut/unbg.mjs', dir, '--parts', 'halo', '--mode', 'alpha', '--box', '105,0,55,120'], { stdio: 'ignore' });
+  const u = await sharp(`${dir}/rig/halo.webp`).ensureAlpha().raw().toBuffer();
+  let err = 0, bgLeft = 0, solidLost = 0, flameSeen = 0, flameOpaque = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const j = (y * W + x) * 4, a = u[j + 3] / 255, t = kind(x, y).t;
+    for (let c = 0; c < 3; c++) err = Math.max(err, Math.abs(u[j + c] * a + B[c] * (1 - a) - pic[(y * W + x) * 3 + c]));
+    if (t === 'bg' && a > 0) bgLeft++;
+    if ((t === 'gold' || t === 'line') && a < 1) solidLost++;
+    if (t === 'flame' && a > 0) { flameSeen++; if (a === 1) flameOpaque++; }
+  }
+  ok(err <= 2, 'unbg: over the picture\'s own background the part is still the picture (the lock holds)', `max error ${err.toFixed(1)}`);
+  ok(bgLeft === 0 && solidLost === 0, 'unbg: the background it owned is clear, the ring and its outline stay solid', `${bgLeft} bg px left, ${solidLost} solid px made see-through`);
+  ok(flameSeen > 500 && flameOpaque < flameSeen * 0.05, 'unbg --mode alpha: a glow is see-through all the way out (no edge of the box it was cut in)', `${flameOpaque} of ${flameSeen} flame px opaque`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 

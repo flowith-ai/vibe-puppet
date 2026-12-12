@@ -1,0 +1,337 @@
+{
+ "title": "Candela · live",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "fps": 30,
+ "width": 1080,
+ "height": 1920,
+ "autoDuration": true,
+ "tail": 1.4,
+ "voiceDir": "voice-stream",
+ "voice": {
+  "style": "成熟的女声，低沉、温柔、慵懒，带一点神性和笑意，像深夜在烛光里开播、和熟悉的观众聊天；语速偏慢，咬字清楚，句尾轻轻收住。第二句说到“它不想出来”时带一点宠溺的笑；第三句轻柔，像在看它；最后一句先轻笑一声，再慢慢说“火，要慢慢点”。",
+  "start": 0.8,
+  "gap": 0.9,
+  "voices": [
+   "0a4053f8"
+  ],
+  "card": "edcb403e",
+  "_sig": "[\"seed\",\"成熟的女声，低沉、温柔、慵懒，带一点神性和笑意，像深夜在烛光里开播、和熟悉的观众聊天；语速偏慢，咬字清楚，句尾轻轻收住。第二句说到“它不想出来”时带一点宠溺的笑；第三句轻柔，像在看它；最后一句先轻笑一声，再慢慢说“火，要慢慢点”。\",[\"晚上好。蜡烛我先点一支，剩下的，等你们来。\",\"这个？里面关着一只飞蛾。它不想出来。\",\"它啊，每晚都来，就停在那儿。\",\"急什么。火，要慢慢点。\"]]"
+ },
+ "lines": [
+  {
+   "text": "Good evening. I'll light one candle first — the rest wait for you.",
+   "say": "晚上好。蜡烛我先点一支，剩下的，等你们来。",
+   "t": 0.8,
+   "dur": 5.05,
+   "visemes": "voice-stream/01.json"
+  },
+  {
+   "text": "This? There's a moth inside. It doesn't want to come out.",
+   "say": "这个？里面关着一只飞蛾。它不想出来。",
+   "t": 6.69,
+   "dur": 4.11,
+   "visemes": "voice-stream/02.json"
+  },
+  {
+   "text": "That one comes every night, and stays right there.",
+   "say": "它啊，每晚都来，就停在那儿。",
+   "t": 11.62,
+   "dur": 3.09,
+   "visemes": "voice-stream/03.json"
+  },
+  {
+   "text": "What's the rush? A fire is lit slowly.",
+   "say": "急什么。火，要慢慢点。",
+   "t": 15.59,
+   "dur": 3.87,
+   "visemes": "voice-stream/04.json"
+  }
+ ],
+ "background": {
+  "color": "#0b0706",
+  "layers": [
+   {
+    "src": "stream/bg.jpg",
+    "depth": 0.04,
+    "scale": 1.15
+   }
+  ]
+ },
+ "puppet": {
+  "src": "puppet",
+  "x": 540,
+  "y": 1420,
+  "scale": 0.62,
+  "seed": 6,
+  "rim": [
+   {
+    "from": [
+     0.9,
+     -0.5
+    ],
+    "color": "#ffb36b",
+    "width": 8,
+    "strength": 0.6
+   },
+   {
+    "from": [
+     -0.8,
+     -0.7
+    ],
+    "color": "#ffd27a",
+    "width": 6,
+    "strength": 0.4
+   }
+  ]
+ },
+ "fx": {
+  "grade": {
+   "contrast": 1.04,
+   "saturation": 1.04,
+   "gamma": 1
+  },
+  "vignette": 0.35,
+  "grain": 0.025,
+  "particles": [
+   {
+    "kind": "bokeh",
+    "count": 16,
+    "colors": [
+     "#ff9a3c",
+     "#ffcf80",
+     "#ffb36b"
+    ],
+    "size": [
+     40,
+     120
+    ],
+    "speed": [
+     3,
+     -10
+    ],
+    "alpha": [
+     0.08,
+     0.22
+    ],
+    "layer": "back",
+    "seed": 6
+   },
+   {
+    "kind": "sparkle",
+    "count": 14,
+    "colors": [
+     "#ffd27a",
+     "#ffb347"
+    ],
+    "size": [
+     6,
+     16
+    ],
+    "speed": [
+     0,
+     -26
+    ],
+    "alpha": [
+     0.3,
+     0.8
+    ],
+    "sway": 14,
+    "layer": "front",
+    "seed": 3
+   }
+  ]
+ },
+ "captions": {
+  "bottom": 0.07,
+  "size": 0.026
+ },
+ "head": [
+  {
+   "t": 0,
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0,
+   "brow": 0,
+   "gx": 0,
+   "gy": 0,
+   "smile": 0
+  },
+  {
+   "cue": 1,
+   "dt": 0,
+   "roll": 0,
+   "smile": 0
+  },
+  {
+   "cue": 1,
+   "dt": 0.5,
+   "roll": 0.05,
+   "smile": 0.35,
+   "brow": 0.15,
+   "ease": "out"
+  },
+  {
+   "cue": 2,
+   "dt": -0.6,
+   "yaw": 0,
+   "roll": 0.05,
+   "gx": 0,
+   "gy": 0,
+   "smile": 0.2
+  },
+  {
+   "cue": 2,
+   "dt": 0.2,
+   "yaw": 0.22,
+   "pitch": 0.08,
+   "roll": -0.04,
+   "gx": 0.7,
+   "gy": 0.5,
+   "smile": 0.25,
+   "ease": "inOut"
+  },
+  {
+   "cueEnd": 2,
+   "dt": -0.3,
+   "yaw": 0.18,
+   "gx": 0.2,
+   "gy": 0.1,
+   "smile": 0.45,
+   "ease": "inOut"
+  },
+  {
+   "cue": 3,
+   "dt": -0.4,
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0,
+   "gx": 0,
+   "gy": 0
+  },
+  {
+   "cue": 3,
+   "dt": 0.3,
+   "yaw": -0.2,
+   "pitch": -0.1,
+   "roll": 0.04,
+   "gx": -0.6,
+   "gy": -0.7,
+   "brow": 0.2,
+   "ease": "inOut"
+  },
+  {
+   "cueEnd": 3,
+   "dt": 0.2,
+   "yaw": -0.05,
+   "pitch": 0,
+   "gx": 0,
+   "gy": 0,
+   "brow": 0,
+   "ease": "inOut"
+  },
+  {
+   "cue": 4,
+   "dt": -0.2,
+   "smile": 0.3,
+   "roll": 0
+  },
+  {
+   "cue": 4,
+   "dt": 0.4,
+   "smile": 0.9,
+   "roll": -0.05,
+   "brow": 0.25,
+   "ease": "out"
+  },
+  {
+   "cueEnd": 4,
+   "dt": 0.6,
+   "smile": 0.6,
+   "roll": -0.03,
+   "ease": "inOut"
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 1,
+   "x": 0,
+   "y": 0
+  },
+  {
+   "cue": 3,
+   "dt": 0,
+   "zoom": 1.03,
+   "x": -10,
+   "y": -30,
+   "ease": "inOut"
+  },
+  {
+   "cueEnd": 4,
+   "dt": 1.2,
+   "zoom": 1.06,
+   "x": 0,
+   "y": -50,
+   "ease": "inOut"
+  }
+ ],
+ "overlays": [
+  {
+   "t0": 0,
+   "len": 60,
+   "in": 0.5,
+   "css": "",
+   "html": "<div style='position:absolute;left:44px;top:58px;display:flex;gap:12px;align-items:center'><div style='background:#e8432e;color:#fff;font:900 30px Avenir Next,sans-serif;padding:7px 16px;border-radius:10px;box-shadow:0 0 18px rgba(232,67,46,.6)'>● LIVE</div><div style='background:rgba(20,10,6,.6);color:#fff;font:700 28px PingFang SC,sans-serif;padding:7px 16px;border-radius:10px'>👀 4.1 万</div></div><div style='position:absolute;left:46px;top:124px;color:#f2d08a;font:600 26px PingFang SC,sans-serif;letter-spacing:.08em;text-shadow:0 2px 10px rgba(0,0,0,.7)'>烛照的烛光夜话 ✦</div>"
+  },
+  {
+   "cue": 1,
+   "dt": -0.5,
+   "len": 60,
+   "slide": 26,
+   "in": 0.3,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;max-width:520px;display:flex;gap:12px;align-items:flex-start;background:rgba(20,10,6,.62);border:1px solid rgba(242,208,138,.28);border-radius:18px;padding:12px 16px;backdrop-filter:blur(6px);top:1360px'><div style='flex:none;width:34px;height:34px;border-radius:50%;background:#ffd27a;box-shadow:0 0 12px #ffd27a'></div><div style='font:600 27px PingFang SC,sans-serif;color:#fff;line-height:1.3'><span style='color:#ffd27a;font-weight:800'>夜航船</span>　来了来了</div></div>"
+  },
+  {
+   "cue": 1,
+   "dt": 0.6,
+   "len": 60,
+   "slide": 26,
+   "in": 0.3,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;max-width:520px;display:flex;gap:12px;align-items:flex-start;background:rgba(20,10,6,.62);border:1px solid rgba(242,208,138,.28);border-radius:18px;padding:12px 16px;backdrop-filter:blur(6px);top:1442px'><div style='flex:none;width:34px;height:34px;border-radius:50%;background:#ff9a5c;box-shadow:0 0 12px #ff9a5c'></div><div style='font:600 27px PingFang SC,sans-serif;color:#fff;line-height:1.3'><span style='color:#ff9a5c;font-weight:800'>烛下</span>　晚上好！</div></div>"
+  },
+  {
+   "cue": 2,
+   "dt": -1.4,
+   "len": 60,
+   "slide": 26,
+   "in": 0.3,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;max-width:520px;display:flex;gap:12px;align-items:flex-start;background:rgba(20,10,6,.62);border:1px solid rgba(242,208,138,.28);border-radius:18px;padding:12px 16px;backdrop-filter:blur(6px);top:1524px'><div style='flex:none;width:34px;height:34px;border-radius:50%;background:#f2d08a;box-shadow:0 0 12px #f2d08a'></div><div style='font:600 27px PingFang SC,sans-serif;color:#fff;line-height:1.3'><span style='color:#f2d08a;font-weight:800'>蛾子控</span>　耳坠是灯笼吗？</div></div>"
+  },
+  {
+   "cue": 3,
+   "dt": -1.4,
+   "len": 60,
+   "slide": 26,
+   "in": 0.3,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;max-width:520px;display:flex;gap:12px;align-items:flex-start;background:rgba(20,10,6,.62);border:1px solid rgba(242,208,138,.28);border-radius:18px;padding:12px 16px;backdrop-filter:blur(6px);top:1606px'><div style='flex:none;width:34px;height:34px;border-radius:50%;background:#ffb36b;box-shadow:0 0 12px #ffb36b'></div><div style='font:600 27px PingFang SC,sans-serif;color:#fff;line-height:1.3'><span style='color:#ffb36b;font-weight:800'>小火苗</span>　头上那只是真的吗</div></div>"
+  },
+  {
+   "cue": 4,
+   "dt": -1.3,
+   "len": 60,
+   "slide": 26,
+   "in": 0.3,
+   "css": "",
+   "html": "<div style='position:absolute;left:34px;max-width:520px;display:flex;gap:12px;align-items:flex-start;background:rgba(20,10,6,.62);border:1px solid rgba(242,208,138,.28);border-radius:18px;padding:12px 16px;backdrop-filter:blur(6px);top:1688px'><div style='flex:none;width:34px;height:34px;border-radius:50%;background:#ff7a5c;box-shadow:0 0 12px #ff7a5c'></div><div style='font:600 27px PingFang SC,sans-serif;color:#fff;line-height:1.3'><span style='color:#ff7a5c;font-weight:800'>等变身</span>　能变身吗！！</div></div>"
+  }
+ ],
+ "voiceTrack": {
+  "src": "voice-stream/script.wav",
+  "t": 0.8
+ },
+ "duration": 21.34
+}

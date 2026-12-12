@@ -52,6 +52,12 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
    (`cases/shen/lipsync-test.json`; `lipsync-score.mjs --diff` for red lips): correlation above 0.8, never open in silence.
    Earrings and charms painted over the hair: `node cut/pendant.mjs cases/<n>/puppet --id earring_l --box x,y,w,h --pivot x,y` cuts each out (the
    picture's own pixels, so the rest stays the picture) and fills the hair under it; it swings on its hook. Run the audit again after.
+   The same tool for any small thing in the picture (`cases/candela/puppet/puppet.json` has one of each): a charm on a chain at the hip
+   (`--under body --fill dark --include "x1,y1,x2,y2,…"` — the fill under it is the dark of the dress, the include polygon is the thing's exact
+   outline), a candle flame (`--under halo --pick all --motion flame --base x,y --fill clear`: it flickers from its wick), a moth's wings
+   (`--pick all --motion flutter --root x,y`: they beat from their root, in bursts). Then `node cut/unbg.mjs cases/<n>/puppet --parts halo` (and `--mode alpha --box …` around a flame's glow):
+   a locked part that owns the picture's grey background shows it as boxes and specks on any other film background; this takes it back out.
+   Look at the 1:1 sheet zoomed on each one, on the film's own background.
    Turn the head only as far as the 1:1 sheets stay whole (a dense picture tears past ±0.35: set `limits.yaw`).
 5. Scene: `node cut/scene.mjs cases/<n>/scene --prompt "<place>"` → far / room / near layers.
 
@@ -81,11 +87,18 @@ One picture → 13 parts (Nano Banana 3) → a PixiJS mesh puppet → everything
   copy `cases/vela/site.json` (hero title, puppet placement, `behindTitle` depth, what stands in `front` of the puppet, `survey` spots and the light per `portrait` / `wide`; sections without data are dropped) →
   `site/index.html?site=cases/<n>/site.json`. Record: `node site/record.mjs cases/<n>/site.json out.mp4 --w 540 --h 960 --dpr 2` (phone) or `--w 1600 --h 900 --dpr 1.2` (desktop);
   a `.jpg` output with `--at 2.6,9` takes stills. Look at the stills: the title should read between the depth planes, nothing important under the copy.
-- **Stickers**: `node stickers/make.mjs cases/<n>` → 8 GIF + WebP + `sheet.png`.
+- **Stickers**: `node stickers/make.mjs cases/<n>` → 8 GIF + WebP + `sheet.png`. Her own set (text, type, expressions, which rig, framing):
+  `cases/<n>/stickers.mjs` (copy `cases/candela/stickers.mjs`); without it, the Vela set.
+- **Sound effects**: `node tools/music.mjs cases/<n>/film.json --kind sfx --seconds 2 --prompt "<one sound, dry, no music>" --out sfx/hit.wav`
+  (Seed Audio, ≈ 4 credits/s: keep them short and reuse them). A film's `sfx` entries place them; listen to every one in the mix.
 - **Trailer** (`showcase/`, `docs/TRAILER.md`): render the formats first, then copy `cases/vela/trailer/trailer.json` (score + `bpm`/`firstBeat` from
   `node tools/beats.mjs`, voice slices with their offsets in each format's own voice track, clips), `node showcase/prep.mjs cases/<n>`,
   stills with `node showcase/render.mjs cases/<n> out.mp4 --still 2.4,12.5,36` (**look at them**), then the full render. The edit is `EDL` in
   `showcase/main.js`, the type in `showcase/hud.js`. The older JSON showcase (`cases/vela/showcase.json`, `npm run showcase-v1`) still renders.
+- **Long version** (a chaptered demo, `--page full`): copy `cases/candela/trailer/full.json` (chapters of the character's own clips; `bgm`: one
+  continuous score under everything, cut on downbeats with `node tools/bed.mjs music.wav --plan "a-b,c-d" --out bed.wav` so its hit lands on a
+  picture event; `duck` sidechains it under the voices; `sfx`: a sound into each wipe and events per chapter). `node showcase/full-prep.mjs cases/<n>`,
+  stills with `--page full --still …`, then the render.
 
 ## Before you hand over
 

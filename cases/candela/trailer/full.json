@@ -1,0 +1,401 @@
+{
+ "title": "烛照 Candela · 完整演示",
+ "credits": "GPT Image 2 · Nano Banana 3 · Seed Audio · PixiJS<br>Chrome · FFmpeg",
+ "meta": "VIBE—PUPPET · 烛照 CANDELA · 完整演示",
+ "fps": 30,
+ "hold": 1.0,
+ "parts": [
+  "back_hair",
+  "wings",
+  "body",
+  "front_hair",
+  "halo",
+  "head_wings",
+  "face_base",
+  "eye_whites",
+  "irises",
+  "lashes",
+  "brows",
+  "eyes_closed",
+  "eyes_happy",
+  "mouth_X",
+  "mouth_A"
+ ],
+ "bgm": [
+  {
+   "src": "music/bed-a.wav",
+   "at": 0,
+   "until": "trailer",
+   "fade": 1.2,
+   "volume": 0.55
+  },
+  {
+   "src": "music/bed-b.wav",
+   "from": "end",
+   "lead": 1.2,
+   "volume": 0.55
+  }
+ ],
+ "duck": 4,
+ "sfx": {
+  "wipe": {
+   "src": "sfx/whoosh.wav",
+   "vol": 0.32,
+   "lead": 0.62
+  },
+  "events": [
+   {
+    "ch": "title",
+    "at": 0.0,
+    "src": "sfx/hit.wav",
+    "vol": 0.7
+   },
+   {
+    "ch": "title",
+    "at": 0.1,
+    "src": "sfx/data.wav",
+    "vol": 0.35,
+    "len": 1.4
+   },
+   {
+    "ch": "title",
+    "at": 0.0,
+    "src": "sfx/riser.wav",
+    "vol": 0.4,
+    "offset": 1.5,
+    "len": 1.5
+   },
+   {
+    "ch": "title",
+    "at": 1.45,
+    "src": "sfx/burst.wav",
+    "vol": 0.85
+   },
+   {
+    "ch": "title",
+    "at": 2.3,
+    "src": "sfx/whoosh.wav",
+    "vol": 0.45
+   },
+   {
+    "ch": "title",
+    "at": 2.9,
+    "src": "sfx/hit.wav",
+    "vol": 0.45
+   },
+   {
+    "ch": "title",
+    "at": 3.15,
+    "src": "sfx/eye.wav",
+    "vol": 0.35
+   },
+   {
+    "ch": "how",
+    "at": 2.45,
+    "src": "sfx/burst.wav",
+    "vol": 0.35
+   },
+   {
+    "ch": "how",
+    "at": 9.8,
+    "src": "sfx/data.wav",
+    "vol": 0.3
+   },
+   {
+    "ch": "how",
+    "at": 11.4,
+    "src": "sfx/eye.wav",
+    "vol": 0.3
+   },
+   {
+    "ch": "end",
+    "at": 0.25,
+    "src": "sfx/hit.wav",
+    "vol": 0.55,
+    "from": "start"
+   }
+  ]
+ },
+ "chapters": [
+  {
+   "id": "title",
+   "kind": "title",
+   "zh": "烛照 Candela · 完整演示",
+   "desc": "一张原画，绑成会说话、会眨眼、会变身的 VTuber。下面逐个看：原理、会动的小细节、直播、变身、闪卡、表情包，最后是预告片。",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "hook",
+     "src": "out/x-final.mp4",
+     "from": 0,
+     "len": 4.4
+    }
+   ]
+  },
+  {
+   "id": "how",
+   "no": "00",
+   "zh": "原理 · 像素锁定",
+   "en": "HOW IT WORKS · PIXEL LOCK",
+   "desc": "所有内容都来自这一张原画。\n拆成零件，再锁回原图：静止时，绑骨就是原画。",
+   "bullets": [
+    {
+     "at": 0.2,
+     "text": "一张原画（GPT Image 2），角色的全部"
+    },
+    {
+     "at": 2.6,
+     "text": "Nano Banana 3 拆成零件，\n被挡住的地方补画"
+    },
+    {
+     "at": 7.2,
+     "text": "模型重画的零件和原画对不上：\n191 个方格超标"
+    },
+    {
+     "at": 10.0,
+     "text": "像素锁定：静止时露出的像素都取原画，\n超标方格 0 / 2752"
+    },
+    {
+     "at": 12.9,
+     "text": "20 个姿势、眼睛序列逐张 1:1 检查"
+    }
+   ],
+   "tool": "cut/cut.mjs · build-rig.mjs --lock · tools/audit.mjs",
+   "cost": "两套 4K 绑骨 ≈ 3,000 积分",
+   "items": [
+    {
+     "kind": "image",
+     "src": "trailer/full/master.jpg",
+     "len": 2.5,
+     "label": "原画 · 一张图"
+    },
+    {
+     "kind": "parts",
+     "len": 4.5,
+     "label": "Nano Banana 3 拆出的零件"
+    },
+    {
+     "kind": "image",
+     "src": "x/heat-before.jpg",
+     "len": 2.8,
+     "label": "模型拆的零件 vs 原画 · 191 格超标"
+    },
+    {
+     "kind": "image",
+     "src": "x/heat-after.jpg",
+     "len": 2.8,
+     "label": "锁回原图 · 0 格"
+    },
+    {
+     "kind": "image",
+     "src": "../../docs/media/candela-poses.jpg",
+     "len": 3.4,
+     "label": "20 个姿势 · 1:1"
+    }
+   ]
+  },
+  {
+   "id": "details",
+   "no": "01",
+   "zh": "会动的小细节",
+   "en": "THE SMALL THINGS THAT MOVE",
+   "desc": "原画里的小东西，各自动起来：\n抠出原画自己的像素，补好底下，再按它的物理去动。",
+   "bullets": [
+    {
+     "at": 0.3,
+     "text": "烛火跳动；光环上的小飞蛾扇翅"
+    },
+    {
+     "at": 3.6,
+     "text": "耳坠随转头摆动，\n底下补的是竖直的发丝"
+    },
+    {
+     "at": 6.9,
+     "text": "灭烛器挂在链上，跟着身体慢慢长摆"
+    },
+    {
+     "at": 10.4,
+     "text": "静止时仍逐像素等于原画（审计 0 格）"
+    }
+   ],
+   "tool": "cut/pendant.mjs · cut/unbg.mjs · runtime/puppet.js",
+   "cost": "免费",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "details",
+     "src": "out/details.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "stream",
+   "no": "02",
+   "zh": "虚拟主播 · 直播",
+   "en": "VTUBER · LIVE STREAM",
+   "desc": "深夜开播：写好台词，\n配音、口型、字幕和弹幕都自动生成。",
+   "bullets": [
+    {
+     "at": 0.6,
+     "text": "Seed Audio 配音，沿用她在预告片里的声音"
+    },
+    {
+     "at": 4.6,
+     "text": "弹幕先到，她再回答；\n口型跟着声音连续变化"
+    },
+    {
+     "at": 8.8,
+     "text": "说到灯笼耳坠和小飞蛾，\n眼神跟过去"
+    },
+    {
+     "at": 15.0,
+     "text": "每句台词都用语音识别核对"
+    }
+   ],
+   "tool": "voice/say.mjs · film/render.mjs",
+   "cost": "配音 ≈ 4 积分/秒（这段 ≈ 73）",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "stream",
+     "src": "out/stream.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "forms",
+   "no": "03",
+   "zh": "变身 · 双形态",
+   "en": "TRANSFORMATION · TWO RIGS",
+   "desc": "第二形态是另一套绑骨，从另一张原画切出。\n变身不叠化：金光最亮的那一帧换人。",
+   "bullets": [
+    {
+     "at": 0.3,
+     "text": "烛冠上的蜡烛逐支点燃"
+    },
+    {
+     "at": 4.8,
+     "text": "金光峰值那一帧换成第二套绑骨"
+    },
+    {
+     "at": 6.8,
+     "text": "四对翅膀展开，八只翼眼依次睁开，\n第三只眼最后"
+    },
+    {
+     "at": 9.8,
+     "text": "火蝶从燃烧的裙摆飞起"
+    }
+   ],
+   "tool": "film forms · candles · fx moth",
+   "cost": "免费（台词复用）",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "forms",
+     "src": "out/forms.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "card",
+   "no": "04",
+   "zh": "收藏闪卡",
+   "en": "HOLO CARDS",
+   "desc": "两种形态各一张闪卡：卡里的她是活的。",
+   "bullets": [
+    {
+     "at": 0.3,
+     "text": "日常形态：眨眼、微笑、wink"
+    },
+    {
+     "at": 3.8,
+     "text": "第二形态一张 UR 卡滑进来"
+    },
+    {
+     "at": 6.2,
+     "text": "镭射和反光随卡面角度流动"
+    }
+   ],
+   "tool": "holo/card.js",
+   "cost": "免费",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "card",
+     "src": "out/card.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "stickers",
+   "no": "05",
+   "zh": "表情包",
+   "en": "ANIMATED STICKERS",
+   "desc": "8 个会动的表情，按她的人设写：\n慢笑、挑眉、wink，两个是第二形态。",
+   "bullets": [
+    {
+     "at": 0.3,
+     "text": "GIF + WebP，透明底"
+    },
+    {
+     "at": 3.2,
+     "text": "表情和动作写在 cases/candela/stickers.mjs"
+    }
+   ],
+   "tool": "stickers/make.mjs",
+   "cost": "免费",
+   "items": [
+    {
+     "kind": "stickers",
+     "len": 8
+    }
+   ]
+  },
+  {
+   "id": "trailer",
+   "no": "06",
+   "zh": "预告片",
+   "en": "TRAILER · BUILT IN CODE",
+   "desc": "发 X 用的 41 秒片子：\n每一帧都是代码渲染的。",
+   "bullets": [
+    {
+     "at": 0.5,
+     "text": "开头 3 秒：原画炸开成二十多层，再合回"
+    },
+    {
+     "at": 13.0,
+     "text": "误差方格 191 → 0"
+    },
+    {
+     "at": 21.2,
+     "text": "蜡烛逐支点燃，金光，变身"
+    },
+    {
+     "at": 31.8,
+     "text": "两种形态并排"
+    }
+   ],
+   "tool": "cases/candela/x.json · film/render.mjs",
+   "cost": "配乐、配音、音效 ≈ 270 积分",
+   "items": [
+    {
+     "kind": "clip",
+     "id": "trailer",
+     "src": "out/x-final.mp4",
+     "audio": "self"
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "kind": "end",
+   "len": 7,
+   "big": "一张图，<br>一个 VTuber。",
+   "desc": "烛照 Candela：两套 4K 绑骨，静止时逐像素等于原画。代码开源（MIT），在 Flowith 上做你自己的角色。"
+  }
+ ]
+}

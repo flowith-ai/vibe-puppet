@@ -88,7 +88,7 @@ const progressHTML = () => `<div class="progress"><div class="lbl"><span class="
   const span = NUMBERED.reduce((s, c) => s + (c.t1 - c.t0), 0), gap = 4, Wd = 624 - gap * (NUMBERED.length - 1); let x = 0;
   return NUMBERED.map(c => { const w = Wd * (c.t1 - c.t0) / span, h = `<span class="segno" data-id="${c.id}" style="left:${x}px">${c.no}</span><div class="seg" data-id="${c.id}" style="left:${x}px;width:${w}px"><i></i></div>`; x += w + gap; return h; }).join('');
 })()}</div></div>`;
-const meta = `<div class="meta" data-in="0"><span>VIBE—PUPPET · 一张图，一个 IP · 完整版</span><span class="clock"></span></div>`;
+const meta = `<div class="meta" data-in="0"><span>${esc(PLAN.meta || 'VIBE—PUPPET · 一张图，一个 IP · 完整版')}</span><span class="clock"></span></div>`;
 function panelHTML(C) {
   if (C.kind === 'title') return `${meta}
     <div class="lockup" data-in="0.05">VIBE<span class="dash">—</span><br>PUPPET</div>
@@ -97,10 +97,10 @@ function panelHTML(C) {
     <ul class="toc">${NUMBERED.map((c, i) => `<li data-in="${0.7 + i * 0.07}"><b>${c.no}</b><span>${esc(c.zh)}</span><em>${esc(c.en.split(' · ')[0])}</em><i>${fmt(c.t1 - c.t0)}</i></li>`).join('')}</ul>
     <div class="chips" data-in="1.5" style="top:880px"><span class="chip">开源 · MIT</span><span class="chip">GITHUB.COM/FLOWITH-AI/VIBE-PUPPET</span></div>`;
   if (C.kind === 'end') return `${meta}
-    <div class="big" data-in="0.05">一张图，<br>一个 IP。</div>
+    <div class="big" data-in="0.05">${C.big || '一张图，<br>一个 IP。'}</div>
     <div class="desc" data-in="0.3" style="top:330px">${esc(C.desc)}</div>
     <ul class="links"><li data-in="0.5"><b>代码</b><span>github.com/flowith-ai/vibe-puppet</span></li><li data-in="0.6"><b>做同款</b><span class="zh">Flowith 社区 · 一张图，一个 IP</span></li><li data-in="0.7"><b>许可</b><span class="zh">代码 MIT · 示例素材署名可再创作</span></li></ul>
-    <div class="credits" data-in="0.9">Nano Banana 3 · GPT Image 2 · Seed Audio · HappyWan · PixiJS<br>three.js · GSAP · gl-transitions · Lenis · FFmpeg</div>
+    <div class="credits" data-in="0.9">${PLAN.credits || 'Nano Banana 3 · GPT Image 2 · Seed Audio · HappyWan · PixiJS<br>three.js · GSAP · gl-transitions · Lenis · FFmpeg'}</div>
     ${progressHTML()}`;
   return `${meta}
     <div class="no" data-in="0">${C.no}<small>/ ${NUMBERED.at(-1).no}</small></div>
@@ -142,7 +142,7 @@ function updateTag(c) {
   let s;
   if (c.type === 'cover') s = `<b>■</b> ${CASE}/puppet/master.png · 原图`;
   else if (c.item.label) s = `<b>■</b> ${esc(c.item.label)}`;
-  else if (c.type === 'stickers') s = `<b>■</b> ${CASE}/stickers · 8 × webp / gif`;
+  else if (c.type === 'stickers') s = `<b>■</b> ${CASE}/stickers · ${TR.stickers.length} × webp / gif`;
   else s = `<b>▶</b> ${esc(norm(`${CASE}/${c.item.src}`))} · ${fmt(c.local)} / ${fmt(c.len)}`;
   if (tag.innerHTML !== s) tag.innerHTML = s;
 }

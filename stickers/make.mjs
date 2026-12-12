@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import sharp from 'sharp';
+import { pathToFileURL } from 'url';
 
 const argv = process.argv.slice(2), dir = argv[0].replace(/\/$/, '');
 const opt = (k, d) => { const i = argv.indexOf('--' + k); return i > 0 ? argv[i + 1] : d; };
@@ -19,7 +20,7 @@ const x = S / 2 + (CW / 2 - hx) * scale, y = S * 0.4 + (CH / 2 - hy) * scale;
 const loop = (fn, n = 16) => Array.from({ length: n + 1 }, (_, i) => ({ t: +(i * DUR / n).toFixed(3), ...fn(i / n), ease: 'linear' }));
 const talk = (pattern) => { const open = [], form = []; for (let k = 0; k < DUR * 100; k++) { const [o, f] = pattern(k / 100); open.push(+o.toFixed(2)); form.push(f); } return { keys: [], rate: 100, open, form }; };
 const sin = (p, n = 1, ph = 0) => Math.sin((p * n + ph) * Math.PI * 2);
-const STICKERS = [
+let STICKERS = [
   { id: 'hi', text: '嗨～', color: '#ffd166', head: loop(p => ({ roll: 0.09 * sin(p), bounce: 10 * Math.abs(sin(p)), smile: 0, brow: 0.4 })), mouth: talk(t => [t < 0.9 ? Math.max(0, Math.sin(t * Math.PI / 0.9)) * 0.75 : 0, 0.2]) },
   { id: 'yay', text: '好耶！', color: '#ff7eb6', head: loop(p => ({ smile: 1, bounce: 26 * Math.abs(sin(p, 2)), roll: 0.05 * sin(p, 2), brow: 0.6 })), mouth: talk(t => [0.55 + 0.15 * Math.abs(Math.sin(t * Math.PI * 2)), 0.5]) },
   { id: 'wink', text: '嘿嘿', color: '#8fe3ff', head: loop(p => ({ wink: p > 0.2 && p < 0.75 ? 1 : 0, roll: -0.1 * Math.sin(Math.min(1, p * 2) * Math.PI / 2) * (p < 0.85 ? 1 : 0), yaw: 0.15 * sin(p, 1, 0.25) * 0.4, smile: 0, brow: 0.3 })), mouth: talk(() => [0, 0]) },
@@ -30,14 +31,26 @@ const STICKERS = [
   { id: 'night', text: '晚安', color: '#9fb8ff', head: loop(p => ({ blink: 1, pitch: 0.18 + 0.06 * sin(p), roll: 0.1 * sin(p), smile: 0 })), mouth: talk(() => [0, 0]) },
 ];
 
+// a case's own set (cases/<case>/stickers.mjs: export default ({ loop, talk, sin }) => [ … ], export const sheet, stroke):
+// its own words and moves, a sticker in another form (rig: 'puppet-climax'), a framing of its own
+// (frame: { radius: face radius as a share of the sticker, y: where the head sits })
+let SHEET = { r: 246, g: 242, b: 255, alpha: 1 }, STROKE = '#1b1530';
+const own = path.join(dir, 'stickers.mjs');
+if (fs.existsSync(own)) { const m = await import(pathToFileURL(path.resolve(own)).href); STICKERS = m.default({ loop, talk, sin }); if (m.sheet) SHEET = m.sheet; if (m.stroke) STROKE = m.stroke; }
+const frameOf = st => {
+  const rg = st.rig && st.rig !== 'puppet' ? JSON.parse(fs.readFileSync(path.join(dir, st.rig, 'puppet.json'), 'utf8')) : rig;
+  const [hx, hy] = rg.pivots.head, R = rg.pivots.faceRadius, { w: CW, h: CH } = rg.canvas, fr = st.frame || {};
+  const scale = (S * (fr.radius ?? 0.25)) / R;
+  return { src: '../' + (st.rig || 'puppet'), scale, x: S / 2 + (CW / 2 - hx) * scale, y: S * (fr.y ?? 0.4) + (CH / 2 - hy) * scale };
+};
 const results = [];
 for (const st of STICKERS) {
   const vf = path.join(out, `.${st.id}-mouth.json`); fs.writeFileSync(vf, JSON.stringify(st.mouth));
   const head = st.head.map(k => ({ life: 0.6, ...k }));
   const film = {
     fps: FPS, width: S, height: S, duration: DUR, transparent: true, background: { color: '#000000' },
-    puppet: { src: '../puppet', x, y, scale, seed: 2 }, head, lines: [{ t: 0, dur: DUR, text: '', hideCaption: true, visemes: path.basename(vf) }],
-    overlays: [{ t0: 0, t1: DUR + 1, in: 0.01, css: 'display:flex;justify-content:center;align-items:flex-end;padding-bottom:' + Math.round(S * 0.04) + 'px', html: `<div style="font:900 ${Math.round(S * 0.17)}px 'PingFang SC','Noto Sans SC',sans-serif;color:${st.color};-webkit-text-stroke:${Math.round(S * 0.022)}px #1b1530;paint-order:stroke fill;letter-spacing:.04em;transform:rotate(-4deg)">${st.text}</div>` }],
+    puppet: { ...frameOf(st), seed: 2 }, head, lines: [{ t: 0, dur: DUR, text: '', hideCaption: true, visemes: path.basename(vf) }],
+    overlays: [{ t0: 0, t1: DUR + 1, in: 0.01, css: 'display:flex;justify-content:center;align-items:flex-end;padding-bottom:' + Math.round(S * 0.04) + 'px', html: `<div style="font:${st.weight ?? 900} ${Math.round(S * (st.size ?? 0.17))}px ${st.family ?? "'PingFang SC','Noto Sans SC',sans-serif"};color:${st.color};-webkit-text-stroke:${Math.round(S * 0.022)}px ${STROKE};paint-order:stroke fill;letter-spacing:.04em;transform:rotate(${st.rot ?? -4}deg)">${st.text}</div>` }],
   };
   const fp = path.join(out, `.${st.id}.json`); fs.writeFileSync(fp, JSON.stringify(film));
   const fdir = path.join(out, `.${st.id}-frames`); fs.rmSync(fdir, { recursive: true, force: true });
@@ -54,7 +67,7 @@ for (const st of STICKERS) {
 // a sheet of all eight on a soft background (for previews and the template card)
 const cell = S, cols = 4, rows = Math.ceil(results.length / cols);
 const tiles = await Promise.all(results.map(async (r, i) => ({ input: await sharp(r.frame).toBuffer(), left: (i % cols) * cell, top: Math.floor(i / cols) * cell })));
-await sharp({ create: { width: cols * cell, height: rows * cell, channels: 4, background: { r: 246, g: 242, b: 255, alpha: 1 } } }).composite(tiles).png().toFile(path.join(out, 'sheet.png'));
+await sharp({ create: { width: cols * cell, height: rows * cell, channels: 4, background: SHEET } }).composite(tiles).png().toFile(path.join(out, 'sheet.png'));
 // --keep leaves the transparent PNG frames (.<id>-frames/) for compositing, e.g. a sticker wall in a film
 if (!argv.includes('--keep')) for (const st of STICKERS) { fs.rmSync(path.join(out, `.${st.id}-frames`), { recursive: true, force: true }); }
 console.log(JSON.stringify({ stickers: results.map(({ frame, ...r }) => r), sheet: path.join(out, 'sheet.png') }));

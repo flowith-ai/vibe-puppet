@@ -74,6 +74,45 @@
    "depth": 0
   },
   {
+   "id": "moth_wings",
+   "x": 895,
+   "y": 422,
+   "w": 117,
+   "h": 87,
+   "role": "halo",
+   "z": -0.8,
+   "src": "rig/moth_wings.webp",
+   "group": "head",
+   "depth": 0,
+   "flutter": {
+    "root": [
+     1004,
+     470
+    ],
+    "top": 422,
+    "bottom": 509
+   }
+  },
+  {
+   "id": "candle_flame",
+   "x": 1697,
+   "y": 59,
+   "w": 80,
+   "h": 135,
+   "role": "halo",
+   "z": -0.8,
+   "src": "rig/candle_flame.webp",
+   "group": "head",
+   "depth": 0,
+   "flame": {
+    "base": [
+     1736,
+     196
+    ],
+    "h": 137
+   }
+  },
+  {
    "id": "back_hair",
    "x": 412,
    "y": 354,
@@ -114,6 +153,25 @@
    "src": "rig/body.webp",
    "group": "body",
    "depth": 0
+  },
+  {
+   "id": "hip_chain",
+   "x": 1126,
+   "y": 2836,
+   "w": 554,
+   "h": 940,
+   "role": "pendant",
+   "z": 2.2,
+   "src": "rig/hip_chain.webp",
+   "group": "body",
+   "depth": 0,
+   "pendant": {
+    "pivot": [
+     1515,
+     2846
+    ],
+    "len": 572.8
+   }
   },
   {
    "id": "head_wings",

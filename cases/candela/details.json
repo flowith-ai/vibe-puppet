@@ -1,0 +1,223 @@
+{
+ "title": "Candela · the small things that move",
+ "canvas": "98fddbaa-5f9f-4b5d-b414-5b50a77b460e",
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "duration": 12.0,
+ "background": {
+  "color": "#202022"
+ },
+ "fx": {
+  "grade": {
+   "contrast": 1.04,
+   "saturation": 1.04,
+   "gamma": 1
+  },
+  "vignette": 0.3,
+  "grain": 0.025,
+  "particles": [
+   {
+    "kind": "bokeh",
+    "count": 14,
+    "colors": [
+     "#ff9a3c",
+     "#ffcf80"
+    ],
+    "size": [
+     30,
+     90
+    ],
+    "speed": [
+     2,
+     -12
+    ],
+    "alpha": [
+     0.06,
+     0.16
+    ],
+    "layer": "back",
+    "seed": 4
+   }
+  ]
+ },
+ "actors": [
+  {
+   "id": "main",
+   "src": "puppet",
+   "x": 955,
+   "y": 691,
+   "scale": 0.21,
+   "seed": 8
+  }
+ ],
+ "head": [
+  {
+   "t": 0,
+   "life": 1,
+   "yaw": 0,
+   "body": 0,
+   "smile": 0.1
+  },
+  {
+   "t": 3.7,
+   "yaw": 0
+  },
+  {
+   "t": 4.5,
+   "yaw": 0.3,
+   "ease": "inOut"
+  },
+  {
+   "t": 5.4,
+   "yaw": -0.28,
+   "ease": "inOut"
+  },
+  {
+   "t": 6.1,
+   "yaw": 0,
+   "ease": "inOut"
+  },
+  {
+   "t": 6.9,
+   "body": 0
+  },
+  {
+   "t": 7.7,
+   "body": 0.035,
+   "ease": "inOut"
+  },
+  {
+   "t": 8.7,
+   "body": -0.035,
+   "ease": "inOut"
+  },
+  {
+   "t": 9.6,
+   "body": 0.02,
+   "ease": "inOut"
+  },
+  {
+   "t": 10.4,
+   "body": 0,
+   "ease": "inOut"
+  }
+ ],
+ "camera": [
+  {
+   "t": 0,
+   "zoom": 4.6,
+   "x": -11.3,
+   "y": -218.2,
+   "ease": "inOut"
+  },
+  {
+   "t": 2.9,
+   "zoom": 4.9,
+   "x": -19.7,
+   "y": -211.9,
+   "ease": "inOut"
+  },
+  {
+   "t": 3.5,
+   "zoom": 3.2,
+   "x": 3.4,
+   "y": -67.0,
+   "ease": "inOut"
+  },
+  {
+   "t": 6.1,
+   "zoom": 3.3,
+   "x": 3.4,
+   "y": -69.1,
+   "ease": "inOut"
+  },
+  {
+   "t": 6.8,
+   "zoom": 2.3,
+   "x": 7.6,
+   "y": 399.2,
+   "ease": "inOut"
+  },
+  {
+   "t": 10.0,
+   "zoom": 2.35,
+   "x": 7.6,
+   "y": 399.2,
+   "ease": "inOut"
+  },
+  {
+   "t": 11.2,
+   "zoom": 1.0,
+   "x": 0,
+   "y": -40,
+   "ease": "inOut"
+  },
+  {
+   "t": 12.0,
+   "zoom": 1.02,
+   "x": 0,
+   "y": -42,
+   "ease": "inOut"
+  }
+ ],
+ "overlays": [
+  {
+   "t0": 0.3,
+   "t1": 2.9,
+   "in": 0.35,
+   "out": 0.3,
+   "slide": 14,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:72px;bottom:70px;display:flex;align-items:baseline;gap:16px;color:#f2d08a;font:700 30px 'PingFang SC',sans-serif;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.8)\"><span style=\"font:500 22px Menlo,monospace;color:rgba(242,208,138,.7)\">01</span>烛火跳动 · 小飞蛾扇翅<span style=\"font:500 20px Menlo,monospace;color:rgba(244,241,234,.6);letter-spacing:.16em\">FLAME · MOTH</span></div>"
+  },
+  {
+   "t0": 3.6,
+   "t1": 6.1,
+   "in": 0.35,
+   "out": 0.3,
+   "slide": 14,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:72px;bottom:70px;display:flex;align-items:baseline;gap:16px;color:#f2d08a;font:700 30px 'PingFang SC',sans-serif;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.8)\"><span style=\"font:500 22px Menlo,monospace;color:rgba(242,208,138,.7)\">02</span>耳坠随转头摆动<span style=\"font:500 20px Menlo,monospace;color:rgba(244,241,234,.6);letter-spacing:.16em\">EARRINGS</span></div>"
+  },
+  {
+   "t0": 6.9,
+   "t1": 10.0,
+   "in": 0.35,
+   "out": 0.3,
+   "slide": 14,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:72px;bottom:70px;display:flex;align-items:baseline;gap:16px;color:#f2d08a;font:700 30px 'PingFang SC',sans-serif;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.8)\"><span style=\"font:500 22px Menlo,monospace;color:rgba(242,208,138,.7)\">03</span>灭烛器挂在链上长摆<span style=\"font:500 20px Menlo,monospace;color:rgba(244,241,234,.6);letter-spacing:.16em\">SNUFFER ON A CHAIN</span></div>"
+  },
+  {
+   "t0": 10.6,
+   "t1": 12.0,
+   "in": 0.35,
+   "out": 0.3,
+   "slide": 14,
+   "css": "",
+   "html": "<div style=\"position:absolute;left:72px;bottom:70px;display:flex;align-items:baseline;gap:16px;color:#f2d08a;font:700 30px 'PingFang SC',sans-serif;letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.8)\"><span style=\"font:500 22px Menlo,monospace;color:rgba(242,208,138,.7)\">04</span>静止时，仍逐像素等于原画<span style=\"font:500 20px Menlo,monospace;color:rgba(244,241,234,.6);letter-spacing:.16em\">AT REST = THE PICTURE</span></div>"
+  }
+ ],
+ "lines": [],
+ "sfx": [
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 2.85,
+   "outputTime": true,
+   "volume": 0.25
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 6.15,
+   "outputTime": true,
+   "volume": 0.25
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 10.3,
+   "outputTime": true,
+   "volume": 0.25
+  }
+ ]
+}

@@ -79,6 +79,7 @@ if (film.comic) {
   comic = { page, texts };
 }
 const particles = [];
+for (const P of film.fx?.particles || []) if (P.src) P.texture = await Assets.load(`/${base}/${P.src}`); // a moth's own picture
 const addParticles = where => { for (const P of film.fx?.particles || []) if ((P.layer || 'back') === where) { const c = new Particles(P, W, H); world.addChild(c); particles.push(c); } };
 addParticles('back');
 // dim: a screen-wide veil over the background (film.dim keys {t, a, color}) to make the puppet pop

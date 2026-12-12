@@ -34,7 +34,7 @@ if (!only || only.includes('stickers')) {
     const f = path.join(dir, 'stickers', s + '.webp');
     const meta = await sharp(f, { animated: true }).metadata();
     for (let i = 0; i < meta.pages; i++) {
-      await sharp(f, { page: i }).resize(420, 420).flatten({ background: '#121733' }).jpeg({ quality: 92 }).toFile(path.join(out, String(i + 1).padStart(5, '0') + '.jpg'));
+      await sharp(f, { page: i }).resize(420, 420).flatten({ background: TR.stickerBg || '#121733' }).jpeg({ quality: 92 }).toFile(path.join(out, String(i + 1).padStart(5, '0') + '.jpg'));
     }
     TR.clips['st_' + s] = { count: meta.pages, fps: Math.round(1000 / (meta.delay?.[0] || 66)), generated: 'sticker' };
   }

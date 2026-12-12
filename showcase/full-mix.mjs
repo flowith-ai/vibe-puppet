@@ -2,6 +2,12 @@
 // where it has one (voices, its music), a music bed under the chapters that have none, a whoosh on every chapter
 // change and a soft tick as each bullet comes in. Two loudness passes land it on −14 LUFS, true peak ≤ −1.5 dB.
 // Usage: node showcase/full-mix.mjs cases/vela [out.wav]
+// full.json "bgm": [{ src, until: chapter id | from: chapter id, lead, fade, volume }]: one score under the whole film
+// (tools/bed.mjs), not a bed per chapter: it runs from the start until a chapter that brings its own music, and comes
+// back under a later chapter; whatever else sounds (voices, effects) pushes it down (a sidechain), it never stops.
+// "sfx": { wipe: { src, vol, lead }, events: [{ ch, at, src, vol, offset, len }] }: generated sounds (one per card),
+// a whoosh into every chapter and sounds at times in a chapter (at: seconds from its footage, or from its start
+// with "from": "start"); true: the synthesized set of showcase/sfx.mjs; false: none.
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -17,8 +23,14 @@ const { chapters: CH, total: END } = timeline(PLAN, GEN);
 
 // ---------- what plays when ----------
 const parts = []; // { src, offset, at, len, volume, fadeIn, fadeOut }
+const dur = f => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(dir, f)], { encoding: 'utf8' }));
+const chap = id => { const C = CH.find(c => c.id === id); if (!C) throw new Error('no chapter ' + id); return C; };
+for (const B of PLAN.bgm || []) {
+  const at = B.from ? chap(B.from).t0 - (B.lead ?? 1) : (B.at ?? 0), end = B.until ? chap(B.until).t0 + (B.fade ?? 1) / 2 : END;
+  parts.push({ src: B.src, offset: B.offset ?? 0, at, len: Math.min(end - at, dur(B.src) - (B.offset ?? 0)), volume: B.volume ?? 0.5, bed: true, fi: B.from ? (B.lead ?? 1) : 0.05, fo: B.fade ?? 1 });
+}
 for (const C of CH) {
-  if (C.bed) {
+  if (C.bed && !PLAN.bgm) {
     const own = C.items.find(it => it.audio), end = own ? own.t0 : C.t1;
     const r = { src: C.bed.src, offset: C.bed.offset, at: C.t0, len: end - C.t0, volume: C.bed.volume ?? 0.55, bed: true };
     const p = parts.at(-1);
@@ -32,14 +44,22 @@ for (const C of CH) {
   }
 }
 
+// generated effects, laid like the cases' own sound
+if (PLAN.sfx && typeof PLAN.sfx === 'object') {
+  const W = PLAN.sfx.wipe;
+  if (W) CH.forEach((C, i) => { if (i > 0) parts.push({ src: W.src, offset: 0, at: Math.max(0, C.t0 - (W.lead ?? 0.6)), len: dur(W.src), volume: W.vol ?? 0.4 }); });
+  for (const e of PLAN.sfx.events || []) { const C = chap(e.ch); parts.push({ src: e.src, offset: e.offset || 0, at: (e.from === 'start' ? C.t0 : C.body) + e.at, len: e.len ?? dur(e.src) - (e.offset || 0), volume: e.vol ?? 0.6 }); }
+}
+
 // ---------- sound design ----------
 // full.json "sfx": false: none of it (only the cases' own sound and the beds)
 const ev = [];
-if (PLAN.sfx !== false) CH.forEach((C, i) => {
+const SYNTH = PLAN.sfx === undefined || PLAN.sfx === true;
+if (SYNTH) CH.forEach((C, i) => {
   if (i > 0) ev.push({ at: C.t0 - 0.12, kind: 'whoosh', gain: 0.32, len: WIPE + 0.2, up: false, seed: 10 + i });
   (C.bullets || []).forEach((b, k) => ev.push({ at: C.body + b.at, kind: 'tick', gain: 0.07, freq: 2200 + k * 260, seed: 40 + i * 5 + k, pan: 0.45 }));
 });
-if (PLAN.sfx !== false) ev.push({ at: 0.02, kind: 'impact', gain: 0.35, len: 1.4, seed: 3 });
+if (SYNTH) ev.push({ at: 0.02, kind: 'impact', gain: 0.35, len: 1.4, seed: 3 });
 const sfxWav = path.join(path.dirname(out), 'full-sfx.wav');
 fs.writeFileSync(sfxWav, wav(render(ev, END + 1)));
 
@@ -47,13 +67,21 @@ fs.writeFileSync(sfxWav, wav(render(ev, END + 1)));
 const inputs = [], filters = [], labels = [];
 parts.forEach((p, i) => {
   inputs.push('-i', path.join(dir, p.src));
-  const fi = p.bed ? (p.at < 0.01 ? 0.05 : 0.5) : 0.02, fo = p.bed ? 0.7 : 0.08;
+  const fi = p.fi ?? (p.bed ? (p.at < 0.01 ? 0.05 : 0.5) : 0.02), fo = p.fo ?? (p.bed ? 0.7 : 0.08);
   filters.push(`[${i}:a]atrim=start=${p.offset}:end=${p.offset + p.len},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,` +
     `afade=t=in:st=0:d=${fi},afade=t=out:st=${Math.max(0, p.len - fo)}:d=${fo},adelay=${Math.round(p.at * 1000)}:all=1,volume=${p.volume}[a${i}]`);
   labels.push(`[a${i}]`);
 });
 inputs.push('-i', sfxWav);
 filters.push(`[${parts.length}:a]aformat=sample_rates=48000:channel_layouts=stereo[sfx]`);
+if (PLAN.bgm) {
+  // the score under it all, pressed down while anything else sounds (voices, effects, a case's own track)
+  const beds = parts.map((p, i) => p.bed ? `[a${i}]` : null).filter(Boolean), fg = parts.map((p, i) => p.bed ? null : `[a${i}]`).filter(Boolean);
+  filters.push(`${beds.join('')}amix=inputs=${beds.length}:normalize=0:dropout_transition=0[bedmix]`);
+  filters.push(`${fg.join('')}[sfx]amix=inputs=${fg.length + 1}:normalize=0:dropout_transition=0,asplit=2[fgm][key]`);
+  filters.push(`[bedmix][key]sidechaincompress=threshold=${PLAN.duckThreshold ?? 0.03}:ratio=${PLAN.duck ?? 4}:attack=20:release=450[bedduck]`);
+  filters.push(`[fgm][bedduck]amix=inputs=2:normalize=0:dropout_transition=0,atrim=end=${END},afade=t=out:st=${END - 1.2}:d=1.2[mix]`);
+} else
 filters.push(`${labels.join('')}[sfx]amix=inputs=${labels.length + 1}:normalize=0:dropout_transition=0,atrim=end=${END},afade=t=out:st=${END - 1.2}:d=1.2[mix]`);
 const raw = out.replace(/\.wav$/, '.raw.wav');
 execFileSync('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', filters.join(';'), '-map', '[mix]', '-ar', '48000', raw]);

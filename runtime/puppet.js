@@ -172,12 +172,15 @@ export class Puppet extends Container {
       if (it.p.pendant) {
         // the hook moves, the pendant's weight stays behind (ox: how far, px at its length), then swings back
         const st = this.sim.get(it.p.id), L = Math.max(40, it.p.pendant.len || it.p.h * 0.6);
-        let [ax] = this.warp(it.pin[0], it.pin[1], it.p.depth, 'head', P); ax += P.ox || 0;
-        if (st.last) st.ox -= ax - st.last[0];
+        let [ax] = this.warp(it.pin[0], it.pin[1], it.p.depth, it.p.group || 'head', P); ax += P.ox || 0;
+        // the hook carries some of it along (a stiff hook, a short chain): free, a fast sway threw a lantern earring
+        // 19° onto the jaw and showed what was under it
+        if (st.last) st.ox -= (ax - st.last[0]) * 0.55;
         st.last = [ax, 0];
         const k = 9.8 * 60 / L;   // a pendulum's own pace: shorter ones swing faster
         for (let t = 0; t < dt - 1e-9; t += sub) { const h = Math.min(sub, dt - t); st.vx = (st.vx - k * st.ox * h) * Math.pow(0.93, h * 60); st.ox += st.vx * h; }
-        st.ox = clamp(st.ox, -L * 0.35, L * 0.35);
+        const lim = L * 0.16;     // at most ~9°: there it stops and falls back, no bounce off a wall
+        if (Math.abs(st.ox) > lim) { st.ox = Math.sign(st.ox) * lim; if (st.vx * st.ox > 0) st.vx = 0; }
         continue;
       }
       if (it.p.role !== 'hair' || !it.p.physics) continue;
@@ -342,8 +345,19 @@ export class Puppet extends Container {
         const ph = (p.x + p.y) * 0.013, fl = 0.55 + 0.25 * Math.sin(T * 7.3 + ph) + 0.12 * Math.sin(T * 13.7 + ph * 2.1) + 0.08 * Math.sin(T * 23.9 + ph * 3.3);
         it.m.alpha = (p.glow.alpha ?? 0.55) * fl * gl; it.m.visible = it.m.alpha > 0.005; if (!it.m.visible) continue;
       }
-      // a pendant's angle: its swing, a slow idle sway (none when still) and gravity against the head's roll
-      const pend = p.pendant ? (() => { const L = Math.max(40, p.pendant.len || p.h * 0.6), a = Math.atan2(st.ox, L) + 0.03 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 2.9 + p.x * 0.01) - 0.8 * (P.roll + P.bodyRoll); return { c: Math.cos(a), s: Math.sin(a), px: p.pendant.pivot[0], py: p.pendant.pivot[1] }; })() : null;
+      // a pendant's angle: its swing, a slow idle sway at its own pace (a long chain slower than an earring; none when
+      // still) and gravity against the roll of what it hangs from (the head's and the body's, or the body's)
+      const pend = p.pendant ? (() => { const L = Math.max(40, p.pendant.len || p.h * 0.6), per = 2 * Math.PI * Math.sqrt(L / (9.8 * 60)), a = Math.atan2(st.ox, L) + 0.03 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / per + p.x * 0.01) - 0.8 * ((p.group === 'body' ? 0 : P.roll) + P.bodyRoll); return { c: Math.cos(a), s: Math.sin(a), px: p.pendant.pivot[0], py: p.pendant.pivot[1] }; })() : null;
+      // a candle's flame (cut/pendant.mjs --motion flame): at the wick it stays; its tip sways, it stretches and dims as
+      // it flickers. A moth's wings (--motion flutter): they breathe up and down from their lower edge, and every few
+      // seconds beat quickly. Both still when the puppet is still (the picture)
+      const kd = clamp(P.idle ?? 1, 0, 1), dph = p.x * 0.031;
+      const fla = p.flame && kd > 0 ? { bx: p.flame.base[0], by: p.flame.base[1], h: p.flame.h,
+        sx: kd * (0.5 * Math.sin(T * 8.1 + dph) + 0.3 * Math.sin(T * 13.9 + dph * 1.7) + 0.2 * Math.sin(T * 21.3 + dph * 2.3)),
+        sy: 1 + kd * (0.07 * Math.sin(T * 10.7 + dph) + 0.04 * Math.sin(T * 17.1 + dph * 1.3)) } : null;
+      if (p.flame) { const g = 1 - kd * 0.09 * (0.5 + 0.5 * Math.sin(T * 12.3 + dph)); it.m.tint = Math.round(g * 255) * 0x10101; }
+      const flu = p.flutter && kd > 0 ? (() => { const tb = (T + dph) % 5.5, burst = tb < 0.66 ? 0.1 * Math.pow(Math.sin(tb * Math.PI / 0.22), 2) * Math.sin(Math.PI * tb / 0.66) : 0;
+        return { rx: p.flutter.root[0], top: p.flutter.top, bot: p.flutter.bottom, s: kd * (0.025 * Math.sin(T * 2 * Math.PI / 2.3 + dph) + burst) }; })() : null;
       const haloDy = p.role === 'halo' && !p.still ? -R * (0.035 * (P.idle ?? 1) * Math.sin(T * 2 * Math.PI / 3.4) + 0.2 * (P.haloLift || 0)) : 0;
       for (let i = 0, v = 0; i < r.length; i += 2, v++) {
         let x = r[i], y = r[i + 1] + browDy + haloDy;
@@ -357,6 +371,8 @@ export class Puppet extends Container {
         if (mo) { x = M.ocx + (x - M.ocx) * mo[0]; y = mo[2] + (y - M.otop) * mo[1]; }
         if (LS) [x, y] = this.lipPoint(LS, p.lip, x, y, v, it);
         if (jaw && y > M.line) y += jaw * clamp((y - M.line) / (this.data.pivots.faceRadius * 0.25), 0, 1);
+        if (fla && r[i + 1] < fla.by) { const d = fla.by - r[i + 1], u = clamp(d / fla.h, 0, 1); x += fla.sx * fla.h * 0.06 * Math.pow(u, 1.6); y -= d * (fla.sy - 1); }
+        if (flu) { const w = clamp((flu.bot - r[i + 1]) / (flu.bot - flu.top), 0, 1), wx = clamp((flu.rx - r[i]) / Math.max(1, flu.rx - p.x), 0, 1); y -= flu.s * (flu.bot - r[i + 1]) * (0.4 + 0.6 * wx); x -= flu.s * 0.35 * (flu.rx - r[i]) * w; }
         if (pend) { const dx = x - pend.px, dy = y - pend.py; x = pend.px + dx * pend.c - dy * pend.s; y = pend.py + dx * pend.s + dy * pend.c; }
         else if (st) {
           const w = it.w[v];

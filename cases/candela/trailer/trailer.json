@@ -1,0 +1,72 @@
+{
+ "partNames": {
+  "back_hair": "后发",
+  "wings": "翅膀",
+  "body": "身体",
+  "front_hair": "前发",
+  "halo": "烛冠",
+  "head_wings": "耳翼",
+  "face_base": "脸",
+  "eye_whites": "眼白",
+  "irises": "虹膜",
+  "lashes": "睫毛",
+  "brows": "眉毛",
+  "eyes_closed": "闭眼",
+  "eyes_happy": "笑眼",
+  "mouth_X": "闭嘴",
+  "mouth_A": "张嘴"
+ },
+ "stickers": [
+  "evening",
+  "hmm",
+  "good",
+  "again",
+  "no",
+  "night",
+  "light",
+  "blaze"
+ ],
+ "stickerBg": "#140c08",
+ "clips": {
+  "st_evening": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_hmm": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_good": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_again": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_no": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_night": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_light": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  },
+  "st_blaze": {
+   "count": 30,
+   "fps": 15,
+   "generated": "sticker"
+  }
+ }
+}

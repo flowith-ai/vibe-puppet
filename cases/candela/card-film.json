@@ -1,0 +1,300 @@
+{
+ "title": "Candela · holo cards",
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "duration": 10,
+ "background": {
+  "color": "#0b0605"
+ },
+ "fx": {
+  "grade": {
+   "contrast": 1.04,
+   "saturation": 1.06,
+   "gamma": 1
+  },
+  "vignette": 0.45,
+  "grain": 0.03,
+  "particles": [
+   {
+    "kind": "bokeh",
+    "count": 18,
+    "colors": [
+     "#ffb35c",
+     "#ffcf80",
+     "#ff8a2a"
+    ],
+    "size": [
+     30,
+     90
+    ],
+    "speed": [
+     2,
+     -10
+    ],
+    "alpha": [
+     0.08,
+     0.24
+    ],
+    "layer": "back",
+    "seed": 6
+   },
+   {
+    "kind": "sparkle",
+    "count": 20,
+    "colors": [
+     "#ffffff",
+     "#ffe6a8",
+     "#ffcf80"
+    ],
+    "size": [
+     10,
+     28
+    ],
+    "speed": [
+     0,
+     -14
+    ],
+    "alpha": [
+     0.4,
+     1
+    ],
+    "twinkle": 0.8,
+    "layer": "front",
+    "seed": 4
+   }
+  ]
+ },
+ "cards": [
+  {
+   "w": 750,
+   "h": 1050,
+   "foil": 0.75,
+   "glitter": 1,
+   "glare": 1,
+   "pattern": 0.45,
+   "rarity": 5,
+   "id": "daily",
+   "puppet": "puppet",
+   "art": [
+    {
+     "src": "card/daily-bg.jpg",
+     "depth": 0.25,
+     "scale": 1.2
+    }
+   ],
+   "name": "CANDELA",
+   "title": "烛照 · 日常形态",
+   "no": "No.003",
+   "badge": "SSR",
+   "theme": {
+    "gold": "#f2d08a",
+    "accent": "#ffcf80",
+    "plate": "#120a06"
+   },
+   "place": {
+    "x": 0.5,
+    "y": 1.62,
+    "scale": 1.5
+   },
+   "t0": 0,
+   "t1": 10.5,
+   "keys": [
+    {
+     "t": 0,
+     "x": 960,
+     "y": 560,
+     "s": 0.62,
+     "rot": -0.12,
+     "a": 0,
+     "tx": -0.9,
+     "ty": 0.3,
+     "smile": 0,
+     "wink": 0
+    },
+    {
+     "t": 0.6,
+     "s": 0.84,
+     "rot": 0,
+     "a": 1,
+     "ease": "out"
+    },
+    {
+     "t": 1.2,
+     "smile": 0
+    },
+    {
+     "t": 1.5,
+     "smile": 0.8
+    },
+    {
+     "t": 2.3,
+     "tx": 0.8,
+     "ty": -0.3
+    },
+    {
+     "t": 2.6,
+     "wink": 0
+    },
+    {
+     "t": 2.75,
+     "wink": 1,
+     "ease": "linear"
+    },
+    {
+     "t": 3.05,
+     "wink": 1
+    },
+    {
+     "t": 3.2,
+     "wink": 0,
+     "smile": 0.5
+    },
+    {
+     "t": 3.6,
+     "x": 960,
+     "tx": -0.3,
+     "ty": 0.1
+    },
+    {
+     "t": 4.5,
+     "x": 590,
+     "s": 0.8,
+     "tx": 0.5,
+     "ty": 0.3,
+     "ease": "inOut"
+    },
+    {
+     "t": 6.2,
+     "tx": -0.7,
+     "ty": -0.35
+    },
+    {
+     "t": 7.8,
+     "tx": 0.6,
+     "ty": 0.4
+    },
+    {
+     "t": 9.2,
+     "tx": -0.2,
+     "ty": 0.0
+    },
+    {
+     "t": 10,
+     "tx": 0,
+     "ty": 0
+    }
+   ]
+  },
+  {
+   "w": 750,
+   "h": 1050,
+   "foil": 1,
+   "glitter": 1,
+   "glare": 1,
+   "pattern": 0.6,
+   "rarity": 6,
+   "id": "seraph",
+   "puppet": "puppet-climax",
+   "art": [
+    {
+     "src": "card/seraph-bg.jpg",
+     "depth": 0.25,
+     "scale": 1.2
+    }
+   ],
+   "name": "SERAPH",
+   "title": "烛照 · 第二形态 · BLAZE",
+   "no": "No.003+",
+   "badge": "UR",
+   "theme": {
+    "gold": "#ffcf6a",
+    "accent": "#ff9a3c",
+    "plate": "#1a0703"
+   },
+   "place": {
+    "x": 0.5,
+    "y": 1.38,
+    "scale": 1.32
+   },
+   "t0": 3.4,
+   "t1": 10.5,
+   "keys": [
+    {
+     "t": 3.4,
+     "x": 1700,
+     "y": 560,
+     "s": 0.7,
+     "rot": 0.14,
+     "a": 0,
+     "tx": 0.9,
+     "ty": -0.2,
+     "flap": 0
+    },
+    {
+     "t": 4.5,
+     "x": 1330,
+     "s": 0.8,
+     "rot": 0,
+     "a": 1,
+     "tx": -0.4,
+     "ty": 0.2,
+     "ease": "out"
+    },
+    {
+     "t": 5.6,
+     "flap": 0.25
+    },
+    {
+     "t": 6.2,
+     "tx": 0.7,
+     "ty": 0.35
+    },
+    {
+     "t": 7.0,
+     "flap": 0
+    },
+    {
+     "t": 7.8,
+     "tx": -0.6,
+     "ty": -0.4
+    },
+    {
+     "t": 8.4,
+     "flap": 0.25
+    },
+    {
+     "t": 9.2,
+     "tx": 0.2,
+     "ty": 0.0,
+     "flap": 0
+    },
+    {
+     "t": 10,
+     "tx": 0,
+     "ty": 0
+    }
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 0.0,
+   "outputTime": true,
+   "volume": 0.35
+  },
+  {
+   "src": "sfx/eye.wav",
+   "t": 2.7,
+   "outputTime": true,
+   "volume": 0.25
+  },
+  {
+   "src": "sfx/whoosh.wav",
+   "t": 3.6,
+   "outputTime": true,
+   "volume": 0.4
+  }
+ ]
+}
